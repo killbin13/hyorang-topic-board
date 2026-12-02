@@ -8,7 +8,8 @@
     "homepage": "https://vidoutliers.com/",
     "multiplierFormulaVerified": false,
     "viewCountsAreProviderRoundedDisplays": true,
-    "liveSync": false
+    "liveSync": false,
+    "snapshotCapturedAt": "2026-12-02T08:37:19.912Z"
   },
   "channels": [
     {
@@ -16,14 +17,18 @@
       "name": "지새기의 인간극장",
       "handle": "@Gsaegi",
       "subscribersDisplay": "24만",
-      "avatar": "https://yt3.googleusercontent.com/k8uQD7RVuixFTGjaXMhgiPpPKLjHmh0T5nTqEfrxGVDWgw2fF_j88tLahplWbEB93zIwQlIq=s900-c-k-c0x00ffffff-no-rj"
+      "avatar": "https://yt3.googleusercontent.com/k8uQD7RVuixFTGjaXMhgiPpPKLjHmh0T5nTqEfrxGVDWgw2fF_j88tLahplWbEB93zIwQlIq=s900-c-k-c0x00ffffff-no-rj",
+      "youtubeChannelId": "UC7EgEOd6UKUHZHcvcb4ERsw",
+      "rssUrl": "https://www.youtube.com/feeds/videos.xml?channel_id=UC7EgEOd6UKUHZHcvcb4ERsw"
     },
     {
       "id": "dragonizi",
       "name": "이자반",
       "handle": "@dragonizi",
       "subscribersDisplay": "45만",
-      "avatar": "https://yt3.ggpht.com/mZAGYk8IeOzLQ-664OGVKaAc6-PCcSNmkDRBWaVaJ8J1CkMu3M6HrkGG_Caf6_ysuc3hhscF=s800-c-k-c0x00ffffff-no-rj"
+      "avatar": "https://yt3.ggpht.com/mZAGYk8IeOzLQ-664OGVKaAc6-PCcSNmkDRBWaVaJ8J1CkMu3M6HrkGG_Caf6_ysuc3hhscF=s800-c-k-c0x00ffffff-no-rj",
+      "youtubeChannelId": "UC0JzvO3F90Bur0_B2VfvUIQ",
+      "rssUrl": "https://www.youtube.com/feeds/videos.xml?channel_id=UC0JzvO3F90Bur0_B2VfvUIQ"
     }
   ],
   "folders": [
