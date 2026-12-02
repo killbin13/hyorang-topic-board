@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+import {Readable} from 'node:stream';
+import {EventEmitter} from 'node:events';
 import {mkdtemp, writeFile, readFile, readdir, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
-import {parseRef,parseIssue,parseChannelPage,parseRSSIdentity,resolveChannel,searchChannels,registerChannels,finalizeResult,runRegistration,notifyIssue} from './register.mjs';
+import {makePublicTransport,parseRef,parseIssue,parseChannelPage,parseRSSIdentity,resolveChannel,searchChannels,registerChannels,finalizeResult,runRegistration,notifyIssue} from './register.mjs';
 
 const owner='killbin13',repo=owner+'/hyorang-topic-board',yt='https://www.youtube.com', a='UC'+'a'.repeat(22), b='UC'+'B'.repeat(22), rid='0f'.repeat(16);
 const now='2026-01-01T09:00:00.000Z', later='2026-01-01T09:05:00.000Z';
@@ -16,7 +18,7 @@ const script=x=>'<script nonce="test">var ytInitialData = '+JSON.stringify(x)+';
 const html=(id=b,name='공개 채널')=>'<html><head><link rel="canonical" href="'+yt+'/channel/'+id+'"><meta property="og:title" content="'+name+'"></head><body>'+script({metadata:{channelMetadataRenderer:{title:name,externalId:id,vanityChannelUrl:yt+'/@공개',avatar:{thumbnails:[{url:'https://yt3.ggpht.com/picture'}]}}}})+'</body></html>';
 const xml=id=>'<feed xmlns="http://www.w3.org/2005/Atom" xmlns:yt="http://www.youtube.com/xml/schemas/2015"><yt:channelId>'+id.slice(2)+'</yt:channelId><title>Feed</title><author><name>Public &amp; Verified</name><uri>'+yt+'/channel/'+id+'</uri></author></feed>';
 const response=(s,type='text/html')=>new Response(s,{headers:{'Content-Type':type}});
-const base=()=>({channels:[{id:'gsaegi',name:'Original',youtubeChannelId:a,handle:'@original',rssUrl:feed(a),avatar:'',subscribersDisplay:'snapshot'}],folders:[{id:'vlog',name:'기존',channelIds:['gsaegi']}],
+const base=()=>({channels:[{id:'gsaegi',name:'Original',youtubeChannelId:a,handle:'@original',rssUrl:feed(a),avatar:'https://yt3.ggpht.com/original',subscribersDisplay:'snapshot'}],folders:[{id:'vlog',name:'기존',channelIds:['gsaegi']}],
   videos:[{id:'V1234567890',youtubeUrl:yt+'/watch?v=V1234567890',channelId:'gsaegi',title:'Original',format:'long',providerMultiplier:11.2,youtubeMetadataCheckedAt:'2025-01-01T00:00:00Z'}],taxonomy:{custom:true},source:{description:'existing'}});
 const result=c=>({requestId:rid,requestedAt:now,status:'collecting',completedAt:null,channels:c});
 const denied=()=>assert.fail('Unexpected network access');
@@ -59,6 +61,23 @@ test('public transport is bounded, redirect-controlled and does not forward cred
   await assert.rejects(resolveChannel('https://evil.invalid/@x',denied));
   for(const [fake,expected] of [[()=>response(html(),'application/json'),/HTTP 200, MIME application\/json/],[()=>new Response(null,{status:429,headers:{'content-type':'text/plain'}}),/HTTP 429, MIME text\/plain/],[()=>new Response(null,{status:503,headers:{'content-type':'x-private/secret'}}),/HTTP 503, MIME other\)\.$/],[()=>new Response(html(),{headers:{'Content-Type':'text/html','Content-Length':'7000000'}}),/Unexpected public response size/],[()=>{throw Error('private network error detail');},/\(NETWORK_ERROR\)\.$/],[()=>{throw new Error('private host',{cause:{code:'ENOTFOUND'}});},/\(ENOTFOUND\)\.$/]])await assert.rejects(resolveChannel('@공개',fake),expected);
   let n=0;await assert.rejects(resolveChannel(a,()=>{n++;return response(html(b));}),/Conflicting/);assert.equal(n,1);
+});
+const overflow=()=>{throw new TypeError('sensitive transport text',{cause:Object.assign(new Error(),{code:'UND_ERR_HEADERS_OVERFLOW'})});};
+function mockHTTPS(reply,inspect=()=>{}) {
+  return (url,options,onResponse)=>{inspect(url,options);const req=new EventEmitter();req.end=()=>{const [code,headers,bytes]=reply();const res=Readable.from([Buffer.from(bytes)],{objectMode:false});Object.assign(res,{statusCode:code,headers});onResponse(res);};return req;};
+}
+test('exact native fetch header overflow retries once with validated TLS, a bounded header budget and shared abort signal',async()=>{
+  let signal,first=0,second=0;
+  const transport=makePublicTransport((_u,o)=>{first++;signal=o.signal;return overflow();},mockHTTPS(()=>[200,{'content-type':'text/html','set-cookie':'ignored'},html()],(u,o)=>{second++;assert.equal(u,yt+'/@'+encodeURIComponent('공개'));assert.equal(o.signal,signal);assert.equal(o.maxHeaderSize,65536);assert.equal(o.rejectUnauthorized,true);assert.equal(o.agent,false);assert.equal(o.method,'GET');assert.deepEqual(Object.keys(o.headers).sort(),['Accept','Accept-Encoding','User-Agent']);}));
+  assert.equal((await resolveChannel('@공개',transport)).youtubeChannelId,b);assert.equal(first,1);assert.equal(second,1);
+  for(const [code,headers,msg] of [[302,{location:'https://evil.invalid/secret'},/unsupported redirect/],[403,{'content-type':'text/html'},/HTTP 403/],[200,{'content-type':'text/html','content-length':'9000000'},/Unexpected public response size/]]) {
+    await assert.rejects(resolveChannel('@공개',makePublicTransport(overflow,mockHTTPS(()=>[code,headers,'ignored']))),msg);
+  }
+});
+test('no transport retry on ordinary errors, HTTP blocks, aborts or direct error code; unknown diagnostic detail stays private',async()=>{
+  let fallbacks=0;const rejectFallback=()=>{fallbacks++;throw new Error('Unexpected fallback');};
+  for(const [primary,msg] of [[()=>response('challenge','text/html'),/verified/],[()=>new Response(null,{status:429}),/HTTP 429/],[()=>{throw Object.assign(new Error(),{code:'UND_ERR_HEADERS_OVERFLOW'});},/UND_ERR_HEADERS_OVERFLOW/],[()=>{throw new TypeError('hidden',{cause:Object.assign(new Error('hidden'),{code:'SECRET_VALUE'})});},/NETWORK_ERROR; TypeError\)\.$/]])await assert.rejects(resolveChannel('@공개',makePublicTransport(primary,rejectFallback)),msg);
+  await assert.rejects(makePublicTransport(overflow,rejectFallback)(yt+'/@a',{signal:AbortSignal.abort()}));assert.equal(fallbacks,0);
 });
 const redirect=location=>new Response(null,{status:302,headers:{Location:location}});
 test('follows bounded official canonical redirects while still verifying the original handle',async()=>{
@@ -109,6 +128,12 @@ test('prepare writes a collecting receipt, survives duplicate and finalize, reje
 test('collecting receipt counts existing published records without implying fresh collection',async t=>{
   const dir=await workspace(t);const r=await runRegistration('--prepare',event({...req,channels:['https://m.youtube.com/channel/'+a]}),env,{dir,now,fetcher:url=>{assert.equal(url,yt+'/channel/'+a);return response(html(a));}});
   assert.deepEqual(r.channels.map(c=>[c.id,c.videoCount,c.collectionStatus]),[['gsaegi',1,'pending']]);
+});
+test('prepare persists verified identity enrichment without new rows or changes to snapshot metadata',async t=>{
+  const dir=await workspace(t),file=path.join(dir,'board-data.json'),original=base();original.channels[0].handle='';delete original.channels[0].avatar;await writeFile(file,JSON.stringify(original));
+  const r=await runRegistration('--prepare',event(),env,{dir,now,fetcher:()=>response(html(a))});const updated=JSON.parse(await readFile(file,'utf8'));
+  assert.equal(r.channels[0].id,'gsaegi');assert.deepEqual(updated,{...original,channels:[{...original.channels[0],handle:'@공개',avatar:'https://yt3.ggpht.com/picture'}]});
+  assert.equal(registerChannels(updated,[parseChannelPage(html(a),a)]).changed,false);
 });
 test('unauthorized issue has no receipt, batch failures leave board byte-identical and sanitize errors',async t=>{
   const dir=await workspace(t),board=path.join(dir,'board-data.json'),before=await readFile(board);const evil=event();evil.sender.login='outsider';

@@ -2,6 +2,8 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { readFile, writeFile, rename, mkdir, appendFile, rm } from 'node:fs/promises';
 import path from 'node:path';
+import {request as httpsRequest} from 'node:https';
+import {Readable} from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { validateDataset, decodeXML } from './refresh.mjs';
 
@@ -72,13 +74,44 @@ function redirectTarget(location,current,original,status) {
 }
 const publicMime=new Set(['text/html','application/atom+xml','application/xml','text/xml','application/json','text/plain','application/xhtml+xml','application/octet-stream']);
 const networkCodes=new Set(['ENOTFOUND','EAI_AGAIN','ECONNRESET','ECONNREFUSED','ETIMEDOUT','ENETUNREACH','EHOSTUNREACH','UND_ERR_CONNECT_TIMEOUT','UND_ERR_HEADERS_TIMEOUT','UND_ERR_BODY_TIMEOUT','UND_ERR_SOCKET','CERT_HAS_EXPIRED','UNABLE_TO_VERIFY_LEAF_SIGNATURE']);
+const diagnosticClasses=new Set(['TypeError','RangeError','AggregateError','AbortError','TimeoutError','SystemError','HeadersOverflowError','ConnectTimeoutError','SocketError','HTTPParserError','ResponseStatusCodeError','Error']);
+for(const code of ['UND_ERR_HEADERS_OVERFLOW','HPE_HEADER_OVERFLOW','UND_ERR_ABORTED','UND_ERR_RESPONSE_EXCEEDED_MAX_SIZE','UND_ERR_RES_CONTENT_LENGTH_MISMATCH','UND_ERR_CONNECT','UND_ERR_INVALID_ARG','UND_ERR_INFO','UND_ERR_RESPONSE','ERR_TLS_CERT_ALTNAME_INVALID','DEPTH_ZERO_SELF_SIGNED_CERT','SELF_SIGNED_CERT_IN_CHAIN','ERR_INVALID_ARG_TYPE','ERR_INVALID_URL','ERR_INVALID_CHAR','ERR_HTTP_INVALID_HEADER_VALUE','ERR_STREAM_PREMATURE_CLOSE','EACCES','EPERM','EPIPE','EHOSTDOWN','ENOBUFS','EADDRNOTAVAIL','ECONNABORTED','ABORT_ERR']) networkCodes.add(code);
+function describeNetworkError(e,signal) {
+  if(signal.aborted || e?.name==='TimeoutError') return 'TIMEOUT';
+  const causes=[e?.cause,...(Array.isArray(e?.cause?.errors)?e.cause.errors.slice(0,3):[]),e].filter(Boolean);
+  const code=causes.map(err=>err.code).find(c=>networkCodes.has(c));
+  const classes=[...new Set(causes.map(err=>err.name).filter(s=>s!=='Error' && diagnosticClasses.has(s)))];
+  return [code || 'NETWORK_ERROR',...classes].join('; ');
+}
+// Internal transport for already reconstructed URLs only. Retain one total timeout and bounded stream consumption in publicText.
+// The header limit retry is a parser compatibility measure, not a retry of any HTTP response or challenge.
+export function makePublicTransport(primary,requestImpl) {
+  return async(url,opts)=>{
+    try { return await primary(url,opts); } catch(e) {
+      if(e?.cause?.code!=='UND_ERR_HEADERS_OVERFLOW' || opts.signal.aborted) throw e;
+      return new Promise((resolve,reject)=>{
+        const req=requestImpl(url,{method:'GET',signal:opts.signal,agent:false,rejectUnauthorized:true,maxHeaderSize:65536,
+          headers:{Accept:opts.headers.Accept,'User-Agent':opts.headers['User-Agent'],'Accept-Encoding':'identity'}},res=>{
+          // Expose only fields the public source reader uses; never forward Set-Cookie or other response headers.
+          const headers=new Headers();
+          try {
+            for(const k of ['content-type','content-length','location']) if(typeof res.headers[k]==='string') headers.set(k,res.headers[k]);
+            resolve({ok:res.statusCode>=200 && res.statusCode<300,status:res.statusCode,redirected:false,headers,body:Readable.toWeb(res)});
+          } catch(error){res.destroy();reject(error);}
+        });
+        req.once('error',reject);req.end();
+      });
+    }
+  };
+}
+const publicTransport=makePublicTransport(fetch,httpsRequest);
 async function publicText(url, kind, fetcher) {
   const limit = kind === 'html' ? 6000000 : 3000000, signal=AbortSignal.timeout(18000), visited=new Set();
   let current=url;
   try {
     for(;;) {
       visited.add(current);
-      const r=await fetcher(current,{redirect:'manual',credentials:'omit',signal,headers:{
+      const r=await (fetcher===fetch?publicTransport:fetcher)(current,{redirect:'manual',credentials:'omit',signal,headers:{
         Accept:kind==='html'?'text/html':'application/atom+xml,application/xml,text/xml','User-Agent':'HyorangResearchBoard/1.0 (public channel registration)'}});
       check(!r.redirected,'Official public source followed an unverified redirect.');
       if([301,302,303,307,308].includes(r.status)) {
@@ -99,8 +132,7 @@ async function publicText(url, kind, fetcher) {
     }
   } catch(e) {
     if(e instanceof PublicError) throw e;
-    const code=[e?.cause?.code,e?.code].find(c=>networkCodes.has(c)) || (signal.aborted || e?.name==='TimeoutError'?'TIMEOUT':'NETWORK_ERROR');
-    throw new PublicError('Official public source unavailable ('+code+').');
+    throw new PublicError('Official public source unavailable ('+describeNetworkError(e,signal)+').');
   }
 }
 function avatar(s) {
@@ -183,22 +215,26 @@ export async function searchChannels(query, fetcher = fetch) {
 
 function project(c) { return {...identity(c.youtubeChannelId,c.name,c.handle,c.avatar), id:c.id}; }
 export function registerChannels(original, resolved) {
-  validateDataset(original); const data=structuredClone(original), found = new Map();
+  validateDataset(original); const data=structuredClone(original), found = new Map(); let changed=false;
   check(Array.isArray(data.folders) && new Set(data.channels.map(c=>c.youtubeChannelId)).size === data.channels.length, 'Invalid channel registry.');
   for (const r of resolved) {
     let c=data.channels.find(x=>x.youtubeChannelId === r.youtubeChannelId);
     if (!c) {
       check(data.channels.length < 50, 'Public registry has reached its 50-channel limit.');
       c=identity(r.youtubeChannelId,r.name,r.handle,r.avatar); check(!data.channels.some(x=>x.id===c.id),'Registry ID conflict.');
-      data.channels.push(c);
+      data.channels.push(c);changed=true;
       let folder=data.folders.find(f=>f.id==='collected');
       if (!folder) data.folders.push(folder={id:'collected',name:'수집 채널',channelIds:[]});
       check(Array.isArray(folder.channelIds), 'Invalid public collection folder.');
       if (!folder.channelIds.includes(c.id)) folder.channelIds.push(c.id);
+    } else {
+      // Re-registration can fill missing verified identity fields but never replace snapshot metadata.
+      const verified=identity(r.youtubeChannelId,r.name,r.handle,r.avatar);
+      for(const key of ['handle','avatar']) if((c[key]==null || c[key]==='') && verified[key]) {c[key]=verified[key];changed=true;}
     }
     found.set(c.id,project(c));
   }
-  validateDataset(data); return {data, channels:[...found.values()]};
+  validateDataset(data); return {data, channels:[...found.values()],changed};
 }
 export function finalizeResult(result,data,now=new Date().toISOString(),collectionFailed=false) {
   if (result.status !== 'collecting') return result;
@@ -266,8 +302,8 @@ export async function runRegistration(mode,event,env,{dir='.',fetcher=fetch,now=
       Object.assign(result,{status:'needs-selection',candidates,message:candidates.length?'Select a verified channel candidate to register.':'No channel candidates found. Try an official channel URL.'});
     } else {
       const resolved=[]; for(const ref of req.channels) resolved.push(await resolveChannel(ref,fetcher));
-      const original=await readJson(board), {data,channels}=registerChannels(original,resolved);
-      if(data.channels.length!==original.channels.length) updated=data;
+      const original=await readJson(board), {data,channels,changed}=registerChannels(original,resolved);
+      if(changed) updated=data;
       const pending=channels.map(c=>({...c,videoCount:data.videos.filter(v=>v.channelId===c.id).length,collectionStatus:'pending'}));
       Object.assign(result,{status:'collecting',channels:pending,completedAt:null,message:'Channel registered; current public feed collection is pending.'});
     }
