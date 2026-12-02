@@ -1,0 +1,174 @@
+/* Local metadata only. The existing title and caption stores own all jobs and results. */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.GroupAIAuto = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+  const KEY = 'hyorang-group-ai-auto-v1';
+  const MAX_RAW = 1500000, MAX_GROUPS = 500, MAX_MEMBERS = 30000;
+  const plain = v => v && (Object.getPrototypeOf(v) === Object.prototype || Object.getPrototypeOf(v) === null);
+  const exact = (v, keys) => plain(v) && Object.keys(v).length === keys.length && keys.every(k => Object.prototype.hasOwnProperty.call(v, k));
+  const token = v => typeof v === 'string' && /^[A-Za-z0-9._:-]{1,160}$/.test(v) && !['__proto__','prototype','constructor'].includes(v);
+  const videoId = v => token(v) && /^[A-Za-z0-9_-]{11}$/.test(v);
+  const fp = v => typeof v === 'string' && /^[0-9a-f]{16}$/.test(v);
+  const time = v => typeof v === 'string' && v.length === 24 && Number.isFinite(Date.parse(v)) && new Date(v).toISOString() === v;
+  const nullable = (v, fn) => v === null || fn(v);
+  const knownStatus = v => ['queued','processing','paused','cancelled','completed','done','error'].includes(v);
+  function check(ok, message) { if (!ok) throw new Error(message || 'Invalid group automation data.'); }
+  const fresh = () => ({version:1, enabled:false, initialized:false, routineId:null, lastSyncedAt:null, groups:[]});
+  const blank = id => ({id, memberIds:[], fingerprint:null, attempt:null, lastChangedAt:null, lastAddedCount:0,
+    titleJobId:null, titleOwned:false, titleFingerprint:null, titleStatus:'baseline', titleError:null, contentError:null});
+  function valid(s) {
+    if (!exact(s, Object.keys(fresh())) || s.version !== 1 || typeof s.enabled !== 'boolean' || typeof s.initialized !== 'boolean' ||
+        !nullable(s.routineId, token) || (s.enabled && !(s.routineId && s.initialized)) || !nullable(s.lastSyncedAt, time) ||
+        !Array.isArray(s.groups) || s.groups.length > MAX_GROUPS || (!s.initialized && s.groups.length)) return false;
+    const ids = new Set(); let size = 0;
+    return s.groups.every(r => {
+      if (!exact(r, Object.keys(blank(''))) || !token(r.id) || ids.has(r.id) || !Array.isArray(r.memberIds)) return false;
+      ids.add(r.id); size += r.memberIds.length;
+      return size <= MAX_MEMBERS && r.memberIds.every((v,i) => videoId(v) && (!i || v > r.memberIds[i-1])) &&
+        nullable(r.fingerprint,fp) && nullable(r.attempt,fp) && nullable(r.titleFingerprint,fp) && nullable(r.lastChangedAt,time) &&
+        Number.isInteger(r.lastAddedCount) && r.lastAddedCount >= 0 && r.lastAddedCount <= MAX_MEMBERS && nullable(r.titleJobId,token) &&
+        typeof r.titleOwned === 'boolean' && (!r.titleOwned || !!r.titleJobId) &&
+        (knownStatus(r.titleStatus) || ['baseline','empty','scope-too-large','retry'].includes(r.titleStatus)) &&
+        [null,'scope-too-large','title-queue-error'].includes(r.titleError) && [null,'content-queue-error'].includes(r.contentError);
+    });
+  }
+  // Two 32-bit accumulators over sorted, unambiguously delimited public fields; no labels or raw titles in storage.
+  function digest(rows) {
+    let a = 2166136261, b = 5381;
+    for (const r of rows) { const s = JSON.stringify([r.id,r.title,r.channelId]); for (let i=0; i<s.length; i++) {
+      const c=s.charCodeAt(i); a=Math.imul(a ^ c,16777619); b=Math.imul(b,33) ^ c;
+    }}
+    return [a,b].map(x => (x>>>0).toString(16).padStart(8,'0')).join('');
+  }
+  function groupsFrom(input) {
+    check(Array.isArray(input) && input.length <= MAX_GROUPS); let size = 0; const groups = new Map();
+    for (const g of input) {
+      check(plain(g) && token(g.id) && !groups.has(g.id) && Array.isArray(g.videos));
+      size += g.videos.length; check(size <= MAX_MEMBERS, 'Group membership exceeds storage limit.');
+      const rows = new Map(), excluded = new Set();
+      for (const v of g.videos) {
+        check(plain(v) && videoId(v.id) && typeof v.title === 'string' && v.title.trim() && v.title.length <= 2048);
+        check(v.channelId == null || (typeof v.channelId === 'string' && v.channelId.length <= 160));
+        if (v.isLiveContent===true || v.live===true || v.privacyStatus==='private' || v.visibility==='private') excluded.add(v.id);
+        if (rows.has(v.id)) continue;
+        const row = {id:v.id,title:v.title.trim(),channelId:v.channelId?.trim() || null};
+        // Only the public fields consumed by TitleAI.makeSnapshot may cross the adapter boundary.
+        for (const k of ['researchMultiplier','providerMultiplier','views','rssViewCount','youtubeViewCountAtCheck']) if (Number.isFinite(v[k])) row[k]=v[k];
+        for (const k of ['channelName','researchScoreAsOf','scoreAsOf','rssCheckedAt','youtubeMetadataCheckedAt','publishedAt']) if (typeof v[k]==='string' && v[k].length<=256) row[k]=v[k];
+        if (['short','long'].includes(v.format)) row.format=v.format;
+        if (typeof v.isLiveContent==='boolean') row.isLiveContent=v.isLiveContent;
+        rows.set(v.id,Object.freeze(row));
+      }
+      const ids=Array.from(rows.keys()).sort(), videos=Object.freeze(ids.map(id=>rows.get(id)));
+      groups.set(g.id,{ids, excluded, key:digest(videos), payload:Object.freeze({id:g.id,videos})});
+    }
+    return groups;
+  }
+  function titleMode(n) { return !n ? 'empty' : n>60 ? 'scope-too-large' : 'baseline'; }
+  function create({storage,getGroups,title,content,now=Date.now,withLock=fn=>Promise.resolve().then(fn)}) {
+    const stamp=()=>new Date(now()).toISOString();
+    function read() {
+      try { const raw=storage.getItem(KEY); if (raw==null) return {raw,s:fresh()};
+        check(typeof raw==='string' && raw.length<=MAX_RAW); const s=JSON.parse(raw); check(valid(s)); return {raw,s};
+      } catch { throw new Error('Group automation storage is corrupt or unsafe and is read-only.'); }
+    }
+    function save({raw,s}) {
+      check(valid(s)); const next=JSON.stringify(s); check(next.length<=MAX_RAW,'Group automation storage limit exceeded.');
+      check(storage.getItem(KEY)===raw,'Group settings changed during sync; retry.'); storage.setItem(KEY,next);
+    }
+    function configure(input) {
+      check(plain(input) && Object.keys(input).every(k=>k==='enabled'||k==='routineId') && typeof input.enabled==='boolean');
+      const id=input.routineId ?? null; check(nullable(id,token) && (!input.enabled || id),'An existing routine ID is required.');
+      const tx=read(), s=tx.s;
+      if (input.enabled && !s.initialized) {
+        for (const [gid,g] of groupsFrom(getGroups())) {
+          const r=blank(gid); r.memberIds=g.ids; r.fingerprint=g.key; r.titleStatus=titleMode(g.ids.length);
+          if (r.titleStatus==='scope-too-large') r.titleError=r.titleStatus; s.groups.push(r);
+        }
+        s.initialized=true;
+      }
+      s.enabled=input.enabled; s.routineId=id; save(tx); return status();
+    }
+    function contentIndex() {
+      const out=new Map(), priority={cancelled:0,done:1,unavailable:2,paused:3,queued:4,processing:5,verified:6};
+      const jobs=content.jobs(), results=content.list(); check(Array.isArray(jobs) && Array.isArray(results));
+      for (const j of jobs) { check(Array.isArray(j.entries)); for (const e of j.entries) {
+        check(videoId(e.videoId)); const st=Object.hasOwn(priority,e.status) && e.status!=='verified' ? e.status : 'cancelled';
+        if (!out.has(e.videoId) || priority[st]>priority[out.get(e.videoId)]) out.set(e.videoId,st);
+      }}
+      // ContentAI.list() exposes only verified results; never inspect or copy analysis text.
+      for (const v of results) if (videoId(v.videoId) && (!v.verification || v.verification==='caption-quotes-checked')) out.set(v.videoId,'verified');
+      return out;
+    }
+    function titleIndex() { const jobs=title.jobs(); check(Array.isArray(jobs)); return new Map(jobs.map(j=>[j.id,knownStatus(j.status)?j.status:'error'])); }
+    function viewOf(r,ids,ti,ci) {
+      const t=r.titleStatus==='retry' ? 'retry' : ti.get(r.titleJobId)||r.titleStatus;
+      let contentDone=0,contentPending=0,contentUnavailable=0,contentPaused=0;
+      for (const id of ids) { const st=ci.get(id); if (st==='verified') contentDone++; else if (st==='unavailable') contentUnavailable++; else if (st==='paused') contentPaused++; else if (st==='queued'||st==='processing') contentPending++; }
+      return Object.freeze({memberCount:ids.length,titleJobId:r.titleJobId,titleStatus:t,titleError:r.titleError,error:r.titleError||r.contentError,
+        lastAddedCount:r.lastAddedCount,lastChangedAt:r.lastChangedAt,contentDone,contentPending,contentUnavailable,contentPaused});
+    }
+    function stats(s) { return {enabled:s.enabled,initialized:s.initialized,routineId:s.routineId,groupCount:s.groups.length,lastSyncedAt:s.lastSyncedAt,
+      pendingTitleCount:0,pendingContentCount:0,pausedCount:0,unavailableCount:0,errorCount:0}; }
+    function status() {
+      let out=stats(fresh());
+      try { const {s}=read(); out=stats(s); if (s.groups.length) {
+        const ci=contentIndex(), ti=titleIndex(), ids=new Set(), jobs=new Set();
+        // A retry intentionally keeps the older committed baseline. Count current pending members, not that baseline.
+        const live=s.groups.some(r=>r.attempt) ? groupsFrom(getGroups()) : null;
+        for (const r of s.groups) { if(r.titleJobId) jobs.add(r.titleJobId); if(r.titleError||r.contentError) out.errorCount++; for(const id of (r.attempt && live ? live.get(r.id)?.ids || [] : r.memberIds)) ids.add(id); }
+        for(const id of jobs){const t=ti.get(id); if(t==='queued'||t==='processing') out.pendingTitleCount++; else if(t==='paused') out.pausedCount++; else if(t==='error') out.errorCount++;}
+        for(const id of ids){const c=ci.get(id); if(c==='queued'||c==='processing') out.pendingContentCount++; else if(c==='paused') out.pausedCount++; else if(c==='unavailable') out.unavailableCount++;}
+      }} catch { out.errorCount++; } return Object.freeze(out);
+    }
+    function view(id) {
+      if(!token(id)) return null;
+      try { const r=read().s.groups.find(x=>x.id===id); if(!r) return null;
+        const g=getGroups().find(x=>x.id===id); if(!g) return null;
+        const ids=groupsFrom([g]).get(id).ids; return viewOf(r,ids,titleIndex(),contentIndex());
+      } catch { return null; }
+    }
+    async function sync() { return withLock(()=>{
+      const tx=read(),s=tx.s; if(!s.enabled) return status();
+      const groups=groupsFrom(getGroups()), old=new Map(s.groups.map(r=>[r.id,r])), cancels=new Set(), refs=new Map();
+      for(const r of s.groups) if(r.titleJobId) refs.set(r.titleJobId,(refs.get(r.titleJobId)||0)+1);
+      const next=[],at=stamp(); let ci;
+      for(const [id,g] of groups) {
+        const r=old.get(id)||blank(id); next.push(r);
+        if(r.fingerprint===g.key && !r.attempt) continue;
+        const previous=new Set(r.memberIds), added=g.ids.filter(v=>!previous.has(v));
+        if(r.attempt!==g.key){r.lastChangedAt=at;r.lastAddedCount=added.length;}
+        r.attempt=g.key;
+        const prevJob=r.titleJobId,owned=r.titleOwned,mode=titleMode(g.ids.length);
+        if(mode!=='baseline') {r.titleJobId=null;r.titleOwned=false;r.titleFingerprint=null;r.titleStatus=mode;r.titleError=mode==='empty'?null:mode;}
+        else if(r.titleFingerprint!==g.key || !r.titleJobId || r.titleError) {
+          try { const before=titleIndex(), job=title.enqueue(g.payload); check(job && token(job.id) && knownStatus(job.status));
+            r.titleJobId=job.id;r.titleOwned=prevJob===job.id ? owned : !before.has(job.id);r.titleFingerprint=g.key;r.titleStatus=job.status;r.titleError=null;
+          } catch {r.titleStatus='retry';r.titleError='title-queue-error';}
+        }
+        if(owned && prevJob!==r.titleJobId && refs.get(prevJob)===1) cancels.add(prevJob);
+        r.contentError=null;
+        if(added.length) try {
+          ci=ci || contentIndex(); const pending=added.filter(v=>!g.excluded.has(v) && !ci.has(v));
+          for(let i=0;i<pending.length;i+=3) {
+            const batch=pending.slice(i,i+3); const job=content.enqueue(batch);
+            if (job && Array.isArray(job.entries) && batch.every(v=>job.entries.some(e=>e.videoId===v))) {
+              for(const v of batch) ci.set(v,'queued');
+            } else {ci=contentIndex();check(batch.every(v=>ci.has(v)), 'Content queue did not acknowledge all IDs.');}
+          }
+        } catch {r.contentError='content-queue-error';ci=null;}
+        // Keep the previous membership until BOTH queue paths have acknowledged this change.
+        if(r.titleError!=='title-queue-error' && !r.contentError) {r.memberIds=g.ids;r.fingerprint=g.key;r.attempt=null;}
+      }
+      s.groups=next;s.lastSyncedAt=at;save(tx);
+      // Cancellation is best effort, after the new references are durable. Never drop analysis history.
+      for(const id of cancels) try {if(!s.groups.some(r=>r.titleJobId===id) && titleIndex().get(id)==='queued') title.cancel(id);} catch { /* Keep existing job. */ }
+      return status();
+    }); }
+    return Object.freeze({configure,sync,status,view,KEY});
+  }
+  return Object.freeze({create,KEY});
+});
