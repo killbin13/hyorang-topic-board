@@ -15,8 +15,8 @@ assert.match(html(),/0배/,'real zero score is retained');
 assert.ok(!html().includes('0점'),'research/provider scores are ratios, never points');
 assert.match(html(),/조회 0회/,'numeric zero view takes precedence over display fallback');
 assert.match(html(),/범위 대비 3 \/ 8/,'coverage uses matched and report video denominator');
-assert.match(html(),/점수 확인 2 \/ 3/,'scored denominator is explicit');
-assert.match(html(),/점수 미확인/,'null score is labeled unknown');
+assert.match(html(),/배수 확인 2 \/ 3/,'scored denominator is explicit');
+assert.match(html(),/배수 미확인/,'null score is labeled unknown');
 assert.ok(!html().includes('evil.example'),'arbitrary supplied URLs are never rendered');
 assert.match(html(),/youtube\.com\/watch\?v=dQw4w9WgXcQ/,'valid IDs produce canonical YouTube links');
 assert.match(html(),/i\.ytimg\.com\/vi\/dQw4w9WgXcQ/,'valid IDs produce canonical thumbnails');
@@ -33,3 +33,8 @@ assert.match(html({visible:1}),/1 \/ 3개 표시 · 전체 근거 3개/,'paginat
 assert.match(workbench.renderReport({report:report(pattern({evidence:[]})),engine,state:{kind:'needs',patternId:'p1'}}),/이 조건의 실제 근거가 없습니다/,'empty evidence state is explicit');
 assert.match(workbench.renderReport({report:report(pattern()),engine,state:{kind:'topics',patternId:'missing'}}),/발견한 반복 패턴이 없습니다/,'empty category is explicit');
 console.log('pattern-workbench: 24 assertions passed');
+for(const [mode,label] of [['research','자체 배수'],['provider','원본 수집배수']]){
+ const root={innerHTML:'',addEventListener(){},removeEventListener(){},contains(){return true;},querySelector(){return null;}};
+ const controller=workbench.create({root,engine:{...engine,analyze(_v,_c,o){return{...report(),scoreMode:o.scoreMode};}},getContext:()=>({currentVideos:Array(8).fill(evidence()),folderVideos:Array(8).fill(evidence()),channels:[{id:'c1',name:'채널'}],folderName:'합성 자료',scoreMode:mode,threshold:1.5})});controller.open();assert.ok(root.innerHTML.includes('<strong>'+label+'</strong>'),'score source label matches actual selected mode');
+}
+assert.match(html(),/<p class="pw-kicker">욕망 가설<\/p>/,'category labels are Korean');assert.ok(!html().includes('T00:00:00'),'ISO machine timestamps are not shown verbatim');
