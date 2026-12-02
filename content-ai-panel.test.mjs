@@ -1,0 +1,47 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const Panel = require('./content-ai-panel.js');
+const id1 = 'aBcDeFgHiJ1', id2 = 'bBcDeFgHiJ2';
+const result = { schemaVersion: 1, videoId: id1, completedAt: '2026-01-02T03:04:05Z', provider: 'existing-openai-aside', model: 'test', summary: '<unsafe>', observations: [{ label: '말', detail: '내용', evidence: [{ start: 1, end: 2, quote: '<quote>' }] }], structure: [], motiveHypotheses: [{ hypothesis: '가설', testQuestion: '질문', evidence: [] }], limitations: ['자막만'], basis: { kind: 'youtube-auto-captions', language: 'ko', durationSeconds: 5, segmentCount: 1, visualReviewed: false, fetchedAt: '2026-01-02T03:04:05Z', firstStart: 0, lastEnd: 5 }, verification: 'caption-quotes-checked' };
+class FakeRoot { constructor() { this.innerHTML = ''; this.hidden = true; this.handlers = {}; } addEventListener(n, fn) { this.handlers[n] = fn; } removeEventListener(n) { delete this.handlers[n]; } }
+const wait = () => new Promise(resolve => setTimeout(resolve, 0));
+test('render escapes content and only builds validated YouTube links', () => {
+  const html = Panel.render({ scope: 'current', selected: [id1], results: [result], jobs: [], resultId: id1 }, { currentVideos: [{ id: id1, title: '<video>' }] });
+  assert.match(html, /&lt;unsafe&gt;/);
+  assert.match(html, /https:\/\/www\.youtube\.com\/watch\?v=aBcDeFgHiJ1/);
+  assert.match(html, /자동 자막 기반/);
+  assert.match(html, /영상 화면은 읽지 않았습니다/);
+  assert.match(html, /기존 ChatGPT · Aside 대화 실행/);
+  assert.doesNotMatch(Panel.render({ results: [{ ...result, videoId: 'bad' }] }, {}), /youtube\.com/);
+});
+test('eligibility excludes analyzed, live, invalid and private videos', () => {
+  const videos = [{ id: id1 }, { id: id2 }, { id: 'bad' }, { id: 'cBcDeFgHiJ3', isLiveContent: true }, { id: 'dBcDeFgHiJ4', privacyStatus: 'private' }];
+  assert.deepEqual(Panel._test.eligible(videos, [result]).map(x => x.id), [id2]);
+  assert.equal(Panel._test.youtube('../bad'), '');
+});
+test('content patterns aggregate only verified scoped caption results', () => {
+  const other = { ...result, videoId: id2, verification: 'imported-unchecked', contentPatterns: [{ id: 'food-routine', label: '식사 흐름', detail: 'x' }] };
+  const verified = { ...result, contentPatterns: [{ id: 'food-routine', label: '식사 흐름', detail: '자막에서 반복된 식사 흐름', evidence: [] }] };
+  const rows = Panel._test.contentPatterns([verified, other], [{ id: id1, channelId: 'channel-1' }, { id: id2, channelId: 'channel-2' }]);
+  assert.equal(rows.length, 1);
+  assert.deepEqual(rows[0].sources, [id1]);
+  assert.equal(rows[0].channels.size, 1);
+});
+test('controller opens a target result and defaults to next three only on open', async () => {
+  const root = new FakeRoot(); let subscribed;
+  const api = { list: async () => [result], jobs: async () => [], subscribe: fn => { subscribed = fn; return () => { subscribed = null; }; } };
+  const controller = Panel.create({ root, api, getContext: () => ({ currentVideos: [{ id: id1, title: 'one' }, { id: id2, title: 'two' }, { id: 'cBcDeFgHiJ3', title: 'live', isLiveContent: true }], allVideos: [{ id: id1 }] }) });
+  await wait();
+  controller.open(id1);
+  assert.equal(root.hidden, false);
+  assert.match(root.innerHTML, /aBcDeFgHiJ1/);
+  controller.destroy();
+  assert.equal(root.innerHTML, '');
+  assert.equal(subscribed, null);
+});
+
+test('scope hides other-folder results and citation links use actual seconds',()=>{ const outside={...result,videoId:id2,summary:'outside-only-sentinel'};const h=Panel.render({results:[result,outside],resultId:id1,jobs:[]},{currentVideos:[{id:id1,title:'verified title'}]});assert.doesNotMatch(h,/outside-only-sentinel/);assert.match(h,/verified title/);assert.match(h,/&amp;t=1/);assert.match(h,/00:01–00:02/);});
+test('paused jobs show reason and correct completed versus unknown counts',()=>{const h=Panel.render({results:[],jobs:[{id:'job',status:'paused',entries:[{videoId:id1,status:'done'},{videoId:id2,status:'paused',error:{kind:'limit',message:'quota-test'}}]}]},{currentVideos:[]});assert.match(h,/일시중지 1/);assert.match(h,/quota-test/);assert.doesNotMatch(h,/object Object/);});
+test('failed enqueue never claims registration success',async()=>{const root=new FakeRoot();const api={list:()=>[],jobs:()=>[],enqueue(){throw new Error('storage-full');}};const c=Panel.create({root,api,getContext:()=>({currentVideos:[{id:id1,title:'known'}]})});await wait();c.open();await root.handlers.click({target:{closest:()=>({getAttribute:n=>n==='data-cai'?'enqueue':null})}});assert.match(root.innerHTML,/storage-full/);assert.doesNotMatch(root.innerHTML,/요청을 로컬 대기열에 등록했습니다/);c.destroy();});

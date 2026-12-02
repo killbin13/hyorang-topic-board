@@ -15,7 +15,7 @@
 보드 수집·게시는 GitHub가 맡습니다. 시장분석-ATLAS의 기존 월요일10시 주간 보고는 공개 board-data.json의 실제 성공시각과 범위를 읽어 참고하도록 연결했습니다. 항공권 예약 작업은 변경하지 않았습니다. Orca 보고는 기존처럼 로컬 PC가 켜져 있어야 하며 도구 승인이 필요할 수 있습니다.
 
 ## 데이터·메모·보안
-사이트와 이 저장소는 로그인 없이 공개입니다. 개인 메모·저장·직접 분석은 각 브라우저 로컬 저장소에만 남고 자동 수집기가 읽거나 업로드하지 않습니다. YouTube 키·로그인 쿠키·개인 토큰·유료 API·AI 호출을 사용하지 않습니다. GitHub가 제공하는 저장소 한정 임시 자격으로 공개 JSON과 Pages만 게시합니다. 게시 아티팩트에는 index.html, channel-registration.js, pattern-analysis.js, pattern-workbench.js, pattern-workbench.css, board-data.json, .nojekyll과 검증된 공개 요청 결과만 포함됩니다. 기존 봇·그룹·원본 보드·Vidoutliers 계정과 폴더는 변경하지 않습니다.
+사이트와 이 저장소는 로그인 없이 공개입니다. 개인 메모·저장·직접 분석은 각 브라우저 로컬 저장소에만 남고 자동 수집기가 읽거나 업로드하지 않습니다. 공개 RSS 수집기와 사이트 코드는 YouTube 키·로그인 쿠키·개인 토큰·유료 API·모델 직접 호출을 사용하지 않습니다. 내용 AI는 사용자의 기존 ChatGPT/OpenAI 연결을 쓰는 Aside 대화에서 별도로 실행합니다. GitHub가 제공하는 저장소 한정 임시 자격으로 공개 JSON과 Pages만 게시합니다. 게시 아티팩트에는 index.html, channel-registration.js, pattern-analysis.js, pattern-workbench.js, pattern-workbench.css, content-ai.js, content-ai-panel.js, content-ai-panel.css, board-data.json, .nojekyll과 검증된 공개 요청 결과만 포함됩니다. 기존 봇·그룹·원본 보드·Vidoutliers 계정과 폴더는 변경하지 않습니다.
 
 ## 코드 검증
 Node.js20 이상: `node --test refresh.test.mjs`, `node refresh.mjs`. 단위 테스트는 합성 데이터만 사용합니다. `--fixtures <folder> --output <other-path>`는 로컬 시험용이며 원본 경로 덮어쓰기를 거부합니다. 자동 작업은 실제 공식 피드를 사용하고 테스트 사본을 게시하지 않습니다.
@@ -34,3 +34,10 @@ Node.js20 이상: `node --test refresh.test.mjs`, `node refresh.mjs`. 단위 테
 - 각 묶음의 영상 수·채널 수·배수 중앙값·기준 미달 사례와 실제 매칭 문구를 확인합니다. 단일 채널 편중, 작은 표본, 포맷 미분류·혼합과 게시 경과시간 미보정은 제한으로 표시합니다. 시청욕망은 검증할 가설입니다.
 - 분석은 브라우저에서 공개 제목·수치만으로 계산하며 개인 메모를 읽어 외부에 전송하거나 추가 AI 사용료를 쓰지 않습니다. 저장과 메모 열기는 사용자가 누를 때만 실행됩니다.
 - 패턴 테스트: `node --test pattern-analysis.test.mjs pattern-workbench.test.mjs`. 실제 공개 데이터가 아닌 합성 사례로 계산·필터·탈출 문자를 검증합니다.
+
+## 실제 자막 기반 내용 AI
+- 내용 AI에서 최대 3편을 브라우저 로컬 대기열에 등록합니다. 등록·복사는 실행이 아닙니다. Aside에 `효랑 내용 AI 대기열 처리해줘`라고 요청하면 기존 OpenAI/ChatGPT 연결로 실행하고 인용을 대조해 결과를 반영합니다. 웹사이트에서 계정에 직접 로그인하거나 모델을 호출하지 않습니다.
+- 결과·짧은 인용·진행 상태는 별도 hyorang-content-ai-v1 저장소에만 보관합니다. 공개 저장소·이슈·RSS·Pages에는 결과나 대본을 싣지 않습니다. 기존 폴더·저장·메모는 덮어쓰지 않습니다.
+- 실제 자막 문구와 시간 범위를 대조한 결과만 확인으로 표시합니다. 관찰·구성·시청 동기 가설을 구분합니다. 영상 프레임·실제 시청 동기·성공 원인은 검증하지 않습니다. 자동자막 오인식과 무자막 구간은 한계입니다.
+- 완료분은 보존하고 사용량·인증·일시 오류는 중지·재개합니다. 자막 미제공은 내용 미확인이며 완료된 분석에 세지 않습니다. 중단 임대는 20분 후 회수할 수 있습니다.
+- API 대체 연결은 미설정이며 실제 제한 시 자격·비용·처리 조건을 확인합니다. 자동 유료 전환이나 반복 대기열 확인 예약은 없습니다.
