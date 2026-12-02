@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "requestId": "2e28a53beef816d7ad35627f09ec48bd",
+  "action": "search",
+  "status": "needs-selection",
+  "requestedAt": "2026-12-02T11:14:54.546Z",
+  "completedAt": "2026-12-02T11:14:54.546Z",
+  "issueUrl": "https://github.com/killbin13/hyorang-topic-board/issues/5",
+  "runUrl": "https://github.com/killbin13/hyorang-topic-board/actions/runs/46869267761",
+  "channels": [],
+  "candidates": [
+    {
+      "id": "yt-2cf674272e8669a52b93a74a",
+      "name": "효랑일기",
+      "handle": "@daily.Hyorang",
+      "youtubeChannelId": "UC8_x_rNka_xNO4FokPIEDOA",
+      "rssUrl": "https://www.youtube.com/feeds/videos.xml?channel_id=UC8_x_rNka_xNO4FokPIEDOA",
+      "avatar": "",
+      "subscribersDisplay": null
+    },
+    {
+      "id": "yt-e9afc0369334b27bb8d1f237",
+      "name": "효랑 HYORANG",
+      "handle": "@hyo0rang",
+      "youtubeChannelId": "UCIF9OzeI91logkp8D3JMbWg",
+      "rssUrl": "https://www.youtube.com/feeds/videos.xml?channel_id=UCIF9OzeI91logkp8D3JMbWg",
+      "avatar": "",
+      "subscribersDisplay": null
+    },
+    {
+      "id": "yt-5df937f85ce4a9b5e5ccdb47",
+      "name": "HR[효랑] TV",
+      "handle": "@hrtv2347",
+      "youtubeChannelId": "UCcFh7O1tVV7lD4A7iq947wQ",
+      "rssUrl": "https://www.youtube.com/feeds/videos.xml?channel_id=UCcFh7O1tVV7lD4A7iq947wQ",
+      "avatar": "",
+      "subscribersDisplay": null
+    }
+  ],
+  "message": "Select a verified channel candidate to register."
+}
