@@ -1,0 +1,68 @@
+name: Refresh public YouTube board
+
+on:
+  workflow_dispatch:
+  schedule:
+    # UTC Monday 00:50 = Asia/Seoul Monday 09:50. GitHub may queue scheduled runs.
+    - cron: '50 0 * * 1'
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'board-data.json'
+      - 'refresh.mjs'
+      - 'refresh.test.mjs'
+      - '.github/workflows/refresh.yml'
+
+# Ephemeral GitHub-provided credentials, scoped to this repository and Pages.
+# No user tokens, YouTube keys, cookies, paid APIs, or AI/model invocations.
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: hyorang-refresh-and-pages
+  cancel-in-progress: false
+
+jobs:
+  refresh-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out the published board
+        uses: actions/checkout@v6
+      - name: Verify updater unit tests
+        run: |
+          node --version
+          node --test refresh.test.mjs
+      - name: Collect the two official public YouTube feeds
+        run: node refresh.mjs
+      - name: Stage only explicitly public site files
+        run: |
+          mkdir -p _site
+          cp index.html board-data.json .nojekyll _site/
+      - name: Preserve the refreshed public snapshot in Git history
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add board-data.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Refresh public YouTube feed snapshot [skip ci]'
+            git push
+          fi
+      # A GITHUB_TOKEN commit does not trigger branch-based Pages builds.
+      # Deploy this run's whitelisted artifact explicitly instead.
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Upload public Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+          retention-days: 1
+      - name: Deploy the verified snapshot
+        id: deployment
+        uses: actions/deploy-pages@v4
