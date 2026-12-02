@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "requestId": "f7012449bfd49a0e3eff3ed739775446",
+  "action": "register",
+  "status": "error",
+  "requestedAt": "2026-12-02T11:10:21.685Z",
+  "completedAt": "2026-12-02T11:10:21.685Z",
+  "issueUrl": "https://github.com/killbin13/hyorang-topic-board/issues/4",
+  "runUrl": "https://github.com/killbin13/hyorang-topic-board/actions/runs/46868499450",
+  "channels": [],
+  "candidates": [],
+  "message": "No verified official channel handle."
+}
