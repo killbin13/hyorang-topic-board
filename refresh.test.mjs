@@ -75,3 +75,13 @@ test('partial collection is labelled and does not advance complete-success times
   const after = buildUpdatedDataset(before, [{ id: 'test', status: 'success', entries }, { id: 'other', status: 'error', error: 'HTTP 503' }], timestamp);
   assert.equal(after.autoRefresh.status, 'partial'); assert.equal(after.autoRefresh.lastSuccessfulAt, before.autoRefresh.lastSuccessfulAt);
 });
+
+
+test('verified empty official feed is successful with zero entries and no invented ratio', () => {
+  assert.deepEqual(parseFeed(feed(''), channel), []);
+  const after = buildUpdatedDataset(original(), [{ id: 'test', status: 'success', entries: [] }], timestamp);
+  assert.equal(after.autoRefresh.status, 'success');
+  assert.equal(after.autoRefresh.channels[0].entryCount, 0);
+  assert.equal(after.videos.length, original().videos.length);
+  assert.ok(after.videos.every(video => video.researchMultiplier === null));
+});

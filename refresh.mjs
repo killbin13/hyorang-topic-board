@@ -87,7 +87,7 @@ export function parseFeed(xml, channel) {
     seen.add(id);
     entries.push({ id, title, publishedAt, views: Number(rawViews) });
   }
-  requireValue(entries.length > 0 && entries.length <= 30, 'Unexpected official feed entry count');
+  requireValue(entries.length <= 30, 'Unexpected official feed entry count');
   return entries.slice(0, 15);
 }
 export function buildUpdatedDataset(original, results, now = new Date().toISOString()) {
@@ -163,8 +163,12 @@ export function buildUpdatedDataset(original, results, now = new Date().toISOStr
   return data;
 }
 export async function collectChannels(channels, fixtureDirectory = null) {
-  const results = [];
-  for (const channel of channels) {
+  const results = new Array(channels.length);
+  let cursor = 0;
+  async function worker() {
+  while (cursor < channels.length) {
+    const index = cursor++;
+    const channel = channels[index];
     try {
       let xml;
       if (fixtureDirectory) {
@@ -177,11 +181,13 @@ export async function collectChannels(channels, fixtureDirectory = null) {
         requireValue(response.ok, 'Official feed returned HTTP ' + response.status);
         xml = await response.text();
       }
-      results.push({ id: channel.id, status: 'success', entries: parseFeed(xml, channel) });
+      results[index] = { id: channel.id, status: 'success', entries: parseFeed(xml, channel) };
     } catch (error) {
-      results.push({ id: channel.id, status: 'error', error: error.message });
+      results[index] = { id: channel.id, status: 'error', error: error.message };
     }
   }
+  }
+  await Promise.all(Array.from({ length: Math.min(4, channels.length) }, () => worker()));
   return results;
 }
 async function main() {
