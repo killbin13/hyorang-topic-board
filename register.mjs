@@ -161,11 +161,14 @@ function headTags(html) {
   });
 }
 const maybeRef = s => { try { return parseRef(s); } catch { return null; } };
+// Some official channel identity fields still spell the vanity URL with http. Interpret the
+// handle only, never navigate to a metadata URL or relax input/redirect validators.
+const metadataRef = s => maybeRef(typeof s === 'string' && /^http:\/\/(?:(?:www|m)\.)?youtube\.com\/@/.test(s) ? 'https:' + s.slice(5) : s);
 class IdentityConflict extends PublicError {}
 export function parseChannelPage(html, raw) {
   const ref = parseRef(raw), tags = headTags(html), meta = initialData(html)?.metadata?.channelMetadataRenderer;
   const links = [meta?.channelUrl, meta?.vanityChannelUrl, ...(Array.isArray(meta?.ownerUrls) ? meta.ownerUrls : []),
-    ...tags.filter(t => t.rel === 'canonical' || t.property === 'og:url').map(t => t.href || t.content)].map(maybeRef).filter(Boolean);
+    ...tags.filter(t => t.rel === 'canonical' || t.property === 'og:url').map(t => t.href || t.content)].map(metadataRef).filter(Boolean);
   const ids = [...new Set([meta?.externalId,...tags.filter(t => t.itemprop === 'channelId').map(t => t.content), ...links.filter(isUC)].filter(isUC))];
   if (ids.length > 1 || (isUC(ref) && ids.length && ids[0] !== ref)) throw new IdentityConflict('Conflicting official channel identity.');
   const handles = links.filter(h => handle.test(h));

@@ -51,6 +51,14 @@ test('uses only channel-page metadata with consistent canonical identity; no inf
   for(const bad of ['<head><meta property="og:title" content="No ID"></head>',script({related:{externalId:b,title:'Wrong'}}),'<body><link rel="canonical" href="'+yt+'/channel/'+b+'"></body>'])assert.throws(()=>parseChannelPage(bad,'@공개'),/verified/);
   assert.throws(()=>parseChannelPage(html(),a),/Conflicting/);assert.throws(()=>parseChannelPage(html(),'@other'),/Conflicting/);
 });
+test('legacy HTTP vanity and owner metadata can verify an HTTPS request, but are never fetched',async()=>{
+  const h='@sample.Diary',metadata=url=>script({metadata:{channelMetadataRenderer:{externalId:b,title:'Public diary',channelUrl:yt+'/channel/'+b,vanityChannelUrl:url,ownerUrls:[url]}}});
+  const legacy='http://www.youtube.com/'+h,calls=[];
+  const c=await resolveChannel(h,url=>{calls.push(url);return response(metadata(legacy));});assert.equal(c.handle,h);assert.equal(c.youtubeChannelId,b);assert.deepEqual(calls,[yt+'/'+h]);
+  assert.throws(()=>parseRef(legacy));assert.throws(()=>parseChannelPage(metadata(legacy),'@other'),/Conflicting/);assert.throws(()=>parseChannelPage(metadata(legacy),a),/Conflicting/);
+  for(const url of ['http://user@youtube.com/'+h,'http://youtube.com:80/'+h,'http://youtube.com.evil.test/'+h,'http://evil.test/'+h,legacy+'?x=y',legacy+'#frag',legacy+'/../'+h,'http://youtube.com/x/../'+h,legacy+'%2F..','http://youtube.com/'+h+'\\\\evil'])assert.throws(()=>parseChannelPage(metadata(url),h),/No verified official channel handle/);
+  let n=0;await assert.rejects(resolveChannel(h,()=>{n++;return new Response(null,{status:301,headers:{location:legacy}});}),/unsupported redirect/);assert.equal(n,1);
+});
 test('canonical fallback verifies feed header and author; rejects foreign, missing, entry-only and DTD data',()=>{
   assert.equal(parseRSSIdentity(xml(b),b).name,'Public & Verified');
   for(const bad of [xml(a),xml(b).replace('/channel/'+b,'/channel/'+a),xml(b).replace('<yt:channelId>','<entry><yt:channelId>'),xml(b).replace('<author>','<!--<author>').replace('</author>','</author>-->'),xml(b).replace('<feed ','<!DOCTYPE feed><feed '),'<feed></feed>'])assert.throws(()=>parseRSSIdentity(bad,b));
