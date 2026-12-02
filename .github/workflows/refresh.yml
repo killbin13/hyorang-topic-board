@@ -18,6 +18,7 @@ on:
       - 'register.test.mjs'
       - 'channel-registration.js'
       - 'channel-registration.test.mjs'
+      - 'pattern-*'
       - '.github/workflows/refresh.yml'
 
 # Ephemeral GitHub-provided credentials, scoped to this repository and Pages.
@@ -50,12 +51,14 @@ jobs:
         uses: actions/checkout@v6
         with:
           ref: main
-      - name: Verify updater and registration unit tests
+      - name: Verify collector, registration and pattern tests
         run: |
           node --version
           node --test refresh.test.mjs
           if [ -f register.test.mjs ]; then node --test register.test.mjs; fi
           if [ -f channel-registration.test.mjs ]; then node --test channel-registration.test.mjs; fi
+          if [ -f pattern-analysis.test.mjs ]; then node --test pattern-analysis.test.mjs; fi
+          if [ -f pattern-workbench.test.mjs ]; then node --test pattern-workbench.test.mjs; fi
       - name: Validate owner request and resolve public channels
         if: github.event_name == 'issues'
         id: registration
@@ -75,6 +78,9 @@ jobs:
           mkdir -p _site
           cp index.html board-data.json .nojekyll _site/
           if [ -f channel-registration.js ]; then cp channel-registration.js _site/; fi
+          for file in pattern-analysis.js pattern-workbench.js pattern-workbench.css; do
+            if [ -f "$file" ]; then cp "$file" _site/; fi
+          done
           if [ -d requests ]; then cp -R requests _site/requests; fi
       - name: Preserve the refreshed public snapshot in Git history
         run: |
