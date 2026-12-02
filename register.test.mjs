@@ -53,12 +53,28 @@ test('canonical fallback verifies feed header and author; rejects foreign, missi
   assert.equal(parseRSSIdentity(xml(b),b).name,'Public & Verified');
   for(const bad of [xml(a),xml(b).replace('/channel/'+b,'/channel/'+a),xml(b).replace('<yt:channelId>','<entry><yt:channelId>'),xml(b).replace('<author>','<!--<author>').replace('</author>','</author>-->'),xml(b).replace('<feed ','<!DOCTYPE feed><feed '),'<feed></feed>'])assert.throws(()=>parseRSSIdentity(bad,b));
 });
-test('public transport is bounded, fixed-origin, redirect-free and does not forward credentials',async()=>{
-  const calls=[];const c=await resolveChannel(b,async(url,opts)=>{calls.push(url);assert.equal(opts.redirect,'error');assert.equal(opts.credentials,'omit');assert.ok(opts.signal);assert.equal(opts.headers.Authorization,undefined);return url===feed(b)?response(xml(b),'application/atom+xml'):response('<html>Unavailable</html>');});
+test('public transport is bounded, redirect-controlled and does not forward credentials',async()=>{
+  const calls=[];const c=await resolveChannel(b,async(url,opts)=>{calls.push(url);assert.equal(opts.redirect,'manual');assert.equal(opts.credentials,'omit');assert.ok(opts.signal);assert.equal(opts.headers.Authorization,undefined);return url===feed(b)?response(xml(b),'application/atom+xml'):response('<html>Unavailable</html>');});
   assert.deepEqual(calls,[yt+'/channel/'+b,feed(b)]);assert.equal(c.handle,'');
   await assert.rejects(resolveChannel('https://evil.invalid/@x',denied));
-  for(const fake of [()=>new Response(null,{status:302,headers:{Location:'https://evil.invalid'}}),()=>response(html(),'application/json'),()=>new Response(html(),{headers:{'Content-Type':'text/html','Content-Length':'7000000'}}),()=>{throw Error('private network error detail');}])await assert.rejects(resolveChannel('@공개',fake),/^Error: Official public source unavailable\.$/);
+  for(const [fake,expected] of [[()=>response(html(),'application/json'),/HTTP 200, MIME application\/json/],[()=>new Response(null,{status:429,headers:{'content-type':'text/plain'}}),/HTTP 429, MIME text\/plain/],[()=>new Response(null,{status:503,headers:{'content-type':'x-private/secret'}}),/HTTP 503, MIME other\)\.$/],[()=>new Response(html(),{headers:{'Content-Type':'text/html','Content-Length':'7000000'}}),/Unexpected public response size/],[()=>{throw Error('private network error detail');},/\(NETWORK_ERROR\)\.$/],[()=>{throw new Error('private host',{cause:{code:'ENOTFOUND'}});},/\(ENOTFOUND\)\.$/]])await assert.rejects(resolveChannel('@공개',fake),expected);
   let n=0;await assert.rejects(resolveChannel(a,()=>{n++;return response(html(b));}),/Conflicting/);assert.equal(n,1);
+});
+const redirect=location=>new Response(null,{status:302,headers:{Location:location}});
+test('follows bounded official canonical redirects while still verifying the original handle',async()=>{
+  const urls=[],destination='https://m.youtube.com/channel/'+b;
+  const get=async(url,opts)=>{urls.push(url);assert.equal(opts.redirect,'manual');return urls.length===1?redirect('/channel/'+b):urls.length===2?redirect(destination):response(html());};
+  assert.equal((await resolveChannel('@공개',get)).youtubeChannelId,b);assert.deepEqual(urls,[yt+'/@'+encodeURIComponent('공개'),yt+'/channel/'+b,destination]);
+  let n=0;await assert.rejects(resolveChannel('@different',()=>++n===1?redirect(destination):response(html())),/Conflicting/);
+  let loops=0;await assert.rejects(resolveChannel('@loop',()=>{loops++;return redirect('/@loop');}),/redirect limit or loop/);assert.equal(loops,1);
+  let redirects=0;await assert.rejects(resolveChannel('@first',()=>redirect('/@step'+(++redirects))),/redirect limit/);assert.equal(redirects,4);
+});
+test('never follows redirects to unreviewed destinations or changed search/feed queries',async()=>{
+  for(const loc of ['//evil.invalid/@ok','https://example.org/@ok','http://m.youtube.com/@ok','https://consent.youtube.com/@ok','https://youtube.com:443/@ok','https://x@www.youtube.com/@ok','/sorry/index','/signin','/@ok?continue=secret','/a/../@ok','/channel/'+a+'#fragment','/results?search_query=test']){
+    let n=0;await assert.rejects(resolveChannel('@start',()=>{n++;return redirect(loc);}),/unsupported redirect \(HTTP 302\)/);assert.equal(n,1);
+  }
+  await assert.rejects(searchChannels('test',()=>redirect('/results?search_query=other')),/unsupported redirect/);
+  const calls=[];await assert.rejects(resolveChannel(a,url=>{calls.push(url);return url===feed(a)?redirect('/feeds/videos.xml?channel_id='+b):response('unverified');}),/unsupported redirect/);assert.deepEqual(calls,[yt+'/channel/'+a,feed(a)]);
 });
 const renderer=(id,name)=>({channelRenderer:{channelId:id,title:{simpleText:name},navigationEndpoint:{browseEndpoint:{browseId:id,canonicalBaseUrl:'/@공개'}}}});
 const listing=(items)=>script({contents:{twoColumnSearchResultsRenderer:{primaryContents:{sectionListRenderer:{contents:[{itemSectionRenderer:{contents:items}}]}}}}});

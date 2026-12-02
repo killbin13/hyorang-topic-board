@@ -53,19 +53,55 @@ function request(obj) {
 }
 export function parseIssue(event, env) { const {obj, ...links} = envelope(event, env); return {...request(obj), ...links}; }
 
-// Only reconstructed URLs can reach fetch. Never forward cookies, tokens, or a Location header.
+// Validate raw redirect authority and path BEFORE URL normalisation can strip ports or dot segments.
+// Search/feed redirects must keep the same query or ID. Channel identity is independently checked against the original ref.
+function redirectTarget(location,current,original,status) {
+  const msg='Official public source returned an unsupported redirect (HTTP '+status+').';
+  check(typeof location==='string' && location.length<=2400 && !/[\s\\#]/u.test(location),msg);
+  const raw=location.startsWith('/') && !location.startsWith('//') ? new URL(current).origin+location : location;
+  const m=/^(https:\/\/(?:(?:www|m)\.)?youtube\.com)(\/[^?#]*)(?:\?([^#]*))?$/.exec(raw);
+  check(m,msg); const [,origin,pathname,params]=m, first=new URL(original);
+  if(first.pathname==='/results' || first.pathname==='/feeds/videos.xml') {
+    const key=first.pathname==='/results'?'search_query':'channel_id', values=new URLSearchParams(params);
+    check(pathname===first.pathname && [...values].length===1 && values.get(key)===first.searchParams.get(key),msg);
+    return origin+first.pathname+first.search;
+  }
+  check(params===undefined,msg);
+  let ref; try { ref=parseRef(origin+pathname); } catch { throw new PublicError(msg); }
+  return origin+(isUC(ref)?'/channel/'+ref:'/@'+encodeURIComponent(ref.slice(1)))+(pathname.endsWith('/')?'/':'');
+}
+const publicMime=new Set(['text/html','application/atom+xml','application/xml','text/xml','application/json','text/plain','application/xhtml+xml','application/octet-stream']);
+const networkCodes=new Set(['ENOTFOUND','EAI_AGAIN','ECONNRESET','ECONNREFUSED','ETIMEDOUT','ENETUNREACH','EHOSTUNREACH','UND_ERR_CONNECT_TIMEOUT','UND_ERR_HEADERS_TIMEOUT','UND_ERR_BODY_TIMEOUT','UND_ERR_SOCKET','CERT_HAS_EXPIRED','UNABLE_TO_VERIFY_LEAF_SIGNATURE']);
 async function publicText(url, kind, fetcher) {
-  const limit = kind === 'html' ? 6000000 : 3000000;
+  const limit = kind === 'html' ? 6000000 : 3000000, signal=AbortSignal.timeout(18000), visited=new Set();
+  let current=url;
   try {
-    const r = await fetcher(url, {redirect:'error', credentials:'omit', signal:AbortSignal.timeout(18000), headers:{
-      Accept: kind === 'html' ? 'text/html' : 'application/atom+xml,application/xml,text/xml', 'User-Agent':'HyorangResearchBoard/1.0 (public channel registration)'}});
-    const type = (r.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
-    check(r.ok && !r.redirected && (kind === 'html' ? type === 'text/html' : ['application/atom+xml','application/xml','text/xml'].includes(type)), 'Official public source unavailable.');
-    check(Number(r.headers.get('content-length') || 0) <= limit && r.body, 'Unexpected public response size.');
-    const parts=[]; let size=0;
-    for await (const chunk of r.body) { size += chunk.byteLength; check(size <= limit, 'Unexpected public response size.'); parts.push(chunk); }
-    return Buffer.concat(parts).toString('utf8');
-  } catch { throw new PublicError('Official public source unavailable.'); }
+    for(;;) {
+      visited.add(current);
+      const r=await fetcher(current,{redirect:'manual',credentials:'omit',signal,headers:{
+        Accept:kind==='html'?'text/html':'application/atom+xml,application/xml,text/xml','User-Agent':'HyorangResearchBoard/1.0 (public channel registration)'}});
+      check(!r.redirected,'Official public source followed an unverified redirect.');
+      if([301,302,303,307,308].includes(r.status)) {
+        await r.body?.cancel();
+        const next=redirectTarget(r.headers.get('location'),current,url,r.status);
+        check(visited.size<=3 && !visited.has(next),'Official public source redirect limit or loop (HTTP '+r.status+').');
+        current=next;continue;
+      }
+      const type=(r.headers.get('content-type')||'').split(';')[0].trim().toLowerCase();
+      const description='HTTP '+r.status+', MIME '+(publicMime.has(type)?type:type?'other':'missing');
+      if(!r.ok || !(kind==='html'?type==='text/html':['application/atom+xml','application/xml','text/xml'].includes(type))) {
+        await r.body?.cancel(); throw new PublicError('Official public source unavailable ('+description+').');
+      }
+      if(Number(r.headers.get('content-length')||0)>limit || !r.body) {await r.body?.cancel();throw new PublicError('Unexpected public response size ('+description+').');}
+      const parts=[];let size=0;
+      for await(const chunk of r.body) {size+=chunk.byteLength;check(size<=limit,'Unexpected public response size ('+description+').');parts.push(chunk);}
+      return Buffer.concat(parts).toString('utf8');
+    }
+  } catch(e) {
+    if(e instanceof PublicError) throw e;
+    const code=[e?.cause?.code,e?.code].find(c=>networkCodes.has(c)) || (signal.aborted || e?.name==='TimeoutError'?'TIMEOUT':'NETWORK_ERROR');
+    throw new PublicError('Official public source unavailable ('+code+').');
+  }
 }
 function avatar(s) {
   if (typeof s !== 'string' || s.length > 2048 || !/^https:\/\/(?:yt3\.ggpht\.com|yt3\.googleusercontent\.com|yt4\.ggpht\.com)\/[A-Za-z0-9_%=./-]+$/.test(s)) return '';
@@ -235,7 +271,10 @@ export async function runRegistration(mode,event,env,{dir='.',fetcher=fetch,now=
       const pending=channels.map(c=>({...c,videoCount:data.videos.filter(v=>v.channelId===c.id).length,collectionStatus:'pending'}));
       Object.assign(result,{status:'collecting',channels:pending,completedAt:null,message:'Channel registered; current public feed collection is pending.'});
     }
-  } catch(e) { result.message=e instanceof PublicError ? e.message : 'Registration could not be verified. Registry unchanged.'; }
+  } catch(e) {
+    result.message=e instanceof PublicError ? e.message : 'Registration could not be verified. Registry unchanged.';
+    if(process.env.GITHUB_ACTIONS==='true') console.warn('Registration: '+result.message);
+  }
   await mkdir(folder,{recursive:true});
   if(updated) await atomic(board,updated);
   await atomic(file,result); return result;
