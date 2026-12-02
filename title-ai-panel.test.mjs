@@ -22,7 +22,7 @@ test('pure render escapes stored analysis and exposes actual title-report render
 });
 test('empty and ready states are distinct and do not invent a report', () => {
   const empty = Panel.render({scope:'current',jobs:[],kind:'needs'}, {currentVideos:[]}, wb);
-  assert.match(empty, /아직 저장된 제목 분석이 없습니다/);
+  assert.match(empty, /이 범위에 맞는 저장된 제목 분석이 없습니다/);
   assert.doesNotMatch(empty, /proof/);
   const h = Panel.render({scope:'current',data:ready,jobs:[],kind:'needs'}, {currentVideos:[]}, wb);
   assert.match(h, /pattern-workbench/);
@@ -69,3 +69,6 @@ test('workbench more button extends title report evidence visibility', async () 
   assert.match(root.innerHTML,/visible">12/);
   c.destroy();
 });
+
+test('automatic registration is honest about delay and completed dedup does not ask for another run',()=>{assert.match(Panel._test.enqueueMessage({status:'queued'},{enabled:true}),/다음 10분 자동 확인/);assert.match(Panel._test.enqueueMessage({status:'completed'},{enabled:true}),/이미 완료/);assert.doesNotMatch(Panel._test.enqueueMessage({status:'completed'},{enabled:true}),/문구를 보내/);const h=Panel.render({scope:'current',jobs:[],kind:'needs',automation:{enabled:true,intervalMinutes:10,lastCheckedAt:'2026-01-01T00:00:00Z',lastState:'idle',fresh:true}},{currentVideos:[]},wb);assert.match(h,/10분 자동 확인 설정됨/);assert.match(h,/PC와 Aside/);assert.doesNotMatch(h,/수동 처리: 등록 후/);});
+test('async worker completion replaces queued instruction with saved-result state',async()=>{const root=new Root();let done=false,listener;const api={get:async()=>done?ready:null,jobs:async()=>[{id:'job',status:done?'completed':'queued'}],snapshot:async()=>({}),enqueue:async()=>({id:'job',status:'queued'}),automation:()=>({enabled:true}),subscribe:f=>(listener=f,()=>{})};const panel=Panel.create({root,api,workbench:wb,getContext:()=>({currentVideos:[{title:'x'}]})});await wait();await root.handlers.click(target({'data-tai-enqueue':''}));assert.match(root.innerHTML,/자동 처리 대기열에 등록/);done=true;listener();await wait();assert.match(root.innerHTML,/제목 분석이 완료되어 결과를 저장/);assert.doesNotMatch(root.innerHTML,/문구를 보내 실제 실행/);panel.destroy();});
