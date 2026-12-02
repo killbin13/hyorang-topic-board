@@ -1,6 +1,8 @@
 name: Refresh public YouTube board
 
 on:
+  issues:
+    types: [opened]
   workflow_dispatch:
   schedule:
     # UTC Monday 00:50 = Asia/Seoul Monday 09:50. GitHub may queue scheduled runs.
@@ -12,12 +14,17 @@ on:
       - 'board-data.json'
       - 'refresh.mjs'
       - 'refresh.test.mjs'
+      - 'register.mjs'
+      - 'register.test.mjs'
+      - 'channel-registration.js'
+      - 'channel-registration.test.mjs'
       - '.github/workflows/refresh.yml'
 
 # Ephemeral GitHub-provided credentials, scoped to this repository and Pages.
 # No user tokens, YouTube keys, cookies, paid APIs, or AI/model invocations.
 permissions:
   contents: write
+  issues: write
   pages: write
   id-token: write
 
@@ -27,31 +34,56 @@ concurrency:
 
 jobs:
   refresh-and-deploy:
+    # Ignore unrelated issues and requests from anyone except this repo owner.
+    if: >-
+      github.event_name != 'issues' ||
+      (github.event.issue.user.login == github.repository_owner &&
+       github.event.sender.login == github.repository_owner &&
+       startsWith(github.event.issue.body, 'HYORANG_CHANNEL_REQUEST_V1'))
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Check out the published board
         uses: actions/checkout@v6
-      - name: Verify updater unit tests
+        with:
+          ref: main
+      - name: Verify updater and registration unit tests
         run: |
           node --version
           node --test refresh.test.mjs
-      - name: Collect the two official public YouTube feeds
+          if [ -f register.test.mjs ]; then node --test register.test.mjs; fi
+          if [ -f channel-registration.test.mjs ]; then node --test channel-registration.test.mjs; fi
+      - name: Validate owner request and resolve public channels
+        if: github.event_name == 'issues'
+        id: registration
+        run: node register.mjs --prepare
+      - name: Collect all registered official public YouTube feeds
+        id: collection
+        if: github.event_name != 'issues' || steps.registration.outputs.needs_refresh == 'true'
+        continue-on-error: ${{ github.event_name == 'issues' }}
         run: node refresh.mjs
+      - name: Finalize the request using actual collection results
+        if: github.event_name == 'issues'
+        env:
+          HYORANG_COLLECTION_FAILED: ${{ steps.collection.outcome == 'failure' }}
+        run: node register.mjs --finalize
       - name: Stage only explicitly public site files
         run: |
           mkdir -p _site
           cp index.html board-data.json .nojekyll _site/
+          if [ -f channel-registration.js ]; then cp channel-registration.js _site/; fi
+          if [ -d requests ]; then cp -R requests _site/requests; fi
       - name: Preserve the refreshed public snapshot in Git history
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add board-data.json
+          if [ -d requests ]; then git add requests; fi
           if ! git diff --cached --quiet; then
-            git commit -m 'Refresh public YouTube feed snapshot [skip ci]'
+            git commit -m 'Refresh registered YouTube channels and public receipts [skip ci]'
             git push
           fi
       # A GITHUB_TOKEN commit does not trigger branch-based Pages builds.
@@ -66,3 +98,9 @@ jobs:
       - name: Deploy the verified snapshot
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Notify the owner after the public result is live
+        if: github.event_name == 'issues'
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node register.mjs --notify
