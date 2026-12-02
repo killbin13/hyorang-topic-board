@@ -20,6 +20,7 @@ on:
       - 'channel-registration.test.mjs'
       - 'pattern-*'
       - 'content-ai*'
+      - 'title-ai*'
       - '.github/workflows/refresh.yml'
 
 # Ephemeral GitHub-provided credentials, scoped to this repository and Pages.
@@ -62,6 +63,8 @@ jobs:
           if [ -f pattern-workbench.test.mjs ]; then node --test pattern-workbench.test.mjs; fi
           if [ -f content-ai.test.mjs ]; then node --test content-ai.test.mjs; fi
           if [ -f content-ai-panel.test.mjs ]; then node --test content-ai-panel.test.mjs; fi
+          if [ -f title-ai.test.mjs ]; then node --test title-ai.test.mjs; fi
+          if [ -f title-ai-panel.test.mjs ]; then node --test title-ai-panel.test.mjs; fi
       - name: Validate owner request and resolve public channels
         if: github.event_name == 'issues'
         id: registration
@@ -81,7 +84,7 @@ jobs:
           mkdir -p _site
           cp index.html board-data.json .nojekyll _site/
           if [ -f channel-registration.js ]; then cp channel-registration.js _site/; fi
-          for file in pattern-analysis.js pattern-workbench.js pattern-workbench.css content-ai.js content-ai-panel.js content-ai-panel.css; do
+          for file in pattern-analysis.js pattern-workbench.js pattern-workbench.css content-ai.js content-ai-panel.js content-ai-panel.css title-ai.js title-ai-panel.js title-ai-panel.css; do
             if [ -f "$file" ]; then cp "$file" _site/; fi
           done
           if [ -d requests ]; then cp -R requests _site/requests; fi
