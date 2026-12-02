@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "requestId": "d08de2b08cdb9a457bbceee869e62c8e",
+  "action": "register",
+  "status": "complete",
+  "requestedAt": "2026-12-02T12:16:36.042Z",
+  "completedAt": "2026-12-02T12:16:36.944Z",
+  "issueUrl": "https://github.com/killbin13/hyorang-topic-board/issues/7",
+  "runUrl": "https://github.com/killbin13/hyorang-topic-board/actions/runs/46879419090",
+  "channels": [
+    {
+      "id": "yt-05ecb49aada2a7d81e0283eb",
+      "name": "삭휘 SakHwi",
+      "handle": "@SAKHWI",
+      "youtubeChannelId": "UC8odT0sUbYikh39OSoarmVg",
+      "rssUrl": "https://www.youtube.com/feeds/videos.xml?channel_id=UC8odT0sUbYikh39OSoarmVg",
+      "avatar": "https://yt3.googleusercontent.com/zrFw8rq3ZskP50WN-t7r5Q8rbrTj3NIGPQc7hwJCcR-IxvnnC55FQU9vPv4aHAC2566GEjAT=s900-c-k-c0x00ffffff-no-rj",
+      "subscribersDisplay": null,
+      "videoCount": 15,
+      "collectionStatus": "success"
+    }
+  ],
+  "candidates": [],
+  "message": "Public feed collection verified."
+}

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "datasetId": "hyorang-outlier-board",
-  "revision": "weekly-public-feed-v1-2026-12-02T12:08:37.788Z",
-  "capturedAt": "2026-12-02T12:08:37.788Z",
+  "revision": "weekly-public-feed-v1-2026-12-02T12:16:36.891Z",
+  "capturedAt": "2026-12-02T12:16:36.891Z",
   "source": {
     "name": "Vidoutliers display snapshot",
     "homepage": "https://vidoutliers.com/",
@@ -20,7 +20,7 @@
       "avatar": "https://yt3.googleusercontent.com/k8uQD7RVuixFTGjaXMhgiPpPKLjHmh0T5nTqEfrxGVDWgw2fF_j88tLahplWbEB93zIwQlIq=s900-c-k-c0x00ffffff-no-rj",
       "youtubeChannelId": "UC7EgEOd6UKUHZHcvcb4ERsw",
       "rssUrl": "https://www.youtube.com/feeds/videos.xml?channel_id=UC7EgEOd6UKUHZHcvcb4ERsw",
-      "publicSourceCheckedAt": "2026-12-02T12:08:37.788Z"
+      "publicSourceCheckedAt": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "dragonizi",
@@ -30,7 +30,7 @@
       "avatar": "https://yt3.ggpht.com/mZAGYk8IeOzLQ-664OGVKaAc6-PCcSNmkDRBWaVaJ8J1CkMu3M6HrkGG_Caf6_ysuc3hhscF=s800-c-k-c0x00ffffff-no-rj",
       "youtubeChannelId": "UC0JzvO3F90Bur0_B2VfvUIQ",
       "rssUrl": "https://www.youtube.com/feeds/videos.xml?channel_id=UC0JzvO3F90Bur0_B2VfvUIQ",
-      "publicSourceCheckedAt": "2026-12-02T12:08:37.788Z"
+      "publicSourceCheckedAt": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "yt-2cf674272e8669a52b93a74a",
@@ -40,7 +40,17 @@
       "rssUrl": "https://www.youtube.com/feeds/videos.xml?channel_id=UC8_x_rNka_xNO4FokPIEDOA",
       "avatar": "https://yt3.googleusercontent.com/LPa8jl-miGlLxhU4SM9PoE4_S9F51mzjjDCwJqc2kCEu4bk8sX2ZEwv6iLXhEZ7vi3lbSbEU=s900-c-k-c0x00ffffff-no-rj",
       "subscribersDisplay": null,
-      "publicSourceCheckedAt": "2026-12-02T12:08:37.788Z"
+      "publicSourceCheckedAt": "2026-12-02T12:16:36.891Z"
+    },
+    {
+      "id": "yt-05ecb49aada2a7d81e0283eb",
+      "name": "삭휘 SakHwi",
+      "handle": "@SAKHWI",
+      "youtubeChannelId": "UC8odT0sUbYikh39OSoarmVg",
+      "rssUrl": "https://www.youtube.com/feeds/videos.xml?channel_id=UC8odT0sUbYikh39OSoarmVg",
+      "avatar": "https://yt3.googleusercontent.com/zrFw8rq3ZskP50WN-t7r5Q8rbrTj3NIGPQc7hwJCcR-IxvnnC55FQU9vPv4aHAC2566GEjAT=s900-c-k-c0x00ffffff-no-rj",
+      "subscribersDisplay": null,
+      "publicSourceCheckedAt": "2026-12-02T12:16:36.891Z"
     }
   ],
   "folders": [
@@ -56,7 +66,8 @@
       "id": "collected",
       "name": "수집 채널",
       "channelIds": [
-        "yt-2cf674272e8669a52b93a74a"
+        "yt-2cf674272e8669a52b93a74a",
+        "yt-05ecb49aada2a7d81e0283eb"
       ]
     }
   ],
@@ -83,9 +94,9 @@
       "researchMultiplier": 0.1792,
       "researchBaselineViewCount": 266798,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z",
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z",
       "rssViewCount": 47810,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z"
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "pCaHcIrnGC0",
@@ -106,12 +117,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:39.532Z",
       "formulaVerified": false,
-      "researchMultiplier": 0.7827,
-      "researchBaselineViewCount": 740363,
+      "researchMultiplier": 0.7833,
+      "researchBaselineViewCount": 740385,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z",
-      "rssViewCount": 579462,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z"
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z",
+      "rssViewCount": 579920,
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "JS0MSd6WmhE",
@@ -135,9 +146,9 @@
       "researchMultiplier": 1,
       "researchBaselineViewCount": 266798,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z",
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z",
       "rssViewCount": 266798,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z"
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "v-1AVT_UrgY",
@@ -161,9 +172,9 @@
       "researchMultiplier": 0.1451,
       "researchBaselineViewCount": 266798,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z",
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z",
       "rssViewCount": 38721,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z"
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "wsMuW79y4ow",
@@ -184,12 +195,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:39.700Z",
       "formulaVerified": false,
-      "researchMultiplier": 0.8538,
-      "researchBaselineViewCount": 740363,
+      "researchMultiplier": 0.8539,
+      "researchBaselineViewCount": 740385,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z",
-      "rssViewCount": 632151,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z"
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z",
+      "rssViewCount": 632185,
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "YxwAu5B2mE4",
@@ -213,9 +224,9 @@
       "researchMultiplier": 2.649,
       "researchBaselineViewCount": 266798,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z",
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z",
       "rssViewCount": 706738,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z"
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "-k7Ku5qlCXI",
@@ -239,9 +250,9 @@
       "researchMultiplier": 0.1284,
       "researchBaselineViewCount": 266798,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z",
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z",
       "rssViewCount": 34263,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z"
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "bT93fG7qfXo",
@@ -265,9 +276,9 @@
       "researchMultiplier": 1.6027,
       "researchBaselineViewCount": 266798,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z",
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z",
       "rssViewCount": 427601,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z"
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "AikYaKU2WEY",
@@ -291,9 +302,9 @@
       "researchMultiplier": 0.2921,
       "researchBaselineViewCount": 266798,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z",
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z",
       "rssViewCount": 77945,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z"
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "750j8VHoSkY",
@@ -315,11 +326,11 @@
       "scoreAsOf": "2026-12-02T08:25:39.995Z",
       "formulaVerified": false,
       "researchMultiplier": 1.1266,
-      "researchBaselineViewCount": 740363,
+      "researchBaselineViewCount": 740385,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z",
-      "rssViewCount": 834095,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z"
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z",
+      "rssViewCount": 834117,
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "pVSPu0QVCEk",
@@ -343,9 +354,9 @@
       "researchMultiplier": 0.2029,
       "researchBaselineViewCount": 266798,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z",
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z",
       "rssViewCount": 54128,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z"
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "2C2S4cILlT0",
@@ -367,11 +378,11 @@
       "scoreAsOf": "2026-12-02T08:25:40.105Z",
       "formulaVerified": false,
       "researchMultiplier": 1.1903,
-      "researchBaselineViewCount": 740363,
+      "researchBaselineViewCount": 740385,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z",
-      "rssViewCount": 881261,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z"
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z",
+      "rssViewCount": 881280,
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "L2gGvaZwFNM",
@@ -395,9 +406,9 @@
       "researchMultiplier": 2.5778,
       "researchBaselineViewCount": 266798,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z",
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z",
       "rssViewCount": 687744,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z"
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "49kCwnqntdI",
@@ -419,11 +430,11 @@
       "scoreAsOf": "2026-12-02T08:25:40.203Z",
       "formulaVerified": false,
       "researchMultiplier": 0.7958,
-      "researchBaselineViewCount": 740363,
+      "researchBaselineViewCount": 740385,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z",
-      "rssViewCount": 589145,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z"
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z",
+      "rssViewCount": 589186,
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "v7BBksGALbw",
@@ -447,9 +458,9 @@
       "researchMultiplier": 0.2327,
       "researchBaselineViewCount": 266798,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z",
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z",
       "rssViewCount": 62084,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z"
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "UvnOMdnAGSQ",
@@ -471,11 +482,11 @@
       "scoreAsOf": "2026-12-02T08:25:40.302Z",
       "formulaVerified": false,
       "researchMultiplier": 1.2207,
-      "researchBaselineViewCount": 740363,
+      "researchBaselineViewCount": 740385,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z",
-      "rssViewCount": 903776,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z"
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z",
+      "rssViewCount": 903787,
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "bcc2ZSywQi0",
@@ -499,9 +510,9 @@
       "researchMultiplier": 1.1717,
       "researchBaselineViewCount": 266798,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z",
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z",
       "rssViewCount": 312605,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z"
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "P5CNoJ0dv94",
@@ -522,12 +533,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:40.402Z",
       "formulaVerified": false,
-      "researchMultiplier": 1.0095,
-      "researchBaselineViewCount": 740363,
+      "researchMultiplier": 1.0098,
+      "researchBaselineViewCount": 740385,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z",
-      "rssViewCount": 747396,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z"
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z",
+      "rssViewCount": 747657,
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "sORm79Xhywg",
@@ -551,9 +562,9 @@
       "researchMultiplier": 1.6964,
       "researchBaselineViewCount": 266798,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z",
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z",
       "rssViewCount": 452605,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z"
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "lhxj1vM-JY0",
@@ -574,12 +585,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:40.501Z",
       "formulaVerified": false,
-      "researchMultiplier": 1.1491,
-      "researchBaselineViewCount": 740363,
+      "researchMultiplier": 1.149,
+      "researchBaselineViewCount": 740385,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z",
-      "rssViewCount": 850735,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z"
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z",
+      "rssViewCount": 850738,
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "T8K_nUJyrBw",
@@ -603,9 +614,9 @@
       "researchMultiplier": 0.366,
       "researchBaselineViewCount": 266798,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z",
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z",
       "rssViewCount": 97657,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z"
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "F2l49qclzMg",
@@ -627,11 +638,11 @@
       "scoreAsOf": "2026-12-02T08:25:40.605Z",
       "formulaVerified": false,
       "researchMultiplier": 1.1363,
-      "researchBaselineViewCount": 740363,
+      "researchBaselineViewCount": 740385,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z",
-      "rssViewCount": 841304,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z"
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z",
+      "rssViewCount": 841318,
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "b4gKmvhWU44",
@@ -655,9 +666,9 @@
       "researchMultiplier": 1.5318,
       "researchBaselineViewCount": 266798,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z",
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z",
       "rssViewCount": 408689,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z"
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "VwZzhSN8Pnc",
@@ -681,9 +692,9 @@
       "researchMultiplier": 2.3883,
       "researchBaselineViewCount": 266798,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z",
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z",
       "rssViewCount": 637206,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z"
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "8jh2YrXp2sA",
@@ -729,11 +740,11 @@
       "scoreAsOf": "2026-12-02T08:25:40.801Z",
       "formulaVerified": false,
       "researchMultiplier": 1,
-      "researchBaselineViewCount": 740363,
+      "researchBaselineViewCount": 740385,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z",
-      "rssViewCount": 740363,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z"
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z",
+      "rssViewCount": 740385,
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "n3ls8JRHaSg",
@@ -851,11 +862,11 @@
       "scoreAsOf": "2026-12-02T08:25:41.041Z",
       "formulaVerified": false,
       "researchMultiplier": 0.7158,
-      "researchBaselineViewCount": 740363,
+      "researchBaselineViewCount": 740385,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z",
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z",
       "rssViewCount": 529960,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z"
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "nYYgoHnYdNA",
@@ -925,11 +936,11 @@
       "scoreAsOf": "2026-12-02T08:25:41.168Z",
       "formulaVerified": false,
       "researchMultiplier": 1.2139,
-      "researchBaselineViewCount": 740363,
+      "researchBaselineViewCount": 740385,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z",
-      "rssViewCount": 898757,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z"
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z",
+      "rssViewCount": 898763,
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "Jo1tiOS-tVI",
@@ -999,11 +1010,11 @@
       "scoreAsOf": "2026-12-02T08:25:41.290Z",
       "formulaVerified": false,
       "researchMultiplier": 0.9958,
-      "researchBaselineViewCount": 740363,
+      "researchBaselineViewCount": 740385,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z",
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z",
       "rssViewCount": 737277,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z"
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "crBn4op-DEo",
@@ -1025,11 +1036,11 @@
       "scoreAsOf": null,
       "formulaVerified": false,
       "rssViewCount": 616838,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z",
-      "researchMultiplier": 0.8332,
-      "researchBaselineViewCount": 740363,
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z",
+      "researchMultiplier": 0.8331,
+      "researchBaselineViewCount": 740385,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z"
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "fcONg47YVBo",
@@ -1050,12 +1061,12 @@
       "scoreSource": null,
       "scoreAsOf": null,
       "formulaVerified": false,
-      "rssViewCount": 595413,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z",
+      "rssViewCount": 595418,
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z",
       "researchMultiplier": 0.8042,
-      "researchBaselineViewCount": 740363,
+      "researchBaselineViewCount": 740385,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z"
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "ajJOPF64dlM",
@@ -1077,11 +1088,11 @@
       "scoreAsOf": null,
       "formulaVerified": false,
       "rssViewCount": 1052,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z",
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z",
       "researchMultiplier": 0.6967,
       "researchBaselineViewCount": 1510,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z"
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "ZCCHV9pEOcg",
@@ -1103,11 +1114,11 @@
       "scoreAsOf": null,
       "formulaVerified": false,
       "rssViewCount": 348,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z",
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z",
       "researchMultiplier": 0.2305,
       "researchBaselineViewCount": 1510,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z"
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "ylMeffVmdxg",
@@ -1129,11 +1140,11 @@
       "scoreAsOf": null,
       "formulaVerified": false,
       "rssViewCount": 2948,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z",
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z",
       "researchMultiplier": 1.9523,
       "researchBaselineViewCount": 1510,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z"
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "bS0duHwia84",
@@ -1155,11 +1166,11 @@
       "scoreAsOf": null,
       "formulaVerified": false,
       "rssViewCount": 1510,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z",
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z",
       "researchMultiplier": 1,
       "researchBaselineViewCount": 1510,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z"
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "LucENseXMWo",
@@ -1181,11 +1192,11 @@
       "scoreAsOf": null,
       "formulaVerified": false,
       "rssViewCount": 585,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z",
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z",
       "researchMultiplier": 0.3874,
       "researchBaselineViewCount": 1510,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z"
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "SZ_QTTRwIQ0",
@@ -1207,11 +1218,11 @@
       "scoreAsOf": null,
       "formulaVerified": false,
       "rssViewCount": 1751,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z",
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z",
       "researchMultiplier": 1.1596,
       "researchBaselineViewCount": 1510,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z"
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "piFJ6IHHYDw",
@@ -1233,11 +1244,11 @@
       "scoreAsOf": null,
       "formulaVerified": false,
       "rssViewCount": 3495,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z",
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z",
       "researchMultiplier": 2.3146,
       "researchBaselineViewCount": 1510,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z"
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "dSkrNQPkwA8",
@@ -1259,11 +1270,11 @@
       "scoreAsOf": null,
       "formulaVerified": false,
       "rssViewCount": 4689,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z",
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z",
       "researchMultiplier": 3.1053,
       "researchBaselineViewCount": 1510,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z"
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "WDNiJCYcc8s",
@@ -1285,11 +1296,11 @@
       "scoreAsOf": null,
       "formulaVerified": false,
       "rssViewCount": 1826,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z",
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z",
       "researchMultiplier": 1.2093,
       "researchBaselineViewCount": 1510,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z"
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "a9EkjXbNHgA",
@@ -1311,11 +1322,11 @@
       "scoreAsOf": null,
       "formulaVerified": false,
       "rssViewCount": 1572,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z",
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z",
       "researchMultiplier": 1.0411,
       "researchBaselineViewCount": 1510,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z"
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "Hsc-kNHg2X8",
@@ -1337,11 +1348,11 @@
       "scoreAsOf": null,
       "formulaVerified": false,
       "rssViewCount": 1979,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z",
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z",
       "researchMultiplier": 1.3106,
       "researchBaselineViewCount": 1510,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z"
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "lcUfYTE_skk",
@@ -1363,11 +1374,11 @@
       "scoreAsOf": null,
       "formulaVerified": false,
       "rssViewCount": 1285,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z",
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z",
       "researchMultiplier": 0.851,
       "researchBaselineViewCount": 1510,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z"
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "qkUQszEo-pI",
@@ -1389,11 +1400,11 @@
       "scoreAsOf": null,
       "formulaVerified": false,
       "rssViewCount": 176,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z",
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z",
       "researchMultiplier": 0.1166,
       "researchBaselineViewCount": 1510,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z"
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "I8T3xJ_3XKU",
@@ -1415,11 +1426,11 @@
       "scoreAsOf": null,
       "formulaVerified": false,
       "rssViewCount": 241,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z",
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z",
       "researchMultiplier": 0.1596,
       "researchBaselineViewCount": 1510,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z"
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z"
     },
     {
       "id": "JqlEVBdFIx4",
@@ -1441,11 +1452,401 @@
       "scoreAsOf": null,
       "formulaVerified": false,
       "rssViewCount": 650,
-      "rssCheckedAt": "2026-12-02T12:08:37.788Z",
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z",
       "researchMultiplier": 0.4305,
       "researchBaselineViewCount": 1510,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-02T12:08:37.788Z"
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z"
+    },
+    {
+      "id": "jZS_Ykpuavc",
+      "title": "벌써 12월이네요😲 2027년도 잘 부탁드리겠습니다🙇‍♂️",
+      "channelId": "yt-05ecb49aada2a7d81e0283eb",
+      "youtubeUrl": "https://www.youtube.com/watch?v=jZS_Ykpuavc",
+      "thumbnail": "https://i.ytimg.com/vi/jZS_Ykpuavc/hqdefault.jpg",
+      "providerMultiplier": null,
+      "providerViewsDisplay": null,
+      "publishedAt": "2026-12-02T11:14:05+00:00",
+      "publishedRelativeAtCapture": null,
+      "sourceOrder": 54,
+      "format": "unknown",
+      "durationSeconds": null,
+      "isLiveContent": null,
+      "youtubeViewCountAtCheck": null,
+      "youtubeMetadataCheckedAt": null,
+      "scoreSource": null,
+      "scoreAsOf": null,
+      "formulaVerified": false,
+      "rssViewCount": 2642,
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z",
+      "researchMultiplier": 0.5299,
+      "researchBaselineViewCount": 4986,
+      "researchSampleSize": 15,
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z"
+    },
+    {
+      "id": "ai41GeR4k7Q",
+      "title": "뭔가 이상한 일본 소도시 사투리",
+      "channelId": "yt-05ecb49aada2a7d81e0283eb",
+      "youtubeUrl": "https://www.youtube.com/watch?v=ai41GeR4k7Q",
+      "thumbnail": "https://i.ytimg.com/vi/ai41GeR4k7Q/hqdefault.jpg",
+      "providerMultiplier": null,
+      "providerViewsDisplay": null,
+      "publishedAt": "2026-11-30T09:00:04+00:00",
+      "publishedRelativeAtCapture": null,
+      "sourceOrder": 55,
+      "format": "unknown",
+      "durationSeconds": null,
+      "isLiveContent": null,
+      "youtubeViewCountAtCheck": null,
+      "youtubeMetadataCheckedAt": null,
+      "scoreSource": null,
+      "scoreAsOf": null,
+      "formulaVerified": false,
+      "rssViewCount": 2240,
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z",
+      "researchMultiplier": 0.4493,
+      "researchBaselineViewCount": 4986,
+      "researchSampleSize": 15,
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z"
+    },
+    {
+      "id": "8TG4DnLZc0E",
+      "title": "아름다운 풍경만 있는 줄 알았던 일본 소도시의 충격적인 반전 매력",
+      "channelId": "yt-05ecb49aada2a7d81e0283eb",
+      "youtubeUrl": "https://www.youtube.com/watch?v=8TG4DnLZc0E",
+      "thumbnail": "https://i.ytimg.com/vi/8TG4DnLZc0E/hqdefault.jpg",
+      "providerMultiplier": null,
+      "providerViewsDisplay": null,
+      "publishedAt": "2026-11-27T09:00:34+00:00",
+      "publishedRelativeAtCapture": null,
+      "sourceOrder": 56,
+      "format": "unknown",
+      "durationSeconds": null,
+      "isLiveContent": null,
+      "youtubeViewCountAtCheck": null,
+      "youtubeMetadataCheckedAt": null,
+      "scoreSource": null,
+      "scoreAsOf": null,
+      "formulaVerified": false,
+      "rssViewCount": 190057,
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z",
+      "researchMultiplier": 38.1181,
+      "researchBaselineViewCount": 4986,
+      "researchSampleSize": 15,
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z"
+    },
+    {
+      "id": "sPvO2m0zuCs",
+      "title": "1:1 전담 서비스해주는 일본 놀이공원",
+      "channelId": "yt-05ecb49aada2a7d81e0283eb",
+      "youtubeUrl": "https://www.youtube.com/watch?v=sPvO2m0zuCs",
+      "thumbnail": "https://i.ytimg.com/vi/sPvO2m0zuCs/hqdefault.jpg",
+      "providerMultiplier": null,
+      "providerViewsDisplay": null,
+      "publishedAt": "2026-11-23T09:00:22+00:00",
+      "publishedRelativeAtCapture": null,
+      "sourceOrder": 57,
+      "format": "unknown",
+      "durationSeconds": null,
+      "isLiveContent": null,
+      "youtubeViewCountAtCheck": null,
+      "youtubeMetadataCheckedAt": null,
+      "scoreSource": null,
+      "scoreAsOf": null,
+      "formulaVerified": false,
+      "rssViewCount": 2905,
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z",
+      "researchMultiplier": 0.5826,
+      "researchBaselineViewCount": 4986,
+      "researchSampleSize": 15,
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z"
+    },
+    {
+      "id": "G3Us1yJb8tc",
+      "title": "홋카이도 최대 코스프레 축제",
+      "channelId": "yt-05ecb49aada2a7d81e0283eb",
+      "youtubeUrl": "https://www.youtube.com/watch?v=G3Us1yJb8tc",
+      "thumbnail": "https://i.ytimg.com/vi/G3Us1yJb8tc/hqdefault.jpg",
+      "providerMultiplier": null,
+      "providerViewsDisplay": null,
+      "publishedAt": "2026-11-23T09:00:08+00:00",
+      "publishedRelativeAtCapture": null,
+      "sourceOrder": 58,
+      "format": "unknown",
+      "durationSeconds": null,
+      "isLiveContent": null,
+      "youtubeViewCountAtCheck": null,
+      "youtubeMetadataCheckedAt": null,
+      "scoreSource": null,
+      "scoreAsOf": null,
+      "formulaVerified": false,
+      "rssViewCount": 7493,
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z",
+      "researchMultiplier": 1.5028,
+      "researchBaselineViewCount": 4986,
+      "researchSampleSize": 15,
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z"
+    },
+    {
+      "id": "VUc0rKI8wzs",
+      "title": "홋카이도 최대 코스프레 축제 수위가... 제 눈을 의심했습니다",
+      "channelId": "yt-05ecb49aada2a7d81e0283eb",
+      "youtubeUrl": "https://www.youtube.com/watch?v=VUc0rKI8wzs",
+      "thumbnail": "https://i.ytimg.com/vi/VUc0rKI8wzs/hqdefault.jpg",
+      "providerMultiplier": null,
+      "providerViewsDisplay": null,
+      "publishedAt": "2026-11-20T09:00:29+00:00",
+      "publishedRelativeAtCapture": null,
+      "sourceOrder": 59,
+      "format": "unknown",
+      "durationSeconds": null,
+      "isLiveContent": null,
+      "youtubeViewCountAtCheck": null,
+      "youtubeMetadataCheckedAt": null,
+      "scoreSource": null,
+      "scoreAsOf": null,
+      "formulaVerified": false,
+      "rssViewCount": 353999,
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z",
+      "researchMultiplier": 70.9986,
+      "researchBaselineViewCount": 4986,
+      "researchSampleSize": 15,
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z"
+    },
+    {
+      "id": "-t2vqtJMFXI",
+      "title": "삿포로에 있는 특이한 전망대",
+      "channelId": "yt-05ecb49aada2a7d81e0283eb",
+      "youtubeUrl": "https://www.youtube.com/watch?v=-t2vqtJMFXI",
+      "thumbnail": "https://i.ytimg.com/vi/-t2vqtJMFXI/hqdefault.jpg",
+      "providerMultiplier": null,
+      "providerViewsDisplay": null,
+      "publishedAt": "2026-11-16T09:00:31+00:00",
+      "publishedRelativeAtCapture": null,
+      "sourceOrder": 60,
+      "format": "unknown",
+      "durationSeconds": null,
+      "isLiveContent": null,
+      "youtubeViewCountAtCheck": null,
+      "youtubeMetadataCheckedAt": null,
+      "scoreSource": null,
+      "scoreAsOf": null,
+      "formulaVerified": false,
+      "rssViewCount": 3092,
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z",
+      "researchMultiplier": 0.6201,
+      "researchBaselineViewCount": 4986,
+      "researchSampleSize": 15,
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z"
+    },
+    {
+      "id": "hkEjuqkF3lk",
+      "title": "삿포로의 이색 야구장 투어",
+      "channelId": "yt-05ecb49aada2a7d81e0283eb",
+      "youtubeUrl": "https://www.youtube.com/watch?v=hkEjuqkF3lk",
+      "thumbnail": "https://i.ytimg.com/vi/hkEjuqkF3lk/hqdefault.jpg",
+      "providerMultiplier": null,
+      "providerViewsDisplay": null,
+      "publishedAt": "2026-11-16T09:00:22+00:00",
+      "publishedRelativeAtCapture": null,
+      "sourceOrder": 61,
+      "format": "unknown",
+      "durationSeconds": null,
+      "isLiveContent": null,
+      "youtubeViewCountAtCheck": null,
+      "youtubeMetadataCheckedAt": null,
+      "scoreSource": null,
+      "scoreAsOf": null,
+      "formulaVerified": false,
+      "rssViewCount": 4986,
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z",
+      "researchMultiplier": 1,
+      "researchBaselineViewCount": 4986,
+      "researchSampleSize": 15,
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z"
+    },
+    {
+      "id": "_WDbBvGz_H8",
+      "title": "한국인 99%는 모르는 홋카이도 신상 관광지",
+      "channelId": "yt-05ecb49aada2a7d81e0283eb",
+      "youtubeUrl": "https://www.youtube.com/watch?v=_WDbBvGz_H8",
+      "thumbnail": "https://i.ytimg.com/vi/_WDbBvGz_H8/hqdefault.jpg",
+      "providerMultiplier": null,
+      "providerViewsDisplay": null,
+      "publishedAt": "2026-11-13T09:00:27+00:00",
+      "publishedRelativeAtCapture": null,
+      "sourceOrder": 62,
+      "format": "unknown",
+      "durationSeconds": null,
+      "isLiveContent": null,
+      "youtubeViewCountAtCheck": null,
+      "youtubeMetadataCheckedAt": null,
+      "scoreSource": null,
+      "scoreAsOf": null,
+      "formulaVerified": false,
+      "rssViewCount": 226495,
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z",
+      "researchMultiplier": 45.4262,
+      "researchBaselineViewCount": 4986,
+      "researchSampleSize": 15,
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z"
+    },
+    {
+      "id": "fFEKr2VK1EU",
+      "title": "무려 수억 엔을 쏟아부은 오사카 인공섬의 충격적인 현재 근황",
+      "channelId": "yt-05ecb49aada2a7d81e0283eb",
+      "youtubeUrl": "https://www.youtube.com/watch?v=fFEKr2VK1EU",
+      "thumbnail": "https://i.ytimg.com/vi/fFEKr2VK1EU/hqdefault.jpg",
+      "providerMultiplier": null,
+      "providerViewsDisplay": null,
+      "publishedAt": "2026-11-07T09:00:18+00:00",
+      "publishedRelativeAtCapture": null,
+      "sourceOrder": 63,
+      "format": "unknown",
+      "durationSeconds": null,
+      "isLiveContent": null,
+      "youtubeViewCountAtCheck": null,
+      "youtubeMetadataCheckedAt": null,
+      "scoreSource": null,
+      "scoreAsOf": null,
+      "formulaVerified": false,
+      "rssViewCount": 249327,
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z",
+      "researchMultiplier": 50.0054,
+      "researchBaselineViewCount": 4986,
+      "researchSampleSize": 15,
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z"
+    },
+    {
+      "id": "h3Fs4D9j6hs",
+      "title": "삿포로 맥주 공장 시음 중에 생긴 일",
+      "channelId": "yt-05ecb49aada2a7d81e0283eb",
+      "youtubeUrl": "https://www.youtube.com/watch?v=h3Fs4D9j6hs",
+      "thumbnail": "https://i.ytimg.com/vi/h3Fs4D9j6hs/hqdefault.jpg",
+      "providerMultiplier": null,
+      "providerViewsDisplay": null,
+      "publishedAt": "2026-11-02T09:00:28+00:00",
+      "publishedRelativeAtCapture": null,
+      "sourceOrder": 64,
+      "format": "unknown",
+      "durationSeconds": null,
+      "isLiveContent": null,
+      "youtubeViewCountAtCheck": null,
+      "youtubeMetadataCheckedAt": null,
+      "scoreSource": null,
+      "scoreAsOf": null,
+      "formulaVerified": false,
+      "rssViewCount": 4918,
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z",
+      "researchMultiplier": 0.9864,
+      "researchBaselineViewCount": 4986,
+      "researchSampleSize": 15,
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z"
+    },
+    {
+      "id": "izFKaBx4YlI",
+      "title": "삿포로에서 받은 충격",
+      "channelId": "yt-05ecb49aada2a7d81e0283eb",
+      "youtubeUrl": "https://www.youtube.com/watch?v=izFKaBx4YlI",
+      "thumbnail": "https://i.ytimg.com/vi/izFKaBx4YlI/hqdefault.jpg",
+      "providerMultiplier": null,
+      "providerViewsDisplay": null,
+      "publishedAt": "2026-11-02T09:00:05+00:00",
+      "publishedRelativeAtCapture": null,
+      "sourceOrder": 65,
+      "format": "unknown",
+      "durationSeconds": null,
+      "isLiveContent": null,
+      "youtubeViewCountAtCheck": null,
+      "youtubeMetadataCheckedAt": null,
+      "scoreSource": null,
+      "scoreAsOf": null,
+      "formulaVerified": false,
+      "rssViewCount": 9115,
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z",
+      "researchMultiplier": 1.8281,
+      "researchBaselineViewCount": 4986,
+      "researchSampleSize": 15,
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z"
+    },
+    {
+      "id": "sz7YcH1y30k",
+      "title": "한국인 관광객이 사라져 버린 삿포로의 충격적인 현재 근황",
+      "channelId": "yt-05ecb49aada2a7d81e0283eb",
+      "youtubeUrl": "https://www.youtube.com/watch?v=sz7YcH1y30k",
+      "thumbnail": "https://i.ytimg.com/vi/sz7YcH1y30k/hqdefault.jpg",
+      "providerMultiplier": null,
+      "providerViewsDisplay": null,
+      "publishedAt": "2026-10-30T09:00:07+00:00",
+      "publishedRelativeAtCapture": null,
+      "sourceOrder": 66,
+      "format": "unknown",
+      "durationSeconds": null,
+      "isLiveContent": null,
+      "youtubeViewCountAtCheck": null,
+      "youtubeMetadataCheckedAt": null,
+      "scoreSource": null,
+      "scoreAsOf": null,
+      "formulaVerified": false,
+      "rssViewCount": 315325,
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z",
+      "researchMultiplier": 63.2421,
+      "researchBaselineViewCount": 4986,
+      "researchSampleSize": 15,
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z"
+    },
+    {
+      "id": "Sc8MbbWv31o",
+      "title": "매일 불꽃놀이 하는 일본 소도시",
+      "channelId": "yt-05ecb49aada2a7d81e0283eb",
+      "youtubeUrl": "https://www.youtube.com/watch?v=Sc8MbbWv31o",
+      "thumbnail": "https://i.ytimg.com/vi/Sc8MbbWv31o/hqdefault.jpg",
+      "providerMultiplier": null,
+      "providerViewsDisplay": null,
+      "publishedAt": "2026-10-26T09:00:26+00:00",
+      "publishedRelativeAtCapture": null,
+      "sourceOrder": 67,
+      "format": "unknown",
+      "durationSeconds": null,
+      "isLiveContent": null,
+      "youtubeViewCountAtCheck": null,
+      "youtubeMetadataCheckedAt": null,
+      "scoreSource": null,
+      "scoreAsOf": null,
+      "formulaVerified": false,
+      "rssViewCount": 4421,
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z",
+      "researchMultiplier": 0.8867,
+      "researchBaselineViewCount": 4986,
+      "researchSampleSize": 15,
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z"
+    },
+    {
+      "id": "Xqnh-lY7c-o",
+      "title": "일본에서 겪는 조류공포증",
+      "channelId": "yt-05ecb49aada2a7d81e0283eb",
+      "youtubeUrl": "https://www.youtube.com/watch?v=Xqnh-lY7c-o",
+      "thumbnail": "https://i.ytimg.com/vi/Xqnh-lY7c-o/hqdefault.jpg",
+      "providerMultiplier": null,
+      "providerViewsDisplay": null,
+      "publishedAt": "2026-10-26T09:00:09+00:00",
+      "publishedRelativeAtCapture": null,
+      "sourceOrder": 68,
+      "format": "unknown",
+      "durationSeconds": null,
+      "isLiveContent": null,
+      "youtubeViewCountAtCheck": null,
+      "youtubeMetadataCheckedAt": null,
+      "scoreSource": null,
+      "scoreAsOf": null,
+      "formulaVerified": false,
+      "rssViewCount": 4409,
+      "rssCheckedAt": "2026-12-02T12:16:36.891Z",
+      "researchMultiplier": 0.8843,
+      "researchBaselineViewCount": 4986,
+      "researchSampleSize": 15,
+      "researchScoreAsOf": "2026-12-02T12:16:36.891Z"
     }
   ],
   "taxonomy": {
@@ -2334,26 +2735,32 @@
     "timezone": "Asia/Seoul",
     "scheduleLabel": "매주 월요일 오전 9:50",
     "workflowUrl": "https://github.com/killbin13/hyorang-topic-board/actions/workflows/refresh.yml",
-    "lastAttemptAt": "2026-12-02T12:08:37.788Z",
-    "lastSuccessfulAt": "2026-12-02T12:08:37.788Z",
+    "lastAttemptAt": "2026-12-02T12:16:36.891Z",
+    "lastSuccessfulAt": "2026-12-02T12:16:36.891Z",
     "status": "success",
     "channels": [
       {
         "id": "gsaegi",
         "status": "success",
-        "fetchedAt": "2026-12-02T12:08:37.788Z",
+        "fetchedAt": "2026-12-02T12:16:36.891Z",
         "entryCount": 15
       },
       {
         "id": "dragonizi",
         "status": "success",
-        "fetchedAt": "2026-12-02T12:08:37.788Z",
+        "fetchedAt": "2026-12-02T12:16:36.891Z",
         "entryCount": 15
       },
       {
         "id": "yt-2cf674272e8669a52b93a74a",
         "status": "success",
-        "fetchedAt": "2026-12-02T12:08:37.788Z",
+        "fetchedAt": "2026-12-02T12:16:36.891Z",
+        "entryCount": 15
+      },
+      {
+        "id": "yt-05ecb49aada2a7d81e0283eb",
+        "status": "success",
+        "fetchedAt": "2026-12-02T12:16:36.891Z",
         "entryCount": 15
       }
     ],
@@ -2364,8 +2771,8 @@
       "description": "공식 공개피드 최신 최대15편의 동시 수집 조회수 중앙값 대비. 형식 혼합, 게시 후 경과시간 보정 없음. Vidoutliers 산식 아님."
     },
     "coverage": {
-      "newVideos": 0,
-      "refreshedVideos": 45,
+      "newVideos": 15,
+      "refreshedVideos": 60,
       "retainedVideos": 9
     }
   }
