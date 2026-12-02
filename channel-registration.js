@@ -41,6 +41,15 @@
     url.searchParams.set('body', 'HYORANG_CHANNEL_REQUEST_V1\n```json\n' + JSON.stringify(p, null, 2) + '\n```');
     return url.href;
   }
+  function lookupUrl(action,input) {
+    if(action==='register'){const value=ref(input);return value[0]==='@'?'https://www.youtube.com/@'+encodeURIComponent(value.slice(1)):value;}
+    const p=request(action,input,'0'.repeat(32)),url=new URL('https://www.youtube.com/results');url.searchParams.set('search_query',p.query);return url.href;
+  }
+  function findPending(records,payload,folderId) {
+    const key=p=>p.action==='search'?JSON.stringify(['search',p.query]):JSON.stringify(['register',p.channels.map(s=>s[0]==='@'?s.normalize('NFC').toLowerCase():s).sort()]);
+    const wanted=key(payload),matches=records.filter(r=>{try{return !r.terminal&&r.folderId===folderId&&key(r.payload)===wanted;}catch{return false;}});
+    return matches.find(r=>r.opened)||matches[0]||null;
+  }
   function newId() { return Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2,'0')).join(''); }
   function findPublished(input, data) {
     const s = ref(input);
@@ -94,5 +103,5 @@
       return JSON.parse(text);
     } finally { clearTimeout(timer); }
   }
-  return {ref,request,issueUrl,newId,findPublished,mergePublic,resultFor,reconcile,getJSON,canonical};
+  return {ref,request,issueUrl,newId,findPublished,mergePublic,resultFor,reconcile,getJSON,canonical,lookupUrl,findPending};
 });
