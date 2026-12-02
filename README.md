@@ -15,7 +15,7 @@
 보드 수집·게시는 GitHub가 맡습니다. 시장분석-ATLAS의 기존 월요일10시 주간 보고는 공개 board-data.json의 실제 성공시각과 범위를 읽어 참고하도록 연결했습니다. 항공권 예약 작업은 변경하지 않았습니다. Orca 보고는 기존처럼 로컬 PC가 켜져 있어야 하며 도구 승인이 필요할 수 있습니다.
 
 ## 데이터·메모·보안
-사이트와 이 저장소는 로그인 없이 공개입니다. 개인 메모·저장·직접 분석은 각 브라우저 로컬 저장소에만 남고 자동 수집기가 읽거나 업로드하지 않습니다. 공개 RSS 수집기와 사이트 코드는 YouTube 키·로그인 쿠키·개인 토큰·유료 API·모델 직접 호출을 사용하지 않습니다. 제목 AI와 내용 AI는 사용자의 기존 ChatGPT/OpenAI 연결을 쓰는 Aside 대화에서 별도로 실행합니다. GitHub가 제공하는 저장소 한정 임시 자격으로 공개 JSON과 Pages만 게시합니다. 게시 아티팩트에는 index.html, channel-registration.js, pattern-analysis.js, pattern-workbench.js, pattern-workbench.css, content-ai.js, content-ai-panel.js, content-ai-panel.css, title-ai.js, title-ai-panel.js, title-ai-panel.css, board-data.json, .nojekyll과 검증된 공개 요청 결과만 포함됩니다. 기존 봇·그룹·원본 보드·Vidoutliers 계정과 폴더는 변경하지 않습니다.
+사이트와 이 저장소는 로그인 없이 공개입니다. 개인 메모·저장·직접 분석은 각 브라우저 로컬 저장소에만 남고 자동 수집기가 읽거나 업로드하지 않습니다. 공개 RSS 수집기와 사이트 코드는 YouTube 키·로그인 쿠키·개인 토큰·유료 API·모델 직접 호출을 사용하지 않습니다. 제목 AI와 내용 AI는 사용자의 기존 ChatGPT/OpenAI 연결을 쓰는 Aside 대화에서 별도로 실행합니다. GitHub가 제공하는 저장소 한정 임시 자격으로 공개 JSON과 Pages만 게시합니다. 게시 아티팩트에는 index.html, channel-registration.js, pattern-analysis.js, pattern-workbench.js, pattern-workbench.css, content-ai.js, content-ai-panel.js, content-ai-panel.css, title-ai-auto.js, title-ai.js, title-ai-panel.js, title-ai-panel.css, board-data.json, .nojekyll과 검증된 공개 요청 결과만 포함됩니다. 기존 봇·그룹·원본 보드·Vidoutliers 계정과 폴더는 변경하지 않습니다.
 
 ## 코드 검증
 Node.js20 이상: `node --test refresh.test.mjs`, `node refresh.mjs`. 단위 테스트는 합성 데이터만 사용합니다. `--fixtures <folder> --output <other-path>`는 로컬 시험용이며 원본 경로 덮어쓰기를 거부합니다. 자동 작업은 실제 공식 피드를 사용하고 테스트 사본을 게시하지 않습니다.
@@ -40,7 +40,7 @@ Node.js20 이상: `node --test refresh.test.mjs`, `node refresh.mjs`. 단위 테
 - 결과·짧은 인용·진행 상태는 별도 hyorang-content-ai-v1 저장소에만 보관합니다. 공개 저장소·이슈·RSS·Pages에는 결과나 대본을 싣지 않습니다. 기존 폴더·저장·메모는 덮어쓰지 않습니다.
 - 실제 자막 문구와 시간 범위를 대조한 결과만 확인으로 표시합니다. 관찰·구성·시청 동기 가설을 구분합니다. 영상 프레임·실제 시청 동기·성공 원인은 검증하지 않습니다. 자동자막 오인식과 무자막 구간은 한계입니다.
 - 완료분은 보존하고 사용량·인증·일시 오류는 중지·재개합니다. 자막 미제공은 내용 미확인이며 완료된 분석에 세지 않습니다. 중단 임대는 20분 후 회수할 수 있습니다.
-- API 대체 연결은 미설정이며 실제 제한 시 자격·비용·처리 조건을 확인합니다. 자동 유료 전환이나 반복 대기열 확인 예약은 없습니다.
+- API 대체 연결은 미설정이며 실제 제한 시 자격·비용·처리 조건을 확인합니다. 자동 유료 전환은 없습니다. 내용 AI의 자동 확인 예약은 없으며 제목 전용 자동 확인과 별개입니다.
 
 화면 구분: 제목 분석 · ChatGPT는 공개 제목의 의미 분석, 내용 분석 · ChatGPT는 실제 자막 분석입니다. 단어 규칙 보기는 제목 분석 안의 참고 기능이며 AI 결과가 아닙니다.
 
@@ -51,3 +51,9 @@ Node.js20 이상: `node --test refresh.test.mjs`, `node refresh.mjs`. 단위 테
 - 제목 결과·대기열은 hyorang-title-ai-v1에만 보존합니다. 기존 내용 AI·메모·저장·폴더와 분리하며 분석 결과·개인 폴더명·개인 메모는 공개 저장소에 게시하지 않습니다.
 - 범위의 제목/채널 구성·배수 출처·기준값이 바뀌면 이전 결과를 새 범위 결과처럼 재사용하지 않습니다. 배수는 분석 당시의 공개 수치이며 채널·형식 혼합, 작은 표본, 이미 높은 영상만 고른 조건, 경과시간 미보정은 제한입니다.
 - 테스트: `node --test title-ai.test.mjs title-ai-panel.test.mjs`. 실제 개인 분석은 포함하지 않습니다.
+
+## 승인된 Aside 제목 자동 확인
+- 사용자가 승인한 프로필에서는 Aside가 10분마다 이미 등록된 제목 대기열을 확인합니다. 사이트의 직접 모델 API 호출은 아니며 PC·Aside가 켜져 있어야 합니다. 확인 작업도 기존 AI 이용량을 쓸 수 있고, 클릭 직후가 아닌 다음 확인 때 처리합니다.
+- 자동 설정·최근 확인 시각은 별도 브라우저 로컬 메타데이터에만 보관합니다. 실제 실행 루틴을 만든 뒤에만 활성으로 표시하며, 신호가 오래됐다고 실행 중으로 표시하지 않습니다. 다른 브라우저·사용자에게 자동으로 켜지지 않습니다.
+- 요청 등록과 처리·완료를 구분합니다. 이미 완료된 범위는 대기처럼 안내하지 않습니다. 기존 결과·메모·저장·내용 AI는 유지하며 자동 작업은 제목 요청만 처리합니다.
+- 중지는 Aside에 `효랑 제목 자동 처리 중지해줘`라고 요청합니다. 기존 루틴만 중지하고 완료분·대기열은 삭제하지 않습니다. 사용량·인증 제한은 중지하며 새 유료 API나 제공자로 자동 전환하지 않습니다.
