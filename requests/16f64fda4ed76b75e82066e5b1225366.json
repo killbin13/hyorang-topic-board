@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "requestId": "16f64fda4ed76b75e82066e5b1225366",
+  "action": "register",
+  "status": "error",
+  "requestedAt": "2026-12-02T10:49:57.685Z",
+  "completedAt": "2026-12-02T10:49:57.685Z",
+  "issueUrl": "https://github.com/killbin13/hyorang-topic-board/issues/1",
+  "runUrl": "https://github.com/killbin13/hyorang-topic-board/actions/runs/46865099545",
+  "channels": [],
+  "candidates": [],
+  "message": "Official public source unavailable."
+}
