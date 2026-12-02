@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "requestId": "31015be8a43c16934bd2ce80cfddd3c1",
+  "action": "register",
+  "status": "complete",
+  "requestedAt": "2026-12-02T11:04:50.032Z",
+  "completedAt": "2026-12-02T11:04:50.961Z",
+  "issueUrl": "https://github.com/killbin13/hyorang-topic-board/issues/3",
+  "runUrl": "https://github.com/killbin13/hyorang-topic-board/actions/runs/46867574831",
+  "channels": [
+    {
+      "id": "yt-2cf674272e8669a52b93a74a",
+      "name": "효랑일기",
+      "handle": "",
+      "youtubeChannelId": "UC8_x_rNka_xNO4FokPIEDOA",
+      "rssUrl": "https://www.youtube.com/feeds/videos.xml?channel_id=UC8_x_rNka_xNO4FokPIEDOA",
+      "avatar": "",
+      "subscribersDisplay": null,
+      "videoCount": 15,
+      "collectionStatus": "success"
+    }
+  ],
+  "candidates": [],
+  "message": "Public feed collection verified."
+}
