@@ -21,6 +21,7 @@ on:
       - 'pattern-*'
       - 'content-ai*'
       - 'title-ai*'
+      - 'group-ai*'
       - '.github/workflows/refresh.yml'
 
 # Ephemeral GitHub-provided credentials, scoped to this repository and Pages.
@@ -66,6 +67,8 @@ jobs:
           if [ -f title-ai.test.mjs ]; then node --test title-ai.test.mjs; fi
           if [ -f title-ai-panel.test.mjs ]; then node --test title-ai-panel.test.mjs; fi
           if [ -f title-ai-auto.test.mjs ]; then node --test title-ai-auto.test.mjs; fi
+          if [ -f group-ai-auto.test.mjs ]; then node --test group-ai-auto.test.mjs; fi
+          if [ -f group-ai-ui.test.mjs ]; then node --test group-ai-ui.test.mjs; fi
       - name: Validate owner request and resolve public channels
         if: github.event_name == 'issues'
         id: registration
@@ -85,7 +88,7 @@ jobs:
           mkdir -p _site
           cp index.html board-data.json .nojekyll _site/
           if [ -f channel-registration.js ]; then cp channel-registration.js _site/; fi
-          for file in pattern-analysis.js pattern-workbench.js pattern-workbench.css content-ai.js content-ai-panel.js content-ai-panel.css title-ai.js title-ai-panel.js title-ai-panel.css title-ai-auto.js; do
+          for file in pattern-analysis.js pattern-workbench.js pattern-workbench.css content-ai.js content-ai-panel.js content-ai-panel.css title-ai.js title-ai-panel.js title-ai-panel.css title-ai-auto.js group-ai-auto.js group-ai-ui.js; do
             if [ -f "$file" ]; then cp "$file" _site/; fi
           done
           if [ -d requests ]; then cp -R requests _site/requests; fi
