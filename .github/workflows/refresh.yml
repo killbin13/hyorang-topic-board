@@ -83,6 +83,7 @@ jobs:
           if [ -f research.test.mjs ]; then node --test research.test.mjs; fi
           if [ -f research-browser.test.mjs ]; then node --test research-browser.test.mjs; fi
           if [ -f research-host.test.mjs ]; then node --test research-host.test.mjs; fi
+          if [ -f research-feed.test.mjs ]; then node --test research-feed.test.mjs; fi
       - name: Validate owner request and resolve public channels
         if: github.event_name == 'issues' && startsWith(github.event.issue.body, 'HYORANG_CHANNEL_REQUEST_V1')
         id: registration
@@ -100,6 +101,9 @@ jobs:
       - name: Search public YouTube videos for an owner-confirmed request
         if: github.event_name == 'issues' && startsWith(github.event.issue.body, 'HYORANG_RESEARCH_REQUEST_V1')
         run: node research.mjs
+      - name: Refresh independent public discovery feed
+        if: github.event_name != 'issues'
+        run: node research-feed.mjs
       - name: Verify live public video discovery without writing outputs
         if: github.event_name == 'workflow_dispatch' && inputs.verify_research
         run: |
@@ -114,6 +118,7 @@ jobs:
           done
           if [ -d requests ]; then cp -R requests _site/requests; fi
           if [ -f research-data.json ]; then cp research-data.json _site/; fi
+          if [ -f research-feed.json ]; then cp research-feed.json _site/; fi
           if [ -d research-requests ]; then cp -R research-requests _site/research-requests; fi
       - name: Preserve the refreshed public snapshot in Git history
         run: |
@@ -121,6 +126,7 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add board-data.json
           if [ -f research-data.json ]; then git add research-data.json; fi
+          if [ -f research-feed.json ]; then git add research-feed.json; fi
           if [ -d research-requests ]; then git add research-requests; fi
           if [ -d requests ]; then git add requests; fi
           if ! git diff --cached --quiet; then
