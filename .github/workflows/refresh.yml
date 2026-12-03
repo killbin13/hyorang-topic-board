@@ -115,7 +115,8 @@ jobs:
       - name: Stage only explicitly public site files
         run: |
           mkdir -p _site
-          cp index.html board-data.json .nojekyll ai-engine.js analysis-format.js _site/
+          cp index.html board-data.json .nojekyll ai-engine.js _site/
+          cp analysis-format.js _site/
           if [ -f channel-registration.js ]; then cp channel-registration.js _site/; fi
           for file in pattern-analysis.js pattern-workbench.js pattern-workbench.css content-ai.js content-ai-panel.js content-ai-panel.css title-ai.js title-ai-panel.js title-ai-panel.css title-ai-auto.js group-ai-auto.js group-ai-ui.js research-request.js research-browser.js research-browser.css research-host.js; do
             if [ -f "$file" ]; then cp "$file" _site/; fi
