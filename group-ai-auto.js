@@ -52,6 +52,7 @@
       for (const v of g.videos) {
         check(plain(v) && videoId(v.id) && typeof v.title === 'string' && v.title.trim() && v.title.length <= 2048);
         check(v.channelId == null || (typeof v.channelId === 'string' && v.channelId.length <= 160));
+        if(v.isPrivate===true || v.private===true || v.privacyStatus==='private' || v.visibility==='private')continue;
         if (v.isLiveContent===true || v.live===true || v.privacyStatus==='private' || v.visibility==='private') excluded.add(v.id);
         if (rows.has(v.id)) continue;
         const row = {id:v.id,title:v.title.trim(),channelId:v.channelId?.trim() || null};
