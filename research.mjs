@@ -77,17 +77,34 @@ export function parseSearchPage(html) {
   // A source change, challenge, or malformed renderer is not evidence of zero results.
   fail(videos.size || (!broken && (explicitEmpty || nonVideo)));return [...videos.values()];
 }
-export async function searchPublicVideos(raw,fetcher=fetch,nowISO=new Date().toISOString()) {
+// No channel registry input: one anonymous public results page per supplied topic.
+export async function searchPublicPage(raw,fetcher=fetch) {
   const query=Request.create(raw,'0'.repeat(32)).query,url=new URL(origin+'/results');url.search=new URLSearchParams({search_query:query,hl:'ko',gl:'KR'}).toString();
-  const rows=parseSearchPage(await publicText(url.href,true,fetcher));
-  const creators=[...new Set(rows.map(v=>v.youtubeChannelId))].slice(0,6);
-  await Promise.all(creators.map(async uc=>{let entries;try {
-    const xml=(await publicText(origin+'/feeds/videos.xml?channel_id='+uc,false,fetcher)).replace(/<!--[\s\S]*?-->/g,'');
-    parseRSSIdentity(xml,uc);entries=parseFeed(xml,{youtubeChannelId:uc});
-  } catch {return;}const base=median(entries.map(e=>e.views)),score=entries.length>=SCORE_POLICY.minSampleSize && base>0;
-    for(const row of rows.filter(v=>v.youtubeChannelId===uc)){const e=entries.find(x=>x.id===row.id);if(!e)continue;
-      Object.assign(row,{publishedAt:new Date(e.publishedAt).toISOString(),views:e.views,rssViewCount:e.views,rssCheckedAt:nowISO,researchBaselineViewCount:base,researchSampleSize:entries.length,researchMultiplier:score?Math.round(e.views/base*10000)/10000:null,researchScoreAsOf:score?nowISO:null});}
-  }));return Request.catalog({version:1,updatedAt:nowISO,videos:rows}).videos;
+  return parseSearchPage(await publicText(url.href,true,fetcher));
+}
+// Validate identity and measure a whole contemporaneous sample, not just search hits.
+export async function samplePublicCreator(uc,fetcher=fetch,nowISO=new Date().toISOString()) {
+  fail(validUC(uc));
+  const xml=(await publicText(origin+'/feeds/videos.xml?channel_id='+uc,false,fetcher)).replace(/<!--[\s\S]*?-->/g,'');
+  const creator=parseRSSIdentity(xml,uc),entries=parseFeed(xml,{youtubeChannelId:uc});
+  const base=median(entries.map(e=>e.views)),score=entries.length>=SCORE_POLICY.minSampleSize && base>0;
+  const videos=entries.map(e=>({id:e.id,title:e.title,channelId:channelKey(uc),channelName:creator.name,youtubeChannelId:uc,
+    youtubeUrl:origin+'/watch?v='+e.id,thumbnail:'https://i.ytimg.com/vi/'+e.id+'/hqdefault.jpg',
+    publishedAt:new Date(e.publishedAt).toISOString(),publishedAtText:null,views:e.views,viewsText:null,rssViewCount:e.views,rssCheckedAt:nowISO,
+    researchBaselineViewCount:base,researchSampleSize:entries.length,researchMultiplier:score?Math.round(e.views/base*10000)/10000:null,
+    researchScoreAsOf:score?nowISO:null,format:'unknown',durationSeconds:null,isLiveContent:null,sourceSource:'youtube-public-search'}));
+  return Request.catalog({version:1,updatedAt:nowISO,videos}).videos;
+}
+export function withSearchMetadata(measured,hit) {
+  fail(measured.id===hit.id && measured.youtubeChannelId===hit.youtubeChannelId,'Conflicting public video identity.');
+  return {...measured,publishedAtText:hit.publishedAtText,viewsText:hit.viewsText,format:hit.format,durationSeconds:hit.durationSeconds,isLiveContent:hit.isLiveContent};
+}
+export async function searchPublicVideos(raw,fetcher=fetch,nowISO=new Date().toISOString()) {
+  const rows=await searchPublicPage(raw,fetcher),creators=[...new Set(rows.map(v=>v.youtubeChannelId))].slice(0,6),byId=new Map();
+  await Promise.all(creators.map(async uc=>{let sample;try{sample=await samplePublicCreator(uc,fetcher,nowISO);}catch{return;}
+    for(const v of sample)byId.set(v.id,v);
+  }));
+  return Request.catalog({version:1,updatedAt:nowISO,videos:rows.map(v=>byId.has(v.id)?withSearchMetadata(byId.get(v.id),v):v)}).videos;
 }
 // The workflow serializes repository writes. Stage both documents before replacing the catalog;
 // never overwrite a previous receipt. A write/rename failure cannot publish a partial success.

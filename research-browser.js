@@ -14,21 +14,22 @@
   const iso = s => typeof s === 'string' && /^\d{4}-\d\d-\d\d(?:T|$)/.test(s) && Number.isFinite(Date.parse(s)) ? new Date(s).toISOString() : null;
   const date = s => s ? s.slice(0,10) : UNKNOWN;
   const count = n => n === null ? UNKNOWN : n.toLocaleString('ko-KR');
-  const labels = {all:'전체',long:'일반 영상',short:'쇼츠',unknown:'형식 미확인',collected:'보드 수집',discovered:'공개 검색 발견',research:'자체 RSS 배수',provider:'제공처 표시 배수',latest:'최신 게시순',score:'높은 배수순',views:'조회수순',title:'제목순',none:'묶지 않기',channel:'채널별',format:'영상 형식별'};
+  const labels = {all:'전체',long:'일반 영상',short:'쇼츠',unknown:'형식 미확인',collected:'내 등록 채널',discovered:'YouTube 탐색 피드',research:'자체 RSS 배수',provider:'제공처 표시 배수',latest:'최신 게시순',score:'높은 배수순',views:'조회수순',title:'제목순',none:'묶지 않기',channel:'채널별',format:'영상 형식별'};
   const score = (v, mode) => mode === 'provider' ? v.providerMultiplier : v.researchMultiplier;
   function collect(context = {}) {
     const channels = new Map(arr(context.channels).filter(Boolean).map(c => [c.id,c]));
-    const videos = new Map();
+    const videos = new Map(), registeredUC = new Set(arr(context.channels).map(c=>c?.youtubeChannelId).filter(validChannel));
     for (const [source, rows] of [['collected',context.videos],['discovered',context.catalogVideos]]) {
       for (const raw of arr(rows)) {
-        if (!raw || !validVideo(raw.id) || videos.has(raw.id)) continue;
+        if (!raw || !validVideo(raw.id)) continue;
+        if(videos.has(raw.id)){const prior=videos.get(raw.id);prior[source]=true;continue;}
         const id = raw.id, board = source === 'collected', ch = board && channels.get(raw.channelId);
         const uc = [ch?.youtubeChannelId,raw.youtubeChannelId].find(validChannel) || null;
         const rss = num(raw.rssViewCount), exact = num(raw.youtubeViewCountAtCheck), baseline = num(raw.researchBaselineViewCount), sample = num(raw.researchSampleSize);
         const captured = iso(raw.researchScoreAsOf), duration = num(raw.durationSeconds);
         videos.set(id, {id,videoId:id,title:txt(raw.title) || '제목 미확인',channelId:uc || txt(raw.channelId),channelName:txt(ch?.name) || txt(raw.channelName) || '채널 미확인',youtubeChannelId:uc,
           youtubeUrl:'https://www.youtube.com/watch?v='+id,thumbnail:'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg',channelUrl:uc ? 'https://www.youtube.com/channel/'+uc : null,
-          source,registered:board,publishedAt:iso(raw.publishedAt),durationSeconds:duration,format:['long','short'].includes(raw.format) ? raw.format : 'unknown',
+          source,collected:board,discovered:!board,registered:board || registeredUC.has(uc),publishedAt:iso(raw.publishedAt),durationSeconds:duration,format:['long','short'].includes(raw.format) ? raw.format : 'unknown',
           views:rss ?? exact ?? num(raw.views),viewsAsOf:rss !== null ? iso(raw.rssCheckedAt) : exact !== null ? iso(raw.youtubeMetadataCheckedAt) : null,
           providerMultiplier:num(raw.providerMultiplier),scoreAsOf:iso(raw.scoreAsOf),researchBaselineViewCount:baseline,researchSampleSize:sample,researchScoreAsOf:captured,
           researchMultiplier:rss !== null && baseline > 0 && Number.isInteger(sample) && sample >= 5 && sample <= 15 && captured ? num(raw.researchMultiplier) : null});
@@ -37,7 +38,7 @@
     return [...videos.values()];
   }
   function defaults(view, mode) {
-    return {query:'',format:'all',months:view === 'outlier' ? 3 : 0,minScore:view === 'outlier' ? 3 : 0,scoreMode:mode === 'provider' ? mode : 'research',source:'all',channel:'all',minViews:'',maxViews:'',sort:view === 'outlier' ? 'score' : 'latest',group:'none',limit:PAGE};
+    return {query:'',format:'all',months:view === 'outlier' ? 3 : 0,minScore:view === 'outlier' ? 3 : 0,scoreMode:'research',source:'discovered',channel:'all',minViews:'',maxViews:'',sort:view === 'outlier' ? 'score' : 'latest',group:'none',limit:PAGE};
   }
   function cutoff(now, months) {
     const stamp = iso(now); if (!stamp) return null;
@@ -52,7 +53,7 @@
     const words = terms(state.query), from = cutoff(now,state.months), to = iso(now), low = bound(state.minViews), high = bound(state.maxViews);
     const result = rows.filter(v => {
       const hay = fold(v.title+'\n'+v.channelName), value = score(v,state.scoreMode);
-      return (state.format === 'all' || v.format === state.format) && (state.source === 'all' || v.source === state.source) && (state.channel === 'all' || v.channelId === state.channel) &&
+      return (state.format === 'all' || v.format === state.format) && (state.source === 'all' || v[state.source] === true) && (state.channel === 'all' || v.channelId === state.channel) &&
         (!state.months || (from && v.publishedAt && v.publishedAt >= from && v.publishedAt <= to)) && (!state.minScore || (value !== null && value >= state.minScore)) &&
         (low === null || (v.views !== null && v.views >= low)) && (high === null || (v.views !== null && v.views <= high)) && words.every(w=>hay.includes(w));
     });
@@ -70,8 +71,8 @@
   function numberField(name,label,value,step) {return '<label>'+label+'<input type="number" min="0" step="'+step+'" name="'+name+'" value="'+esc(value)+'" placeholder="제한 없음"></label>';}
   function toolbar(s,rows) {
     const channels = [...new Map(rows.filter(v=>v.channelId).map(v=>[v.channelId,v.channelName])).entries()].sort((a,b)=>a[1].localeCompare(b[1],'ko'));
-    return '<form class="rb-toolbar" data-rb-form="filter"><div class="rb-section-head"><h3>목록 필터</h3><span>현재 보관된 공개 영상에만 적용</span></div><div class="rb-fields"><label class="rb-keyword">제목 · 채널 키워드<input type="search" name="query" maxlength="200" value="'+esc(s.query)+'" placeholder="공백으로 여러 단어, 큰따옴표로 구문 검색"></label>'+
-      chooser(s,'source','수집 범위',['all','collected','discovered'])+select('channel','채널',[['all','전체 채널'],...channels],s.channel)+chooser(s,'format','영상 형식',['all','long','short','unknown'])+
+    return '<form class="rb-toolbar" data-rb-form="filter"><div class="rb-section-head"><h3>탐색 필터</h3><span>등록하지 않은 채널도 포함 · 게시된 탐색 피드에서 검색</span></div><div class="rb-fields"><label class="rb-keyword">제목 · 채널 키워드<input type="search" name="query" maxlength="200" value="'+esc(s.query)+'" placeholder="공백으로 여러 단어, 큰따옴표로 구문 검색"></label>'+
+      chooser(s,'source','탐색 대상',['discovered','collected','all'])+select('channel','채널',[['all','전체 채널'],...channels],s.channel)+chooser(s,'format','영상 형식',['all','long','short','unknown'])+
       select('months','게시 기간',[[0,'전체 기간'],...[1,3,6,12].map(n=>[n,'최근 '+n+'개월'])],s.months)+chooser(s,'scoreMode','배수 기준',['research','provider'])+numberField('minScore','최소 배수 (×)',s.minScore,'any')+
       numberField('minViews','최소 조회수',s.minViews,'1')+numberField('maxViews','최대 조회수',s.maxViews,'1')+chooser(s,'sort','정렬',['score','latest','views','title'])+chooser(s,'group','결과 묶기',['none','channel','format'])+
       '</div><div class="rb-actions"><button class="rb-primary" type="submit">필터 적용</button><button type="button" data-rb-act="reset">이 화면 필터 초기화</button></div></form>';
@@ -100,7 +101,7 @@
     return '<section class="rb-receipt" aria-label="공개 검색 처리 결과"><h3>최근 공개 요청: '+text+'</h3>'+content+'</section>';
   }
   function discovery(draft, opts) {
-    return '<section class="rb-discovery"><div class="rb-section-head"><h3>새 영상 찾기</h3><span>YouTube 공개 검색</span></div><p>등록하지 않은 채널까지 검색합니다. 검색어는 <b>공개 GitHub 이슈</b>에 기록되며, 소유자가 이슈 작성 화면에서 Create를 한 번 눌러야 시작됩니다. 유료 API와 Vidoutliers 쿼터는 사용하지 않습니다.</p><form data-rb-form="discover"><label>공개할 검색어<input name="publicQuery" type="text" minlength="2" maxlength="160" required autocomplete="off" value="'+esc(draft.query)+'" placeholder="예: 제주 혼자 여행"></label><label class="rb-consent"><input type="checkbox" name="publicConsent" data-public-query-consent required'+(draft.consent?' checked':'')+'>이 검색어가 공개되는 것에 동의합니다.</label><button type="submit" data-public-search-request class="rb-primary"'+(!opts.onSearch?' disabled':'')+'>공개 검색 요청</button></form></section>';
+    return '<section class="rb-discovery"><div class="rb-section-head"><h3>다른 주제로 YouTube 검색</h3><span>등록 채널 제한 없음</span></div><p>등록하지 않은 채널까지 검색합니다. 검색어는 <b>공개 GitHub 이슈</b>에 기록되며, 소유자가 이슈 작성 화면에서 Create를 한 번 눌러야 시작됩니다. 유료 API와 Vidoutliers 쿼터는 사용하지 않습니다.</p><form data-rb-form="discover"><label>공개할 검색어<input name="publicQuery" type="text" minlength="2" maxlength="160" required autocomplete="off" value="'+esc(draft.query)+'" placeholder="예: 제주 혼자 여행"></label><label class="rb-consent"><input type="checkbox" name="publicConsent" data-public-query-consent required'+(draft.consent?' checked':'')+'>이 검색어가 공개되는 것에 동의합니다.</label><button type="submit" data-public-search-request class="rb-primary"'+(!opts.onSearch?' disabled':'')+'>공개 검색 요청</button></form></section>';
   }
   function cards(rows,state,opts) {
     const groups=new Map();
@@ -112,13 +113,13 @@
   }
   function render(view,s,ctx,opts={},draft={query:'',consent:false},notice='',formState=s) {
     opts={...opts,allowDiscoveredActions:ctx.allowDiscoveredActions===true};
-    const rows=collect(ctx), matched=filter(rows,s,ctx.now), out=view==='outlier', scored=rows.filter(v=>score(v,s.scoreMode)!==null).length;
+    const rows=collect(ctx), scoped=rows.filter(v=>s.source==='all'||v[s.source]===true), globalRows=rows.filter(v=>v.discovered), globalChannels=new Set(globalRows.map(v=>v.youtubeChannelId).filter(Boolean)), externalChannels=new Set(globalRows.filter(v=>!v.registered).map(v=>v.youtubeChannelId).filter(Boolean)), matched=filter(rows,s,ctx.now), out=view==='outlier', scored=scoped.filter(v=>score(v,s.scoreMode)!==null).length;
     const channelCount=new Set(matched.map(v=>v.channelId).filter(Boolean)).size;
     const stat=(title,value)=>'<div><dt>'+title+'</dt><dd>'+count(value)+'</dd></div>';
-    return '<section class="rb-shell rb-'+view+'" aria-label="'+(out?'리서치 아웃라이어':'영상찾기')+'"><header class="rb-hero"><div class="rb-eyebrow">'+(out?'01 / OUTLIER FEED':'02 / VIDEO FINDER')+'</div><h2>'+(out?'리서치 아웃라이어':'영상찾기')+'</h2><p>'+(out?'평소보다 더 많이 본 영상은 무엇일까요? 선택한 폴더와 무관하게 공개 수집 영상과 검색으로 발견한 영상을 함께 비교합니다.':'새로운 주제는 YouTube에서 찾고, 이미 수집한 영상은 제목과 채널명으로 좁혀 보세요. 내 폴더와 무관한 독립 검색 화면입니다.')+'</p><small>자료 기준일 (UTC) '+date(iso(ctx.now))+' · 공개 목록 '+count(rows.length)+'개 · 전 세계 영상 전체를 포함하지 않습니다.</small></header>'+
+    return '<section class="rb-shell rb-'+view+'" aria-label="'+(out?'리서치 아웃라이어':'영상찾기')+'"><header class="rb-hero"><div class="rb-eyebrow">'+(out?'01 / OUTLIER FEED':'02 / VIDEO FINDER')+'</div><h2>'+(out?'리서치 아웃라이어':'영상찾기')+'</h2><p>'+(out?'내가 등록하지 않은 채널에서도 평소보다 많이 본 영상을 발견합니다. 독립 공개 탐색 피드를 기본으로 비교하며, 내 등록 채널은 필터에서 따로 선택합니다.':'등록하지 않은 채널의 영상부터 둘러보세요. 여행·일상·먹방 등 공개 주제의 독립 탐색 피드에서 찾고, 다른 주제는 YouTube 공개 검색으로 요청할 수 있습니다.')+'</p><small>자료 기준일 (UTC) '+date(iso(ctx.now))+' · 탐색 피드 '+count(globalRows.length)+'편 / '+count(globalChannels.size)+'채널 · 미등록 '+count(externalChannels.size)+'채널 · 공개 검색·RSS로 수집한 표본이며 YouTube 전체 색인이 아닙니다.</small></header>'+
       (txt(ctx.catalogError) ? '<p role="status" class="rb-notice">공개 검색 목록 안내: '+esc(ctx.catalogError)+'</p>' : '')+(!out ? discovery(draft,opts)+receipt(ctx.searchState,rows,s.scoreMode,opts) : '')+toolbar(formState,rows)+
-      '<div class="rb-notice" role="status" aria-live="polite">'+esc(notice)+'</div><section aria-label="필터 결과"><div class="rb-section-head"><h3>'+(out?'조건에 맞는 아웃라이어':'수집 목록 키워드 결과')+'</h3><span>'+labels[s.sort]+'</span></div><dl class="rb-stats">'+stat('필터 일치 영상',matched.length)+stat('일치 채널',channelCount)+stat('전체 중 배수 확인',scored)+stat('전체 중 배수 미확인',rows.length-scored)+'</dl><details class="rb-method"><summary>배수와 미확인 값 읽는 법</summary><p>자체 배수 = 같은 시점의 공개 RSS 조회수 ÷ 채널 최근 영상 최대 15개의 조회수 중앙값입니다. 조회수를 확인한 표본이 5개 이상이고 중앙값이 0보다 클 때만 표시합니다. 제공처 배수는 과거 Vidoutliers 화면에 표시된 값으로, 자체 계산과 다르며 제공처 공식은 검증되지 않았습니다.</p><p>조회수 필터는 숫자로 확인된 값만 사용합니다. 게시일이나 배수가 없는 영상은 해당 기간·최소 배수 조건에서 제외합니다. 형식 미확인은 쇼츠로 추정하지 않습니다.</p></details>'+
-      (matched.length ? cards(matched,s,opts) : '<div class="rb-empty"><strong>일치하는 영상이 없습니다.</strong><p>기간을 전체로 바꾸거나 최소 배수를 낮춰 보세요. 수집되지 않은 값은 0으로 계산하지 않습니다.</p></div>')+
+      '<div class="rb-notice" role="status" aria-live="polite">'+esc(notice)+'</div><section aria-label="필터 결과"><div class="rb-section-head"><h3>'+(out?'조건에 맞는 아웃라이어':'등록 채널과 무관한 탐색 결과')+'</h3><span>'+labels[s.sort]+'</span></div><dl class="rb-stats">'+stat('필터 일치 영상',matched.length)+stat('일치 채널',channelCount)+stat('탐색 대상 중 배수 확인',scored)+stat('탐색 대상 중 배수 미확인',scoped.length-scored)+'</dl><details class="rb-method"><summary>배수와 미확인 값 읽는 법</summary><p>자체 배수 = 같은 시점의 공개 RSS 조회수 ÷ 채널 최근 영상 최대 15개의 조회수 중앙값입니다. 조회수를 확인한 표본이 5개 이상이고 중앙값이 0보다 클 때만 표시합니다. 제공처 배수는 과거 Vidoutliers 화면에 표시된 값으로, 자체 계산과 다르며 제공처 공식은 검증되지 않았습니다.</p><p>조회수 필터는 숫자로 확인된 값만 사용합니다. 게시일이나 배수가 없는 영상은 해당 기간·최소 배수 조건에서 제외합니다. 형식 미확인은 쇼츠로 추정하지 않습니다.</p></details>'+
+      (matched.length ? cards(matched,s,opts) : '<div class="rb-empty"><strong>'+(s.source==='discovered'&&!globalRows.length?'독립 탐색 피드가 아직 게시되지 않았습니다.':'일치하는 영상이 없습니다.')+'</strong><p>'+(s.source==='discovered'&&!globalRows.length?'내 등록 채널로 대신 채우지 않습니다. 공개 탐색 수집·게시 상태를 확인해 주세요.':'기간을 전체로 바꾸거나 최소 배수를 낮춰 보세요. 수집되지 않은 값은 0으로 계산하지 않습니다.')+'</p></div>')+
       '<footer class="rb-foot">'+Math.min(s.limit,matched.length)+' / '+matched.length+'개 표시'+(s.limit<matched.length ? ' '+action('more','','다음 '+Math.min(PAGE,matched.length-s.limit)+'개 보기',false) : '')+'</footer></section></section>';
   }
   const validKeys=['query','format','months','minScore','scoreMode','source','channel','minViews','maxViews','sort','group'];
