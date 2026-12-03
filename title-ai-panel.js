@@ -1,9 +1,10 @@
 /* Local UI for already-stored title analysis. It never calls a model or sends titles itself. */
 (function (root, factory) {
-  var api = factory(typeof module === 'object' && module.exports ? require('./group-ai-ui.js') : root.GroupAIUI);
+  var api = factory(typeof module === 'object' && module.exports ? require('./group-ai-ui.js') : root.GroupAIUI,
+    typeof module === 'object' && module.exports ? require('./analysis-format.js') : root.AnalysisFormat);
   if (typeof module === 'object' && module.exports) module.exports = api;
   if (root) root.TitleAIPanel = api;
-})(typeof window !== 'undefined' ? window : globalThis, function (groupUI) {
+})(typeof window !== 'undefined' ? window : globalThis, function (groupUI, format) {
   'use strict';
   var INITIAL = 6;
   function arr(v) { return Array.isArray(v) ? v : []; }
@@ -12,6 +13,35 @@
   function n(v) { return typeof v === 'number' && Number.isFinite(v) ? v : null; }
   function stamp(v) { var d = new Date(v); return Number.isNaN(d.getTime()) ? '시각 미확인' : new Intl.DateTimeFormat('ko-KR', { timeZone:'Asia/Seoul', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hour12:false }).format(d) + ' KST'; }
   function scopeVideos(c, scope) { return arr(scope === 'folder' ? c.folderVideos : c.currentVideos); }
+  function publicRows(c, scope) {
+    var blocked=new Set(), shorts=new Set(), rows=new Map();
+    [].concat(arr(c.currentVideos),arr(c.folderVideos)).forEach(function(v){if(!v)return;if([v.privacyStatus,v.visibility].some(function(x){return x && x !== 'public';}) || v.private===true || v.isPrivate===true)blocked.add(v.id);else if(format.classify(v)==='short')shorts.add(v.id);});
+    scopeVideos(c,scope).forEach(function(v){
+      if(!v || typeof v.id!=='string' || !/^[A-Za-z0-9_-]{11}$/.test(v.id) || !str(v.title) || blocked.has(v.id))return;
+      var row=shorts.has(v.id) ? Object.assign({},v,{format:'short'}) : v, prev=rows.get(v.id);
+      if(!prev || (!format.isLongForm(prev) && format.isLongForm(row)))rows.set(v.id,row);
+    });return Array.from(rows.values());
+  }
+  function sameRows(rows, targets) {
+    if (!Array.isArray(rows) || !rows.length || rows.length !== targets.length) return false;
+    var byId = new Map(targets.map(function(v){return [v.id,str(v.title)];}));
+    return rows.every(function(v){return v && byId.get(v.id) === str(v.title) && byId.delete(v.id);});
+  }
+  function compatible(data, scope, targets) {
+    var snap = data && data.snapshot;
+    return !!(snap && snap.scope === scope && sameRows(snap.rows, targets) && snap.rows.every(format.isLongForm));
+  }
+  function previewImage(id) {
+    return '<img data-tai-image="'+id+'" loading="lazy" decoding="async" src="https://i.ytimg.com/vi/'+id+'/maxresdefault.jpg" alt="">';
+  }
+  function preview(targets, visible, focusId) {
+    var limit = Math.max(4,Number(visible)||4), full=targets.find(function(v){return v.id===focusId;});
+    return '<section class="tai-preview"><h4>분석 대상 썸네일 · 롱폼 '+targets.length+'편</h4><p>공개 제목과 썸네일 미리보기입니다. 이미지를 누르면 YouTube에서 열립니다. AI는 제목만 분석합니다.</p>'+
+      (full ? '<div class="tai-preview-full"><button type="button" data-tai-preview-back>목록으로 돌아가기</button><figure>'+previewImage(full.id)+'<figcaption>'+esc(titleOf(full))+'</figcaption></figure><a href="https://www.youtube.com/watch?v='+full.id+'" target="_blank" rel="noopener noreferrer">YouTube에서 열기</a></div>' : targets.length ? '<div class="tai-preview-grid">'+targets.slice(0,limit).map(function(v){
+        var title = esc(titleOf(v));
+        return '<article class="tai-preview-card"><a href="https://www.youtube.com/watch?v='+v.id+'" target="_blank" rel="noopener noreferrer">'+previewImage(v.id)+'<span>'+title+'</span></a><button type="button" data-tai-zoom="'+v.id+'" aria-label="'+title+' 썸네일 크게 보기">썸네일 크게 보기</button></article>';
+      }).join('')+'</div>'+(targets.length>limit?'<button type="button" data-tai-preview-more>썸네일 더 보기 ('+Math.min(limit,targets.length)+'/'+targets.length+')</button>':'') : '<p class="tai-empty">미리 볼 수 있는 확인된 롱폼 영상이 없습니다.</p>')+'</section>';
+  }
   function titleOf(v) { return str(v && v.title) || '제목 미확인'; }
   function kindLabel(kind) { return ({needs:'욕구 가설',topics:'주제·상황',titles:'제목 표현'})[kind] || '제목 단서'; }
   function scoreModeLabel(mode) { return ({research:'채널 중앙값 비교',provider:'원본 제공 배수'})[mode] || '미확인'; }
@@ -46,17 +76,23 @@ function enqueueMessage(r,a){if(r===false)return '요청이 등록되지 않았�
     try { return '<div class="pattern-workbench tai-workbench">'+workbench.renderReport({ report:data.report, engine:{segments:safeSegments}, state:state, callbacks:{} })+'</div>'; }
     catch (_) { return '<section class="tai-state"><strong>저장된 보고서를 표시할 수 없습니다.</strong><p>분석 데이터 형식을 다시 확인해 주세요.</p></section>'; }
   }
-  function jobsView(jobs) { var rows = jobRows(jobs); if (!rows.length) return '<p class="tai-empty">등록된 제목 분석 요청이 없습니다.</p>'; return '<div class="tai-jobs">'+rows.map(function(j, i) { var canStop = /^(queued|processing|paused)$/.test(j.status), problem = errorText(j.error); return '<article><strong>제목 분석 요청 '+(i+1)+'</strong><span>'+esc(statusLabel(j.status))+'</span>'+(j.pauseReason?'<p>중지 사유: '+esc(j.pauseReason)+'</p>':'')+(problem?'<p>오류: '+esc(problem)+'</p>':'')+(j.status==='paused'?'<button type="button" data-tai-resume data-job="'+esc(j.id)+'">재개</button>':'')+(canStop?'<button type="button" data-tai-cancel data-job="'+esc(j.id)+'">취소</button>':'')+'</article>'; }).join('')+'</div>'; }
+  function jobsView(jobs) { var rows = jobRows(jobs); if (!rows.length) return '<p class="tai-empty">등록된 제목 분석 요청이 없습니다.</p>'; return '<div class="tai-jobs">'+rows.map(function(j, i) { var canStop = /^(queued|processing|paused)$/.test(j.status), problem = errorText(j.error); return '<article><strong>제목 분석 요청 '+(i+1)+'</strong><span>'+esc(statusLabel(j.status))+'</span>'+(j.snapshot && arr(j.snapshot.rows).some(function(v){return !format.isLongForm(v);})?'<p>이전 범위: 쇼츠 또는 형식 미확인 영상이 포함된 요청입니다. 현재 롱폼 보고서와 구분합니다.</p>':'')+(j.pauseReason?'<p>중지 사유: '+esc(j.pauseReason)+'</p>':'')+(problem?'<p>오류: '+esc(problem)+'</p>':'')+(j.status==='paused'?'<button type="button" data-tai-resume data-job="'+esc(j.id)+'">재개</button>':'')+(canStop?'<button type="button" data-tai-cancel data-job="'+esc(j.id)+'">취소</button>':'')+'</article>'; }).join('')+'</div>'; }
   function render(state, context, workbench) {
-    state = state || {}; context = context || {}; var scope = state.scope === 'folder' ? 'folder' : 'current', data = state.data || null, currentCount = arr(context.currentVideos).length, count = scopeVideos(context, scope).length, folderCount = arr(context.folderVideos).length;
-    var stale = data && data.snapshot && data.snapshot.scope && data.snapshot.scope !== scope;
+    state = state || {}; context = context || {}; var scope = state.scope === 'folder' ? 'folder' : 'current';
+    var current = publicRows(context,'current'), folder = publicRows(context,'folder'), raw = scope === 'folder' ? folder : current;
+    var totals = format.summary(raw), targets = raw.filter(format.isLongForm), count = targets.length;
+    var currentCount = current.filter(format.isLongForm).length, folderCount = folder.filter(format.isLongForm).length;
+    var data = compatible(state.data, scope, targets) ? state.data : null;
+    var historical = !data && (state.data || jobRows(state.jobs).find(function(j){return j.status === 'completed' && j.snapshot && j.snapshot.scope === scope && sameRows(j.snapshot.rows,raw) && !compatible(j,scope,targets);}));
     return '<div class="tai-panel" aria-live="polite"><header class="tai-head"><h3>제목 분석 · Aside AI</h3><p><strong>영상의 실제 공개 제목</strong>을 읽어 패턴을 정리합니다. 자막, 영상 시청 기록, 실제 시청자 의도를 읽거나 확정하는 분석이 아닙니다.</p></header>'+
-      '<div class="tai-toolbar"><div class="tai-scope" role="group" aria-label="제목 분석 범위"><button type="button" data-tai-scope="current" class="'+(scope==='current'?'active':'')+'">현재 조건 '+currentCount+'</button><button type="button" data-tai-scope="folder" '+(!folderCount?'disabled':'')+' class="'+(scope==='folder'?'active':'')+'">폴더 전체 '+folderCount+'</button></div><button type="button" data-tai-refresh>새로고침</button></div>'+
+      '<div class="tai-toolbar"><div class="tai-scope" role="group" aria-label="제목 분석 범위"><button type="button" data-tai-scope="current" class="'+(scope==='current'?'active':'')+'">현재 조건 '+currentCount+'</button><button type="button" data-tai-scope="folder" '+(!folder.length?'disabled':'')+' class="'+(scope==='folder'?'active':'')+'">폴더 전체 '+folderCount+'</button></div><button type="button" data-tai-refresh>새로고침</button></div>'+
+      '<p class="tai-scope-count">확인된 롱폼 '+count+'편 · 쇼츠 '+totals.short+'편 제외 · 형식 미확인 '+totals.unknown+'편 제외</p>'+
+      preview(targets,state.previewVisible,state.focusId)+
       groupUI.engineStatusView(state.engineStatus)+
       (state.groupAutomation&&state.groupAutomation.enabled?groupUI.render(state.groupAutomation):'')+
-      '<section class="tai-request"><h4>'+esc(scopeName(context, scope))+' · 제목 '+count+'개</h4><p>최대 60개까지 가능합니다. 범위를 자동으로 줄이지 않습니다. 0개이거나 60개를 넘으면 요청을 등록하지 않고 이유를 표시합니다.</p><div><button type="button" data-tai-enqueue>이 범위 제목 분석 요청</button><button type="button" data-tai-copy>수동 요청 문구 복사</button></div>'+automationView(state.automation)+'</section>'+
+      '<section class="tai-request"><h4>'+esc(scopeName(context, scope))+' · 제목 '+count+'개</h4><p>확인된 롱폼 제목 1~60개만 요청할 수 있습니다. 60개를 넘으면 먼저 범위를 줄여 주세요. 창을 열거나 썸네일을 보는 것만으로는 분석을 요청하지 않습니다.</p><div><button type="button" data-tai-enqueue '+(!count || count>60?'disabled':'')+'>이 범위 제목 분석 요청</button><button type="button" data-tai-copy>수동 요청 문구 복사</button></div>'+automationView(state.automation)+'</section>'+
       '<section class="tai-queue"><h4>로컬 대기열</h4>'+jobsView(state.jobs)+'</section>'+
-      (stale ? '<p class="tai-stale">저장된 보고서는 '+esc(data.snapshot.scope === 'folder' ? '폴더 전체' : '현재 조건')+' 범위에서 생성되었습니다. 지금 선택한 범위와 다를 수 있습니다.</p>' : '')+
+      (historical ? '<p class="tai-stale"><strong>이전 범위의 제목 보고서는 보존했습니다.</strong> 기존 결과의 분석 대상이 현재 확인된 롱폼 범위와 달라 이전 요약·통계를 롱폼 결과로 표시하지 않습니다. 새 보고서가 필요하면 이 범위로 요청하세요.</p>' : '')+
       '<section class="tai-report"><div class="tai-report-title"><h4>저장된 제목 보고서</h4>'+((data && data.snapshot) ? '<span>'+esc(data.snapshot.scope === 'folder' ? '폴더 전체' : '현재 조건')+' · '+esc(stamp(data.snapshot.createdAt))+'</span>' : '')+'</div>'+((scope === 'current' && count > 0 && count < 10) ? '<p class="tai-small-scope">현재 선택은 '+count+'개 제목입니다. 범위가 작거나 한 채널에 치우쳤다면 비교 결과를 일반화하지 마세요.</p>' : '')+analysisIntro(data,scope)+
       '<div class="tai-tabs" role="tablist" aria-label="제목 패턴 종류">'+tabs(data,state)+'</div><div class="tai-layout"><nav class="tai-list" aria-label="제목 패턴 목록">'+patternList(data,state)+'</nav><section class="tai-main" aria-label="선택한 제목 패턴"><div class="tai-detail-controls"><label>근거 필터 <select data-tai-filter><option value="all">근거 전체</option><option value="above">기준 이상</option><option value="below">기준 미만 반례</option><option value="unscored">점수 미확인</option></select></label><label>근거 정렬 <select data-tai-sort><option value="score">점수순</option><option value="latest">최신순</option></select></label></div>'+reportDetail(data,state,workbench)+'</section></div></section>'+ 
       '<div class="tai-links"><button type="button" data-tai-rules>단어 규칙 보기(참고)</button><button type="button" data-tai-content>자막 내용 분석</button></div>'+(state.message?'<p class="tai-message">'+esc(state.message)+'</p>':'')+'</div>';
@@ -69,11 +105,15 @@ function enqueueMessage(r,a){if(r===false)return '요청이 등록되지 않았�
     function normalize() { var ps = reportCategories(state.data && state.data.report, state.kind); if (!ps.some(function(p){return p.id===state.patternId;})) state.patternId = ps[0] ? ps[0].id : ''; }
     function draw() { state.engineStatus=groupUI.getEngineStatus(options); if(typeof options.getGroupAutomation==='function')state.groupAutomation=options.getGroupAutomation(); if (!dead) { root.innerHTML = render(state, context(), workbench); var f=root.querySelector && root.querySelector('[data-tai-filter]'), s=root.querySelector && root.querySelector('[data-tai-sort]'); if(f) f.value=state.evidenceFilter;if(s) s.value=state.sort; } }
     async function call(name,args) { if (typeof api[name] !== 'function') throw new Error(name+' API를 사용할 수 없습니다.'); return api[name].apply(api,args||[]); }
-    async function refresh() { try { var values = await Promise.all([call('get',[state.scope]),call('jobs'),typeof api.automation==='function'?call('automation'):Promise.resolve({enabled:false})]); state.data = values[0] || null; state.jobs = arr(values[1]); state.automation=values[2]||{enabled:false}; var requested=state.jobs.find(function(j){return j.id===state.requestJobId;}); if(requested&&requested.status==='completed')state.message='제목 분석이 완료되어 결과를 저장했습니다.';else if(requested&&requested.status==='paused')state.message='제목 분석이 일시중지되었습니다. 오류 안내를 확인해 주세요.';else if(requested&&requested.status==='cancelled')state.message='제목 분석 요청을 취소했습니다.'; normalize(); } catch(e) { state.message='불러오기 실패: '+(str(e && e.message)||'알 수 없는 오류'); } draw(); return state; }
-    async function enqueue() { try { await call('snapshot',[state.scope]); var r=await call('enqueue',[state.scope]); state.requestJobId=r&&r.id||'';state.automation=typeof api.automation==='function'?await call('automation'):{enabled:false};state.message=enqueueMessage(r,state.automation); await refresh(); } catch(e) { state.message='요청 등록 실패: '+(str(e && e.message)||'알 수 없는 오류'); draw(); } }
+    var refreshId = 0;
+    async function refresh() { var seq = ++refreshId; try { var count=publicRows(context(),state.scope).filter(format.isLongForm).length; var values = await Promise.all([count && count<=60 ? call('get',[state.scope]) : Promise.resolve(null),call('jobs'),typeof api.automation==='function'?call('automation'):Promise.resolve({enabled:false})]); if (seq !== refreshId || dead) return state; state.data = values[0] || null; state.jobs = arr(values[1]); state.automation=values[2]||{enabled:false}; var requested=state.jobs.find(function(j){return j.id===state.requestJobId;}); if(requested&&requested.status==='completed')state.message='제목 분석이 완료되어 결과를 저장했습니다.';else if(requested&&requested.status==='paused')state.message='제목 분석이 일시중지되었습니다. 오류 안내를 확인해 주세요.';else if(requested&&requested.status==='cancelled')state.message='제목 분석 요청을 취소했습니다.'; normalize(); } catch(e) { state.message='불러오기 실패: '+(str(e && e.message)||'알 수 없는 오류'); } draw(); return state; }
+    async function enqueue() { try { var count=publicRows(context(),state.scope).filter(format.isLongForm).length; if (!count || count>60) {state.message='확인된 롱폼 제목 1~60개만 요청할 수 있습니다.';draw();return;} await call('snapshot',[state.scope]); var r=await call('enqueue',[state.scope]); state.requestJobId=r&&r.id||'';state.automation=typeof api.automation==='function'?await call('automation'):{enabled:false};state.message=enqueueMessage(r,state.automation); await refresh(); } catch(e) { state.message='요청 등록 실패: '+(str(e && e.message)||'알 수 없는 오류'); draw(); } }
     async function copy() { var phrase='효랑 제목 AI 대기열 처리해줘'; try { if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('clipboard'); await navigator.clipboard.writeText(phrase); state.message='요청 문구를 복사했습니다. 복사는 실행이 아닙니다.'; } catch (_) { state.message='요청 문구: '+phrase; } draw(); }
-    async function click(e) { var b=e.target && e.target.closest && e.target.closest('[data-tai-scope],[data-tai-refresh],[data-tai-enqueue],[data-tai-copy],[data-tai-kind],[data-tai-pattern],[data-tai-more],[data-pw-more],[data-tai-resume],[data-tai-cancel],[data-tai-rules],[data-tai-content]'); if(!b || dead) return;
-      if(b.hasAttribute('data-tai-scope')) { state.scope=b.getAttribute('data-tai-scope')==='folder'?'folder':'current'; state.data=null; state.kind='needs';state.patternId=''; state.visible=INITIAL; draw(); await refresh(); }
+    async function click(e) { var b=e.target && e.target.closest && e.target.closest('[data-tai-zoom],[data-tai-preview-back],[data-tai-preview-more],[data-tai-scope],[data-tai-refresh],[data-tai-enqueue],[data-tai-copy],[data-tai-kind],[data-tai-pattern],[data-tai-more],[data-pw-more],[data-tai-resume],[data-tai-cancel],[data-tai-rules],[data-tai-content]'); if(!b || dead) return;
+      if(b.hasAttribute('data-tai-zoom')) {state.focusId=b.getAttribute('data-tai-zoom');draw();var back=root.querySelector && root.querySelector('[data-tai-preview-back]');if(back)back.focus();}
+      else if(b.hasAttribute('data-tai-preview-back')) {var previous=state.focusId;state.focusId='';draw();if (/^[A-Za-z0-9_-]{11}$/.test(previous)) {var trigger=root.querySelector && root.querySelector('[data-tai-zoom="'+previous+'"]');if(trigger)trigger.focus();}}
+      else if(b.hasAttribute('data-tai-preview-more')) {state.previewVisible=(state.previewVisible||4)+6;draw();}
+      else if(b.hasAttribute('data-tai-scope')) { state.previewVisible=4;state.focusId='';state.scope=b.getAttribute('data-tai-scope')==='folder'?'folder':'current'; state.data=null; state.kind='needs';state.patternId=''; state.visible=INITIAL; draw(); await refresh(); }
       else if(b.hasAttribute('data-tai-refresh')) await refresh(); else if(b.hasAttribute('data-tai-enqueue')) await enqueue(); else if(b.hasAttribute('data-tai-copy')) await copy();
       else if(b.hasAttribute('data-tai-kind')) {state.kind=b.getAttribute('data-tai-kind');state.patternId='';state.visible=INITIAL;normalize();draw();}
       else if(b.hasAttribute('data-tai-pattern')) {state.patternId=b.getAttribute('data-tai-pattern');state.visible=INITIAL;draw();}
@@ -84,8 +124,11 @@ function enqueueMessage(r,a){if(r===false)return '요청이 등록되지 않았�
       else if(b.hasAttribute('data-tai-cancel')) {try{await call('cancel',[b.getAttribute('data-job')]);await refresh();}catch(x){state.message='취소 실패: '+(str(x&&x.message)||'알 수 없는 오류');draw();}}
     }
     function change(e) { var x=e.target;if(!x)return;if(x.matches && x.matches('[data-tai-filter]')){state.evidenceFilter=x.value;state.visible=INITIAL;draw();}else if(x.matches && x.matches('[data-tai-sort]')){state.sort=x.value;draw();} }
+    // Some videos lack a max-resolution thumbnail. Fall back only to the same canonical ID.
+    function imageStatus(e) {var image=e.target, id=image && image.getAttribute && image.getAttribute('data-tai-image');if(!id || !/^[A-Za-z0-9_-]{11}$/.test(id) || !(e.type==='error' || (image.naturalWidth && image.naturalWidth<=120)))return;var base='https://i.ytimg.com/vi/'+id+'/';if(image.getAttribute('src')===base+'maxresdefault.jpg')image.setAttribute('src',base+'mqdefault.jpg');}
+    root.addEventListener('load',imageStatus,true);root.addEventListener('error',imageStatus,true);
     root.addEventListener('click',click); root.addEventListener('change',change); if(typeof api.subscribe==='function') { try { var r=api.subscribe(function(){refresh();}); if(typeof r==='function')unsub=r; }catch(_){ } } draw(); refresh();
-    return {open:function(){if(!dead){root.hidden=false;refresh();}},refresh:refresh,destroy:function(){dead=true;if(unsub)unsub();root.removeEventListener('click',click);root.removeEventListener('change',change);root.innerHTML='';}};
+    return {open:function(){if(!dead){root.hidden=false;refresh();}},refresh:refresh,destroy:function(){dead=true;if(unsub)unsub();root.removeEventListener('load',imageStatus,true);root.removeEventListener('error',imageStatus,true);root.removeEventListener('click',click);root.removeEventListener('change',change);root.innerHTML='';}};
   }
   return {create:create,render:render,_test:{safeSegments:safeSegments,scopeVideos:scopeVideos,statusLabel:statusLabel,enqueueMessage:enqueueMessage}};
 });

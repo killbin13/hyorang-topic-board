@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import auto from './group-ai-auto.js';
 
 const id = i => String(i).padStart(11,'0');
-const video = i => ({id:id(i),title:'Public title '+i,channelId:'channel1',views:i});
+const video = i => ({id:id(i),title:'Public title '+i,channelId:'channel1',views:i,format:'long'});
 const group = (gid,...members) => ({id:gid,name:'SECRET FOLDER',videos:members.map(video)});
 const enable = a => a.configure({enabled:true,routineId:'aside-10-minutes'});
 function fixture(groups=[]) {
@@ -54,7 +54,8 @@ test('verified results and every historical entry suppress auto requeue; counts 
 });
 test('live or private rows never trigger a caption request',async()=>{
   const f=fixture();enable(f.a);const g=group('g',1,2,3,4,5);Object.assign(g.videos[0],{isLiveContent:true});Object.assign(g.videos[1],{live:true});
-  Object.assign(g.videos[2],{privacyStatus:'private'});Object.assign(g.videos[3],{visibility:'private'});f.groups.push(g);await f.a.sync();assert.deepEqual(members(f),[id(5)]);
+  Object.assign(g.videos[2],{privacyStatus:'private'});Object.assign(g.videos[3],{visibility:'private'});g.videos.push(video(3),{...video(1),live:false});f.groups.push(g);await f.a.sync();assert.deepEqual(members(f),[id(5)]);
+  assert.deepEqual(f.payloads[0].videos.map(v=>v.id),[1,2,5].map(id));
 });
 test('scope >60 is explicit and never truncated; still sends newly added captions',async()=>{
   const f=fixture([group('g',...Array.from({length:60},(_,i)=>i+1))]);enable(f.a);f.groups[0].videos.push(video(61));await f.a.sync();
@@ -95,4 +96,46 @@ test('a manual/reused snapshot, even cancelled, paused or completed, is never by
 test('shared snapshot reference protects an owned job; deleting a group does not cancel anything',async()=>{
   const f=fixture();enable(f.a);f.groups.push(group('a',1),group('b',1));await f.a.sync();f.groups[0].videos.push(video(2));await f.a.sync();assert.deepEqual(f.cancelled,[]);
   f.groups=[];await f.a.sync();assert.equal(f.a.view('a'),null);assert.deepEqual(f.cancelled,[]);assert.equal(f.tj.length,2);
+});
+
+// Actual v1 shape: no v2-only fields.
+function legacy(ids,gid='a') {
+  return {id:gid,memberIds:ids.map(id),fingerprint:'0123456789abcdef',attempt:null,lastChangedAt:'2025-01-01T00:00:00.000Z',lastAddedCount:1,
+    titleJobId:'old-'+gid,titleOwned:true,titleFingerprint:'0123456789abcdef',titleStatus:'completed',titleError:null,contentError:null};
+}
+const legacyState=(...groups)=>JSON.stringify({version:1,enabled:true,initialized:true,routineId:'aside-10-minutes',lastSyncedAt:'2025-01-01T00:00:00.000Z',groups});
+const as=(i,format,more={})=>({...video(i),format,...more});
+test('strict v1 upgrade is atomic and never backfills historical shorts or later-resolved unknowns',async()=>{
+  const f=fixture([group('a',1),group('b',4)]);f.groups[0].videos.push(as(2,'short'),as(3,'unknown'));
+  f.raw=legacyState(legacy([1,2,3]),legacy([4],'b'));const before=f.raw;
+  f.tj.push({id:'old-a',status:'completed'},{id:'old-b',status:'completed'});f.results.push({videoId:id(2),summary:'original result'});
+  const history=JSON.stringify([f.tj,f.results]);assert.equal(f.a.view('a').memberCount,1);assert.equal(f.a.view('a').contentDone,0);assert.equal(f.raw,before);
+  f.failSave=true;await assert.rejects(f.a.sync(),/quota/);assert.equal(f.raw,before);f.failSave=false;
+  await Promise.all([f.a.sync(),f.client().sync()]);assert.equal(JSON.parse(f.raw).version,2);assert.equal(f.a.status().routineId,'aside-10-minutes');
+  f.groups[0].videos[2].durationSeconds=181;await f.a.sync();assert.equal(f.a.view('a').memberCount,2);
+  assert.equal(f.batches.length+f.payloads.length+f.cancelled.length,0);assert.equal(JSON.stringify([f.tj,f.results]),history);
+  f.groups[0].videos.push(as(5,'unknown',{durationSeconds:360,isShort:true}),as(6,'unknown',{durationSeconds:245}));await f.a.sync();
+  assert.deepEqual(f.payloads[0].videos.map(v=>v.id),[1,3,6].map(id));assert.deepEqual(members(f),[id(6)]);assert.equal(f.payloads[0].videos.at(-1).durationSeconds,245);
+});
+test('new shorts never enqueue; new unknown survives reloads and queues once only after confirmation',async()=>{
+  const f=fixture([group('a',1)]);enable(f.a);const g=f.groups[0];g.videos.push(as(2,'short',{durationSeconds:800}),as(3,'unknown',{durationSeconds:180}));
+  await f.a.sync();g.videos[1].title='Changed short';g.videos[2].title='Changed unknown';await f.client().sync();
+  assert.deepEqual(JSON.parse(f.raw).groups[0].pendingFormatIds,[id(3)]);assert.equal(f.batches.length+f.payloads.length,0);
+  g.videos[2].durationSeconds=181;await Promise.all([f.client().sync(),f.a.sync()]);assert.deepEqual(members(f),[id(3)]);assert.equal(f.payloads.length,1);
+  assert.deepEqual(f.payloads[0].videos.map(v=>v.id),[1,3].map(id));assert.deepEqual(JSON.parse(f.raw).groups[0].pendingFormatIds,[]);
+  g.videos[2].durationSeconds=182;g.videos[2].youtubeMetadataCheckedAt='2026-01-01';await f.a.sync();assert.equal(f.payloads.length,1);assert.equal(f.batches.length,1);
+});
+test('60-long scope ignores Shorts and unconfirmed members even with duplicate conflicting rows',async()=>{
+  const f=fixture();enable(f.a);const g=group('s',...Array.from({length:60},(_,i)=>i+1));
+  g.videos.push(video(61),as(61,'short'),as(62,'long',{isShorts:true}),video(62),as(63,'unknown'));f.groups.push(g);await f.a.sync();
+  assert.equal(f.payloads[0].videos.length,60);assert.equal(members(f).length,60);assert.equal(f.a.view('s').memberCount,60);
+});
+test('invalid v1 and inconsistent v2 states stay read-only; malformed group input does not migrate',async()=>{
+  const f=fixture([group('a',1)]);const good=legacyState(legacy([1]));
+  for(const raw of [good.replace('"id":"a"','"extra":true,"id":"a"'),good.replace('"version":1','"version":2'),legacyState(legacy([2,1])),good.replace('"version":1','"version":3')]) {
+    f.raw=raw;await assert.rejects(f.a.sync(),/read-only/);assert.throws(()=>enable(f.a),/read-only/);assert.equal(f.raw,raw);
+  }
+  f.raw=good;f.groups[0].videos.push({id:'bad'});await assert.rejects(f.a.sync());assert.equal(f.raw,good);f.groups[0].videos.pop();await f.a.sync();
+  const s=JSON.parse(f.raw);s.groups[0].pendingFormatIds=[id(1)];f.raw=JSON.stringify(s);const bad=f.raw;await assert.rejects(f.a.sync(),/read-only/);
+  assert.equal(f.raw,bad);assert.equal(f.batches.length+f.payloads.length,0);
 });

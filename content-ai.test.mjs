@@ -4,7 +4,7 @@ import pkg from './content-ai.js';
 const { create, parseTranscript, validateAnalysis } = pkg;
 const ids = ['AbCdEf12345', 'ZyXwVu98765', 'LmNoPq54321'];
 function store(seed = {}) { const x = { ...seed }; return { x, getItem: k => x[k] ?? null, setItem: (k, v) => { x[k] = v; } }; }
-function setup(s = store()) { let time = 1_700_000_000; return { s, tick: n => time += n, api: create({ storage: s, now: () => time, getVideos: () => ids.concat(['Qwerty98765']).map((id, i) => ({ id, title: ['A <b>title</b>', 'B', 'C', 'D'][i] })) }) }; }
+function setup(s = store()) { let time = 1_700_000_000; return { s, tick: n => time += n, api: create({ storage: s, now: () => time, getVideos: () => ids.concat(['Qwerty98765']).map((id, i) => ({ id, format:'long', title: ['A <b>title</b>', 'B', 'C', 'D'][i] })) }) }; }
 const transcript = '[00:00 - 00:05] Alpha ASR errror text\n[00:05 - 00:10] Bravo quote exact\n[00:10 - 00:15] Charlie closing';
 function analysis(id = ids[0]) { return { schemaVersion: 1, videoId: id, completedAt: '2025-01-01T00:00:00.000Z', provider: 'existing-openai-aside', model: 'existing-agent', summary: 'Caption-grounded analysis.', observations: [ { label: 'one', detail: 'd', evidence: [{ start: 0, end: 5, quote: 'ASR errror' }] }, { label: 'two', detail: 'd', evidence: [{ start: 5, end: 10, quote: 'quote exact' }] }, { label: 'three', detail: 'd', evidence: [{ start: 10, end: 15, quote: 'closing' }] } ], structure: [], motiveHypotheses: [], limitations: ['Captions only'], basis: { kind: 'youtube-auto-captions', language: 'en', durationSeconds: 15, segmentCount: 3, visualReviewed: false, fetchedAt: '2025-01-01T00:00:00.000Z' } }; }
 test('parses timestamp captions including hours and preserves ASR text', () => { assert.deepEqual(parseTranscript('[1:02:03 - 1:02:05] teh ASR'), [{ start: 3723, end: 3725, text: 'teh ASR' }]); });
@@ -60,4 +60,38 @@ test('legacy verified captions and queued entries survive the new route without 
   assert.deepEqual(api.jobs(), jobs);
   assert.equal(api.enqueue([ids[0]]), null);
   assert.equal(s.x[key], old);
+});
+
+test('caption enqueue rejects Shorts and unknown duration atomically, without fetching or queuing captions',()=>{
+  const rows=[{id:ids[0],durationSeconds:181},{id:ids[1],format:'short',durationSeconds:900},{id:ids[2],durationSeconds:180}];
+  const s=store(), api=create({storage:s,getVideos:()=>rows});
+  for(const excluded of [ids[1],ids[2]]) assert.throws(()=>api.enqueue([ids[0],excluded]),/format-policy/);
+  assert.deepEqual(api.jobs(),[]);const j=api.enqueue([ids[0]]);assert.equal(api.claim('w').jobId,j.id);
+  rows[0].format='short';assert.throws(()=>api.complete(j.id,ids[0],analysis(),transcript),/format-policy/);
+  assert.deepEqual(api.list(),[]);assert.equal(api.jobs()[0].entries[0].error.kind,'format-policy');
+});
+test('backlog rechecks current metadata, skips terminal cancelled entries and continues to eligible work',()=>{
+  const s=store(), rows=ids.map(id=>({id,format:'long'})), api=create({storage:s,getVideos:()=>rows});
+  const batch=api.enqueue(ids);rows[0].format='short';delete rows[1].format;
+  const claim=api.claim('w');assert.equal(claim.videoId,ids[2]);
+  const held=api.jobs()[0];assert.deepEqual(held.entries.map(e=>e.status),['cancelled','cancelled','processing']);
+  assert.deepEqual(held.entries.slice(0,2).map(e=>e.error.kind),['format-policy','format-policy']);
+  api.complete(batch.id,ids[2],analysis(ids[2]),transcript);assert.equal(api.jobs()[0].status,'done');
+  assert.equal(api.claim('w'),null);const old=api.list()[0];rows[2].format='short';
+  assert.deepEqual(api.list(),[old]);assert.throws(()=>api.enqueue([ids[2]]),/format-policy/);
+  rows[0].format='long'; const next=api.enqueue([ids[0]]);assert.notEqual(next.id,batch.id);assert.equal(api.claim('w').jobId,next.id);
+});
+test('fully excluded legacy job cannot starve the next job or lose its audit trail',()=>{
+  const rows=ids.map(id=>({id,format:'long'})), api=create({storage:store(),getVideos:()=>rows});
+  const bad=api.enqueue([ids[0]]), good=api.enqueue([ids[1]]);rows.shift();
+  assert.equal(api.claim('worker').jobId,good.id);
+  assert.deepEqual(api.jobs().find(j=>j.id===bad.id).entries.map(e=>[e.videoId,e.status,e.error.kind]),[[ids[0],'cancelled','format-policy']]);
+  assert.equal(api.jobs().find(j=>j.id===bad.id).status,'cancelled');
+});
+
+test('an explicit Shorts or private duplicate cannot be reclassified by a public long-form copy',()=>{
+  const long={id:ids[0],format:'long'};
+  for(const hidden of [{...long,private:true},{...long,youtubeUrl:'https://www.youtube.com/shorts/'+long.id}])for(const rows of [[hidden,long],[long,hidden]]){
+    const api=create({storage:store(),getVideos:()=>rows});assert.throws(()=>api.enqueue([long.id]),/format-policy/);assert.deepEqual(api.jobs(),[]);
+  }
 });

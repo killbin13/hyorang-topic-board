@@ -1,9 +1,9 @@
 /* Local metadata only. The existing title and caption stores own all jobs and results. */
 (function (root, factory) {
-  const api = factory();
+  const api = factory(typeof module === 'object' && module.exports ? require('./analysis-format.js') : root.AnalysisFormat);
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.GroupAIAuto = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (format) {
   'use strict';
   const KEY = 'hyorang-group-ai-auto-v1';
   const MAX_RAW = 1500000, MAX_GROUPS = 500, MAX_MEMBERS = 30000;
@@ -16,18 +16,25 @@
   const nullable = (v, fn) => v === null || fn(v);
   const knownStatus = v => ['queued','processing','paused','cancelled','completed','done','error'].includes(v);
   function check(ok, message) { if (!ok) throw new Error(message || 'Invalid group automation data.'); }
-  const fresh = () => ({version:1, enabled:false, initialized:false, routineId:null, lastSyncedAt:null, groups:[]});
-  const blank = id => ({id, memberIds:[], fingerprint:null, attempt:null, lastChangedAt:null, lastAddedCount:0,
+  const fresh = () => ({version:2, enabled:false, initialized:false, routineId:null, lastSyncedAt:null, groups:[]});
+  const legacyGroup = id => ({id, memberIds:[], fingerprint:null, attempt:null, lastChangedAt:null, lastAddedCount:0,
     titleJobId:null, titleOwned:false, titleFingerprint:null, titleStatus:'baseline', titleError:null, contentError:null});
+  const blank = id => ({...legacyGroup(id), observedIds:[], pendingFormatIds:[]});
+  const sortedIds = a => Array.isArray(a) && a.length <= MAX_MEMBERS && a.every((v,i) => videoId(v) && (!i || v > a[i-1]));
   function valid(s) {
-    if (!exact(s, Object.keys(fresh())) || s.version !== 1 || typeof s.enabled !== 'boolean' || typeof s.initialized !== 'boolean' ||
+    if (!exact(s, Object.keys(fresh())) || ![1,2].includes(s.version) || typeof s.enabled !== 'boolean' || typeof s.initialized !== 'boolean' ||
         !nullable(s.routineId, token) || (s.enabled && !(s.routineId && s.initialized)) || !nullable(s.lastSyncedAt, time) ||
         !Array.isArray(s.groups) || s.groups.length > MAX_GROUPS || (!s.initialized && s.groups.length)) return false;
     const ids = new Set(); let size = 0;
     return s.groups.every(r => {
-      if (!exact(r, Object.keys(blank(''))) || !token(r.id) || ids.has(r.id) || !Array.isArray(r.memberIds)) return false;
-      ids.add(r.id); size += r.memberIds.length;
-      return size <= MAX_MEMBERS && r.memberIds.every((v,i) => videoId(v) && (!i || v > r.memberIds[i-1])) &&
+      if (!exact(r, Object.keys((s.version===1 ? legacyGroup : blank)(''))) || !token(r.id) || ids.has(r.id) || !sortedIds(r.memberIds)) return false;
+      if (s.version===2) {
+        if (!sortedIds(r.observedIds) || !sortedIds(r.pendingFormatIds)) return false;
+        const seen=new Set(r.observedIds), eligible=new Set(r.memberIds);
+        if (!r.memberIds.every(id=>seen.has(id)) || !r.pendingFormatIds.every(id=>seen.has(id) && !eligible.has(id))) return false;
+      }
+      ids.add(r.id); size += s.version===1 ? r.memberIds.length : r.observedIds.length;
+      return size <= MAX_MEMBERS &&
         nullable(r.fingerprint,fp) && nullable(r.attempt,fp) && nullable(r.titleFingerprint,fp) && nullable(r.lastChangedAt,time) &&
         Number.isInteger(r.lastAddedCount) && r.lastAddedCount >= 0 && r.lastAddedCount <= MAX_MEMBERS && nullable(r.titleJobId,token) &&
         typeof r.titleOwned === 'boolean' && (!r.titleOwned || !!r.titleJobId) &&
@@ -48,23 +55,30 @@
     for (const g of input) {
       check(plain(g) && token(g.id) && !groups.has(g.id) && Array.isArray(g.videos));
       size += g.videos.length; check(size <= MAX_MEMBERS, 'Group membership exceeds storage limit.');
-      const rows = new Map(), excluded = new Set();
+      const rows = new Map(), kinds=new Map(), privateIds=new Set(), excluded = new Set();
       for (const v of g.videos) {
         check(plain(v) && videoId(v.id) && typeof v.title === 'string' && v.title.trim() && v.title.length <= 2048);
         check(v.channelId == null || (typeof v.channelId === 'string' && v.channelId.length <= 160));
-        if(v.isPrivate===true || v.private===true || v.privacyStatus==='private' || v.visibility==='private')continue;
-        if (v.isLiveContent===true || v.live===true || v.privacyStatus==='private' || v.visibility==='private') excluded.add(v.id);
-        if (rows.has(v.id)) continue;
+        if(v.isPrivate===true || v.private===true || v.privacyStatus==='private' || v.visibility==='private') {privateIds.add(v.id);continue;}
+        if (v.isLiveContent===true || v.live===true) excluded.add(v.id);
+        const kind=format.classify(v), prior=kinds.get(v.id);
+        // A duplicate row cannot override an explicit Shorts or private marker.
+        if (prior==='short' || (prior==='long' && kind!=='short')) continue;
+        kinds.set(v.id,kind);
+        if (kind!=='long') {rows.delete(v.id);continue;}
         const row = {id:v.id,title:v.title.trim(),channelId:v.channelId?.trim() || null};
         // Only the public fields consumed by TitleAI.makeSnapshot may cross the adapter boundary.
         for (const k of ['researchMultiplier','providerMultiplier','views','rssViewCount','youtubeViewCountAtCheck']) if (Number.isFinite(v[k])) row[k]=v[k];
         for (const k of ['channelName','researchScoreAsOf','scoreAsOf','rssCheckedAt','youtubeMetadataCheckedAt','publishedAt']) if (typeof v[k]==='string' && v[k].length<=256) row[k]=v[k];
-        if (['short','long'].includes(v.format)) row.format=v.format;
+        row.format='long';
+        if (Number.isFinite(v.durationSeconds) && v.durationSeconds>=0) row.durationSeconds=v.durationSeconds;
         if (typeof v.isLiveContent==='boolean') row.isLiveContent=v.isLiveContent;
         rows.set(v.id,Object.freeze(row));
       }
+      for (const id of privateIds) {rows.delete(id);kinds.delete(id);}
+      const observedIds=Array.from(kinds.keys()).sort(), unknown=observedIds.filter(id=>kinds.get(id)==='unknown');
       const ids=Array.from(rows.keys()).sort(), videos=Object.freeze(ids.map(id=>rows.get(id)));
-      groups.set(g.id,{ids, excluded, key:digest(videos), payload:Object.freeze({id:g.id,videos})});
+      groups.set(g.id,{ids, observedIds, unknown, excluded, key:digest(videos), payload:Object.freeze({id:g.id,videos})});
     }
     return groups;
   }
@@ -80,17 +94,25 @@
       check(valid(s)); const next=JSON.stringify(s); check(next.length<=MAX_RAW,'Group automation storage limit exceeded.');
       check(storage.getItem(KEY)===raw,'Group settings changed during sync; retry.'); storage.setItem(KEY,next);
     }
+    function baseline(id,g,old) {
+      const r=blank(id); r.memberIds=g.ids; r.observedIds=g.observedIds; r.fingerprint=g.key; r.titleStatus=titleMode(g.ids.length);
+      if (r.titleStatus==='scope-too-large') r.titleError=r.titleStatus;
+      // A prior mixed-format snapshot stays in TitleAI history, but cannot be labeled current.
+      if (old && old.titleFingerprint===g.key && old.titleJobId && !old.attempt && !old.titleError && r.titleStatus==='baseline') {
+        for (const k of ['titleJobId','titleOwned','titleStatus','titleFingerprint','lastChangedAt','lastAddedCount']) r[k]=old[k];
+      }
+      return r;
+    }
+    function rebase(s,groups) {
+      const old=new Map(s.groups.map(r=>[r.id,r]));
+      s.groups=Array.from(groups,([id,g])=>baseline(id,g,old.get(id))); s.version=2;
+    }
     function configure(input) {
       check(plain(input) && Object.keys(input).every(k=>k==='enabled'||k==='routineId') && typeof input.enabled==='boolean');
       const id=input.routineId ?? null; check(nullable(id,token) && (!input.enabled || id),'An existing routine ID is required.');
       const tx=read(), s=tx.s;
-      if (input.enabled && !s.initialized) {
-        for (const [gid,g] of groupsFrom(getGroups())) {
-          const r=blank(gid); r.memberIds=g.ids; r.fingerprint=g.key; r.titleStatus=titleMode(g.ids.length);
-          if (r.titleStatus==='scope-too-large') r.titleError=r.titleStatus; s.groups.push(r);
-        }
-        s.initialized=true;
-      }
+      if (input.enabled && (!s.initialized || s.version===1)) {rebase(s,groupsFrom(getGroups()));s.initialized=true;}
+      // A disabled v1 store is left intact until we can baseline against a ready source.
       s.enabled=input.enabled; s.routineId=id; save(tx); return status();
     }
     function contentIndex() {
@@ -117,6 +139,7 @@
     function status() {
       let out=stats(fresh());
       try { const {s}=read(); out=stats(s); if (s.groups.length) {
+        if (s.version===1) rebase(s,groupsFrom(getGroups())); // preview only
         const ci=contentIndex(), ti=titleIndex(), ids=new Set(), jobs=new Set();
         // A retry intentionally keeps the older committed baseline. Count current pending members, not that baseline.
         const live=s.groups.some(r=>r.attempt) ? groupsFrom(getGroups()) : null;
@@ -127,20 +150,37 @@
     }
     function view(id) {
       if(!token(id)) return null;
-      try { const r=read().s.groups.find(x=>x.id===id); if(!r) return null;
+      try { const {s}=read(); if(s.version===1 && s.initialized) rebase(s,groupsFrom(getGroups()));
+        const r=s.groups.find(x=>x.id===id); if(!r) return null;
         const g=getGroups().find(x=>x.id===id); if(!g) return null;
         const ids=groupsFrom([g]).get(id).ids; return viewOf(r,ids,titleIndex(),contentIndex());
       } catch { return null; }
     }
     async function sync() { return withLock(()=>{
       const tx=read(),s=tx.s; if(!s.enabled) return status();
-      const groups=groupsFrom(getGroups()), old=new Map(s.groups.map(r=>[r.id,r])), cancels=new Set(), refs=new Map();
+      const groups=groupsFrom(getGroups());
+      // Validate the entire old store and all current groups before the atomic replacement. No queue calls.
+      if (s.version===1) {rebase(s,groups);s.lastSyncedAt=stamp();save(tx);return status();}
+      const old=new Map(s.groups.map(r=>[r.id,r])), cancels=new Set(), refs=new Map();
       for(const r of s.groups) if(r.titleJobId) refs.set(r.titleJobId,(refs.get(r.titleJobId)||0)+1);
       const next=[],at=stamp(); let ci;
       for(const [id,g] of groups) {
         const r=old.get(id)||blank(id); next.push(r);
-        if(r.fingerprint===g.key && !r.attempt) continue;
-        const previous=new Set(r.memberIds), added=g.ids.filter(v=>!previous.has(v));
+        const seen=new Set(r.observedIds), waiting=new Set(r.pendingFormatIds), previous=new Set(r.memberIds);
+        const observed=new Set(g.observedIds), pending=g.unknown.filter(v=>!seen.has(v)||waiting.has(v));
+        const added=g.ids.filter(v=>!seen.has(v)||waiting.has(v));
+        // Previously seen non-pending IDs may become long later. Include them in the next real
+        // snapshot, never let their metadata resolution alone trigger a historical analysis.
+        const retained=g.payload.videos.filter(v=>previous.has(v.id));
+        const removed=r.memberIds.some(v=>!observed.has(v));
+        const edited=retained.length===previous.size && previous.size>0 && digest(retained)!==r.fingerprint;
+        function commit() {r.memberIds=g.ids;r.observedIds=g.observedIds;r.pendingFormatIds=pending;r.fingerprint=g.key;r.attempt=null;}
+        if(!added.length && !removed && !edited && (!r.attempt || r.attempt!==g.key)) {
+          if(r.fingerprint!==g.key || r.attempt) {
+            Object.assign(r,baseline(id,g),{lastChangedAt:r.lastChangedAt,lastAddedCount:r.lastAddedCount});
+          }
+          commit();continue;
+        }
         if(r.attempt!==g.key){r.lastChangedAt=at;r.lastAddedCount=added.length;}
         r.attempt=g.key;
         const prevJob=r.titleJobId,owned=r.titleOwned,mode=titleMode(g.ids.length);
@@ -162,7 +202,7 @@
           }
         } catch {r.contentError='content-queue-error';ci=null;}
         // Keep the previous membership until BOTH queue paths have acknowledged this change.
-        if(r.titleError!=='title-queue-error' && !r.contentError) {r.memberIds=g.ids;r.fingerprint=g.key;r.attempt=null;}
+        if(r.titleError!=='title-queue-error' && !r.contentError) commit();
       }
       s.groups=next;s.lastSyncedAt=at;save(tx);
       // Cancellation is best effort, after the new references are durable. Never drop analysis history.

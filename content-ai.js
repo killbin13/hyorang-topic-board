@@ -1,9 +1,10 @@
 /* ContentAI: local queue and caption-evidence validator. No network or model calls. */
 (function (root, factory) {
-  var api = factory(typeof module === 'object' && module.exports ? require('./ai-engine.js') : root.AIEngine);
+  var common = typeof module === 'object' && module.exports;
+  var api = factory(common ? require('./ai-engine.js') : root.AIEngine, common ? require('./analysis-format.js') : root.AnalysisFormat);
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.ContentAI = api;
-}(typeof globalThis !== 'undefined' ? globalThis : this, function (Engine) {
+}(typeof globalThis !== 'undefined' ? globalThis : this, function (Engine, Format) {
   'use strict';
   var KEY = 'hyorang-content-ai-v1', VERSION = 1, LEASE_MS = 20 * 60 * 1000, TAIL_TOLERANCE_SECONDS = 2;
   var BAD_KEYS = Object.create(null); BAD_KEYS.__proto__ = true; BAD_KEYS.prototype = true; BAD_KEYS.constructor = true;
@@ -113,24 +114,86 @@
     function refresh() { var next = load(); if (next.corrupt) { corrupt = true; return false; } state = next.state; corrupt = false; return true; }
     function writable() { if (!refresh()) throw new Error('content AI storage is corrupt; repair or clear its key before writing'); }
     function save() { if (corrupt) throw new Error('content AI storage is corrupt; repair or clear its key before writing'); storage.setItem(KEY, JSON.stringify(state)); listeners.slice().forEach(function (fn) { try { fn(summary()); } catch (_) {} }); }
-    function videos() { var list; try { list = getVideos(); } catch (_) { list = []; } if (!Array.isArray(list)) return Object.create(null); var map = Object.create(null); list.forEach(function (v) { if (v && safeId(v.id) && !map[v.id]) map[v.id] = { id: v.id, title: cleanTitle(v.title) }; }); return map; }
+    function privateRow(v) { return v.isPrivate === true || v.private === true || v.privacyStatus === 'private' || v.visibility === 'private'; }
+    function videos() {
+      if (!Format || typeof Format.classify !== 'function') throw new Error('Analysis format policy is unavailable.');
+      var list = getVideos(), map = Object.create(null);
+      if (!Array.isArray(list)) throw new Error('Video metadata is unavailable.');
+      list.forEach(function(v) {
+        if (!v || !safeId(v.id)) return;
+        var format = Format.classify(v), prev = map[v.id];
+        if (privateRow(v)) { map[v.id] = { id:v.id, format:'unknown', private:true }; return; }
+        if (!prev || (!prev.private && (format === 'short' || (prev.format === 'unknown' && format === 'long'))))
+          map[v.id] = { id:v.id, title:cleanTitle(v.title), format:format };
+      });
+      return map;
+    }
     function verified(id) { return state.results[id] && state.results[id].verification === 'caption-quotes-checked'; }
-    function recover() { var changed = false, t = now(); state.jobs.forEach(function (job) { if (job.status === 'cancelled') return; job.entries.forEach(function (e) { if (e.status === 'processing' && e.leaseUntil <= t) { e.status = 'queued'; delete e.workerId; delete e.leaseUntil; changed = true; } }); if (job.entries.every(function (e) { return e.status === 'done' || e.status === 'unavailable'; })) { if (job.status !== 'done') { job.status = 'done'; changed = true; } } else if (job.entries.some(function (e) { return e.status === 'processing'; })) job.status = 'processing'; else if (job.status === 'processing') { job.status = 'queued'; changed = true; } }); return changed; }
+    function active(e) { return e.status === 'queued' || e.status === 'processing' || e.status === 'paused'; }
+    function updateStatus(job) {
+      var old = job.status;
+      if (job.entries.some(function(e){return e.status === 'processing';})) job.status = 'processing';
+      else if (job.entries.some(function(e){return e.status === 'paused';})) job.status = 'paused';
+      else if (job.entries.some(function(e){return e.status === 'queued';})) job.status = 'queued';
+      else job.status = job.entries.every(function(e){return e.status === 'cancelled';}) ? 'cancelled' : 'done';
+      return old !== job.status;
+    }
+    function recover() {
+      var changed = false, t = now();
+      state.jobs.forEach(function(job) {
+        if (job.status === 'cancelled' || job.status === 'done') return;
+        job.entries.forEach(function(e) {
+          if (e.status === 'processing' && e.leaseUntil <= t) {
+            e.status = 'queued'; delete e.workerId; delete e.leaseUntil; changed = true;
+          }
+        });
+        if (updateStatus(job)) changed = true;
+      });
+      return changed;
+    }
+    function excludeEntry(e, format) {
+      e.status = 'cancelled'; delete e.workerId; delete e.leaseUntil;
+      e.error = { kind:'format-policy', message:'Confirmed long-form videos only (' + format + ').' };
+    }
+    function entryFormat(map, e) { return map[e.videoId] ? map[e.videoId].format : 'unknown'; }
+    function guardPending(map) {
+      var changed = false;
+      state.jobs.forEach(function(job) {
+        if (job.status === 'done' || job.status === 'cancelled') return;
+        job.entries.forEach(function(e) {
+          if (active(e) && entryFormat(map,e) !== 'long') { excludeEntry(e,entryFormat(map,e)); changed = true; }
+        });
+        if (updateStatus(job)) changed = true;
+      });
+      return changed;
+    }
     function findEntry(jobId, videoId) { var job = state.jobs.filter(function (j) { return j.id === jobId; })[0]; if (!job) return null; var entry = job.entries.filter(function (e) { return e.videoId === videoId; })[0]; return entry ? { job: job, entry: entry } : null; }
     // Previously 'chatgpt-aside': the queue route is independent of each stored result's model.
     function summary() { refresh(); recover(); var q = 0, p = 0; state.jobs.forEach(function (j) { if (j.status === 'cancelled' || j.status === 'done') return; j.entries.forEach(function (e) { if (e.status === 'queued') q++; if (e.status === 'paused') p++; }); }); return { verifiedCount: Object.keys(state.results).filter(verified).length, queuedCount: q, pausedCount: p, route: 'aside-agent', directProviderApi: false, apiFallbackConfigured: false }; }
     function list() { refresh(); return Object.keys(state.results).filter(verified).map(function (id) { return clone(state.results[id]); }); }
     function jobs() { refresh(); recover(); return clone(state.jobs); }
-    function enqueue(ids) { writable(); if (!Array.isArray(ids)) throw new Error('ids must be an array'); var unique = Array.from(new Set(ids)); if (unique.length < 1 || unique.length > 3 || unique.length !== ids.length) throw new Error('enqueue requires 1..3 unique IDs'); var map = videos(); unique.forEach(function (id) { if (!safeId(id) || !map[id]) throw new Error('unknown video ID'); }); var existing = null; state.jobs.forEach(function (j) { if (j.status !== 'done' && j.status !== 'cancelled' && j.entries.some(function (e) { return unique.indexOf(e.videoId) >= 0; })) existing = existing || j; });
-      var pending = unique.filter(function (id) { return !verified(id) && !state.jobs.some(function (j) { return j.status !== 'done' && j.status !== 'cancelled' && j.entries.some(function (e) { return e.videoId === id; }); }); });
+    function enqueue(ids) { writable(); if (!Array.isArray(ids)) throw new Error('ids must be an array'); var unique = Array.from(new Set(ids)); if (unique.length < 1 || unique.length > 3 || unique.length !== ids.length) throw new Error('enqueue requires 1..3 unique IDs'); var map = videos(); unique.forEach(function (id) { if (!safeId(id) || !map[id]) throw new Error('unknown video ID'); if(map[id].format !== 'long') throw new Error('format-policy: confirmed long-form video required (' + map[id].format + ')'); }); var existing = null; state.jobs.forEach(function (j) { if (j.status !== 'done' && j.status !== 'cancelled' && j.entries.some(function (e) { return active(e) && unique.indexOf(e.videoId) >= 0; })) existing = existing || j; });
+      var pending = unique.filter(function (id) { return !verified(id) && !state.jobs.some(function (j) { return j.status !== 'done' && j.status !== 'cancelled' && j.entries.some(function (e) { return active(e) && e.videoId === id; }); }); });
       if (existing && pending.length && existing.entries.length + pending.length <= 3) { pending.forEach(function (id) { existing.entries.push({ videoId: id, title: map[id].title, status: 'queued', attempts: 0 }); }); save(); return clone(existing); }
       if (existing && !pending.length) return clone(existing);
       var entries = pending.map(function (id) { return { videoId: id, title: map[id].title, status: 'queued', attempts: 0 }; }); if (!entries.length) return null; var job = { id: 'cai-' + now() + '-' + Math.random().toString(36).slice(2, 10), createdAt: iso(now), status: 'queued', entries: entries }; state.jobs.push(job); save(); return clone(job); }
-    function claim(workerId) { writable(); recover(); if (state.jobs.some(function (j) { return j.entries.some(function (e) { return e.status === 'processing' && e.leaseUntil > now(); }); })) return null; var candidates = state.jobs.filter(function (j) { return j.status === 'queued' && !j.entries.some(function (e) { return e.status === 'processing'; }); }).sort(function (a, b) { return a.createdAt.localeCompare(b.createdAt); }); if (!candidates.length) return null; var job = candidates[0], entry = job.entries.filter(function (e) { return e.status === 'queued'; })[0]; if (!entry) return null; entry.status = 'processing'; entry.workerId = typeof workerId === 'string' ? workerId.slice(0, 120) : ''; entry.leaseUntil = now() + LEASE_MS; entry.attempts = (entry.attempts || 0) + 1; job.status = 'processing'; save(); return { jobId: job.id, videoId: entry.videoId, title: entry.title }; }
-    function complete(jobId, videoId, analysis, transcript) { writable(); recover(); var found = findEntry(jobId, videoId); if (!found || found.entry.status !== 'processing') throw new Error('entry is not processing'); var checked = validateAnalysis(analysis, transcript, videoId); if (!checked.valid) throw new Error(checked.error); state.results[videoId] = checked.analysis; found.entry.status = 'done'; delete found.entry.error; delete found.entry.workerId; delete found.entry.leaseUntil; if (found.job.entries.every(function (e) { return e.status === 'done' || e.status === 'unavailable'; })) found.job.status = 'done'; else found.job.status = 'queued'; save(); return clone(checked.analysis); }
-    function fail(jobId, videoId, kind, message) { writable(); recover(); var found = findEntry(jobId, videoId); if (!found || found.entry.status !== 'processing') throw new Error('entry is not processing'); var e = found.entry; e.error = { kind: typeof kind === 'string' ? kind.slice(0, 80) : 'error', message: typeof message === 'string' ? message.slice(0, 1000) : '' }; delete e.workerId; delete e.leaseUntil; if (kind === 'captions-unavailable') { e.status = 'unavailable'; found.job.status = found.job.entries.every(function (x) { return x.status === 'done' || x.status === 'unavailable'; }) ? 'done' : 'queued'; } else { e.status = 'paused'; found.job.status = 'paused'; } save(); return clone(found.job); }
+    function claim(workerId) {
+      writable(); var changed = recover();
+      if (!state.jobs.some(function(j){return j.status !== 'done' && j.status !== 'cancelled';})) { if(changed) save(); return null; }
+      if (guardPending(videos())) changed = true;
+      var busy = state.jobs.some(function(j){return j.status === 'processing';});
+      var candidates = busy ? [] : state.jobs.filter(function(j){return j.status === 'queued';})
+        .sort(function(a,b){return String(a.createdAt).localeCompare(String(b.createdAt));});
+      if (!candidates.length) { if(changed) save(); return null; }
+      var job = candidates[0], entry = job.entries.find(function(e){return e.status === 'queued';});
+      entry.status = 'processing'; entry.workerId = typeof workerId === 'string' ? workerId.slice(0,120) : '';
+      entry.leaseUntil = now() + LEASE_MS; entry.attempts = (entry.attempts || 0) + 1;
+      job.status = 'processing'; save(); return { jobId:job.id, videoId:entry.videoId, title:entry.title };
+    }
+    function complete(jobId, videoId, analysis, transcript) { writable(); recover(); var found = findEntry(jobId, videoId); if (!found || found.entry.status !== 'processing') throw new Error('entry is not processing'); var format = entryFormat(videos(), found.entry); if (format !== 'long') { excludeEntry(found.entry, format); updateStatus(found.job); save(); throw new Error('Entry cancelled: format-policy'); } var checked = validateAnalysis(analysis, transcript, videoId); if (!checked.valid) throw new Error(checked.error); state.results[videoId] = checked.analysis; found.entry.status = 'done'; delete found.entry.error; delete found.entry.workerId; delete found.entry.leaseUntil; updateStatus(found.job); save(); return clone(checked.analysis); }
+    function fail(jobId, videoId, kind, message) { writable(); recover(); var found = findEntry(jobId, videoId); if (!found || found.entry.status !== 'processing') throw new Error('entry is not processing'); var e = found.entry; e.error = { kind: typeof kind === 'string' ? kind.slice(0, 80) : 'error', message: typeof message === 'string' ? message.slice(0, 1000) : '' }; delete e.workerId; delete e.leaseUntil; if (kind === 'captions-unavailable') { e.status = 'unavailable'; updateStatus(found.job); } else { e.status = 'paused'; found.job.status = 'paused'; } save(); return clone(found.job); }
     function resume(jobId) { writable(); recover(); var job = state.jobs.filter(function (j) { return j.id === jobId; })[0]; if (!job || job.status !== 'paused') return null; var paused = job.entries.filter(function (e) { return e.status === 'paused'; }); if (!paused.length) return null; paused.forEach(function (e) { e.status = 'queued'; }); job.status = 'queued'; save(); return clone(job); }
-    function cancel(jobId) { writable(); var job = state.jobs.filter(function (j) { return j.id === jobId; })[0]; if (!job) return null; job.entries.forEach(function (e) { if (e.status === 'queued' || e.status === 'processing' || e.status === 'paused') { e.status = 'cancelled'; delete e.workerId; delete e.leaseUntil; } }); job.status = 'cancelled'; save(); return clone(job); }
+    function cancel(jobId) { writable(); var job = state.jobs.filter(function (j) { return j.id === jobId; })[0]; if (!job) return null; if (job.status === 'done' || job.status === 'cancelled') return clone(job); job.entries.forEach(function (e) { if (e.status === 'queued' || e.status === 'processing' || e.status === 'paused') { e.status = 'cancelled'; delete e.workerId; delete e.leaseUntil; } }); job.status = 'cancelled'; save(); return clone(job); }
     function subscribe(fn) { if (typeof fn !== 'function') throw new Error('listener must be a function'); listeners.push(fn); return function () { var n = listeners.indexOf(fn); if (n >= 0) listeners.splice(n, 1); }; }
     function exportBackup() { refresh(); return clone({ version: VERSION, exportedAt: iso(now), jobs: state.jobs, results: state.results }); }
     function importBackup(data) { writable(); var source; try { if (typeof data === 'string' && data.length > 1000000) throw new Error('too large'); source = typeof data === 'string' ? JSON.parse(data) : data; if (JSON.stringify(source).length > 1000000) throw new Error('too large'); } catch (_) { throw new Error('invalid backup'); } if (!plain(source) || badKeys(source) || source.version !== VERSION || !plain(source.results) || Object.keys(source.results).length > 500) throw new Error('invalid backup'); var added = 0; Object.keys(source.results).forEach(function (id) { var r = source.results[id]; if (!verified(id) && safeId(id) && plain(r) && !badKeys(r) && r.videoId === id && JSON.stringify(r).length <= 60000) { var engine = Engine.identity(r); if (!engine) return; var projected = { schemaVersion: 1, videoId: id, completedAt: str(r.completedAt, 80) ? r.completedAt : '', provider: engine.provider, model: engine.model, summary: str(r.summary, 12000) ? r.summary : '', observations: Array.isArray(r.observations) ? clone(r.observations) : [], structure: Array.isArray(r.structure) ? clone(r.structure) : [], motiveHypotheses: Array.isArray(r.motiveHypotheses) ? clone(r.motiveHypotheses) : [], limitations: Array.isArray(r.limitations) ? clone(r.limitations) : [], basis: plain(r.basis) ? clone(r.basis) : {}, verification: 'imported-unchecked' }; if (engine.execution) projected.execution = engine.execution; if (Array.isArray(r.contentPatterns)) projected.contentPatterns = clone(r.contentPatterns); state.results[id] = projected; added++; } }); save(); return { imported: added }; }

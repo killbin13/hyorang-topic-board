@@ -5,7 +5,7 @@ const require = createRequire(import.meta.url);
 const Panel = require('./title-ai-panel.js');
 const vid = 'aBcDeFgHiJ1';
 const report = { threshold: 1.5, categories: { needs: [{ id:'need-safe', kind:'needs', label:'<욕구>', matchedCount:1, channelCount:1, scoredCount:1, aboveCount:1, belowCount:0, evidence:[{id:vid,title:'<실제 제목>',spans:[{start:0,end:2}],score:2}] }], topics: [], titles: [] } };
-const ready = { analysis:{provider:'existing-openai-aside',model:'gpt-recorded',generatedAt:'2026-01-01T00:00:00Z',summary:'<요약>',limitations:['제목만 읽음']}, snapshot:{rows:1,createdAt:'2026-01-01T00:00:00Z',scoreMode:'provider',threshold:1.5,scope:'current',key:'internal-only'}, report };
+const ready = { analysis:{provider:'existing-openai-aside',model:'gpt-recorded',generatedAt:'2026-01-01T00:00:00Z',summary:'<요약>',limitations:['제목만 읽음']}, snapshot:{rows:[{id:vid,title:'공개 제목',format:'long'}],createdAt:'2026-01-01T00:00:00Z',scoreMode:'provider',threshold:1.5,scope:'current',key:'internal-only'}, report };
 const wb = { renderReport: ({report,engine,state}) => '<div class="proof">'+report.categories[state.kind][0].label+' '+engine.segments('<실제 제목>',[{start:0,end:2}]).map(x=>x.matched?'['+x.text+']':x.text).join('')+'</div>' };
 const text = h => h.replace(/<[^>]*>/g,'');
 class Root { constructor(){this.innerHTML='';this.hidden=true;this.handlers={};} addEventListener(n,f){this.handlers[n]=f;} removeEventListener(n){delete this.handlers[n];} querySelector(){return null;} }
@@ -13,7 +13,7 @@ const wait = () => new Promise(r=>setTimeout(r,0));
 function target(attrs) { return { target: { closest: () => ({ hasAttribute:n => Object.prototype.hasOwnProperty.call(attrs,n), getAttribute:n => attrs[n] || null }) } }; }
 
 test('pure render escapes stored analysis and exposes actual title-report renderer only', () => {
-  const h = Panel.render({scope:'current',data:ready,jobs:[],kind:'needs',patternId:'need-safe',evidenceFilter:'all',sort:'score',visible:6}, {currentVideos:[{id:vid,title:'공개 제목'}]}, wb);
+  const h = Panel.render({scope:'current',data:ready,jobs:[],kind:'needs',patternId:'need-safe',evidenceFilter:'all',sort:'score',visible:6}, {currentVideos:[{id:vid,title:'공개 제목',format:'long'}]}, wb);
   assert.match(h, /&lt;요약&gt;/);
   assert.match(h, /결과에 기록된 모델: [^<]*OpenAI/);
   assert.match(h, /제목 분석 · Aside AI/);
@@ -25,7 +25,7 @@ test('empty and ready states are distinct and do not invent a report', () => {
   const empty = Panel.render({scope:'current',jobs:[],kind:'needs'}, {currentVideos:[]}, wb);
   assert.match(empty, /이 범위에 맞는 저장된 제목 분석이 없습니다/);
   assert.doesNotMatch(empty, /proof/);
-  const h = Panel.render({scope:'current',data:ready,jobs:[],kind:'needs'}, {currentVideos:[]}, wb);
+  const h = Panel.render({scope:'current',data:ready,jobs:[],kind:'needs'}, {currentVideos:ready.snapshot.rows}, wb);
   assert.match(h, /pattern-workbench/);
   assert.match(h, /proof/);
 });
@@ -39,7 +39,7 @@ test('visible UI hides internal ids while keeping them in data attributes', () =
 test('scope selection, queue snapshot/enqueue, and distinct callbacks work', async () => {
   const root = new Root(), calls=[], seen=[];
   const api = {get:async scope => scope==='folder'?{...ready,snapshot:{...ready.snapshot,scope:'folder'}}:ready,jobs:async()=>[],snapshot:async scope=>calls.push('snapshot:'+scope),enqueue:async scope=>calls.push('enqueue:'+scope)};
-  const c = Panel.create({root,api,workbench:wb,getContext:()=>({currentVideos:[{id:vid,title:'one'}],folderVideos:[{id:vid,title:'one'},{id:'bBcDeFgHiJ2',title:'two'}],folderName:'묶음'}),onRuleReference:()=>seen.push('rules'),onContentAI:()=>seen.push('content')});
+  const c = Panel.create({root,api,workbench:wb,getContext:()=>({currentVideos:[{id:vid,title:'공개 제목',format:'long'}],folderVideos:[{id:vid,title:'공개 제목',format:'long'},{id:'bBcDeFgHiJ2',title:'two',format:'long'}],folderName:'묶음'}),onRuleReference:()=>seen.push('rules'),onContentAI:()=>seen.push('content')});
   await wait();
   await root.handlers.click(target({'data-tai-scope':'folder'}));
   assert.match(root.innerHTML,/폴더 전체 2/);
@@ -51,7 +51,7 @@ test('scope selection, queue snapshot/enqueue, and distinct callbacks work', asy
 });
 test('snapshot failure does not claim enqueue success', async () => {
   const root = new Root();
-  const c = Panel.create({root,api:{get:async()=>null,jobs:async()=>[],snapshot:async()=>{throw new Error('too-many-titles');},enqueue:async()=>true},getContext:()=>({currentVideos:Array(61).fill({title:'x'})})});
+  const c = Panel.create({root,api:{get:async()=>null,jobs:async()=>[],snapshot:async()=>{throw new Error('too-many-titles');},enqueue:async()=>true},getContext:()=>({currentVideos:[{id:vid,title:'공개 제목',format:'long'}]})});
   await wait(); await root.handlers.click(target({'data-tai-enqueue':''}));
   assert.match(root.innerHTML,/too-many-titles/);
   assert.doesNotMatch(root.innerHTML,/로컬 대기열에 등록했습니다/); c.destroy();
@@ -63,7 +63,7 @@ test('safe span segmentation rejects unsafe ranges', () => {
 test('workbench more button extends title report evidence visibility', async () => {
   const root = new Root();
   const evidenceWb = { renderReport: ({state}) => '<button data-pw-more>더 보기</button><span class="visible">'+state.visible+'</span>' };
-  const c = Panel.create({root,api:{get:async()=>ready,jobs:async()=>[]},workbench:evidenceWb,getContext:()=>({currentVideos:[{id:vid,title:'one'}]})});
+  const c = Panel.create({root,api:{get:async()=>ready,jobs:async()=>[]},workbench:evidenceWb,getContext:()=>({currentVideos:[{id:vid,title:'공개 제목',format:'long'}]})});
   await wait();
   assert.match(root.innerHTML,/visible">6/);
   await root.handlers.click(target({'data-pw-more':''}));
@@ -72,11 +72,11 @@ test('workbench more button extends title report evidence visibility', async () 
 });
 
 test('automatic registration is honest about delay and completed dedup does not ask for another run',()=>{assert.match(Panel._test.enqueueMessage({status:'queued'},{enabled:true}),/다음 10분 자동 확인/);assert.match(Panel._test.enqueueMessage({status:'completed'},{enabled:true}),/이미 완료/);assert.doesNotMatch(Panel._test.enqueueMessage({status:'completed'},{enabled:true}),/문구를 보내/);const h=Panel.render({scope:'current',jobs:[],kind:'needs',automation:{enabled:true,intervalMinutes:10,lastCheckedAt:'2026-01-01T00:00:00Z',lastState:'idle',fresh:true}},{currentVideos:[]},wb);assert.match(h,/10분 자동 확인 설정됨/);assert.match(h,/PC와 Aside/);assert.doesNotMatch(h,/수동 처리: 등록 후/);});
-test('async worker completion replaces queued instruction with saved-result state',async()=>{const root=new Root();let done=false,listener;const api={get:async()=>done?ready:null,jobs:async()=>[{id:'job',status:done?'completed':'queued'}],snapshot:async()=>({}),enqueue:async()=>({id:'job',status:'queued'}),automation:()=>({enabled:true}),subscribe:f=>(listener=f,()=>{})};const panel=Panel.create({root,api,workbench:wb,getContext:()=>({currentVideos:[{title:'x'}]})});await wait();await root.handlers.click(target({'data-tai-enqueue':''}));assert.match(root.innerHTML,/자동 처리 대기열에 등록/);done=true;listener();await wait();assert.match(root.innerHTML,/제목 분석이 완료되어 결과를 저장/);assert.doesNotMatch(root.innerHTML,/문구를 보내 실제 실행/);panel.destroy();});
+test('async worker completion replaces queued instruction with saved-result state',async()=>{const root=new Root();let done=false,listener;const api={get:async()=>done?ready:null,jobs:async()=>[{id:'job',status:done?'completed':'queued'}],snapshot:async()=>({}),enqueue:async()=>({id:'job',status:'queued'}),automation:()=>({enabled:true}),subscribe:f=>(listener=f,()=>{})};const panel=Panel.create({root,api,workbench:wb,getContext:()=>({currentVideos:ready.snapshot.rows})});await wait();await root.handlers.click(target({'data-tai-enqueue':''}));assert.match(root.innerHTML,/자동 처리 대기열에 등록/);done=true;listener();await wait();assert.match(root.innerHTML,/제목 분석이 완료되어 결과를 저장/);assert.doesNotMatch(root.innerHTML,/문구를 보내 실제 실행/);panel.destroy();});
 
 test('read-only settings update independently of a saved title result', async () => {
   const root = new Root(); let id = 'claude-sonnet-4-5';
-  const panel = Panel.create({root, api:{get:async()=>ready,jobs:async()=>[]}, getEngineStatus:()=>({version:1,route:'aside-agent',configuredModel:{connection:'anthropic',family:'anthropic',modelId:id,source:'routine-config'}})});
+  const panel = Panel.create({root, api:{get:async()=>ready,jobs:async()=>[]}, getContext:()=>({currentVideos:ready.snapshot.rows}),getEngineStatus:()=>({version:1,route:'aside-agent',configuredModel:{connection:'anthropic',family:'anthropic',modelId:id,source:'routine-config'}})});
   await wait();
   assert.match(root.innerHTML,/루틴 설정 모델:<\/b> [^<]*Claude[^<]*claude-sonnet-4-5/);
   assert.match(root.innerHTML,/최근 실행에서 확인된 모델:<\/b> 미기록/);
@@ -84,4 +84,23 @@ test('read-only settings update independently of a saved title result', async ()
   assert.match(root.innerHTML,/claude-opus-4-5/);
   assert.match(root.innerHTML,/결과에 기록된 모델: [^<]*OpenAI/);
   panel.destroy();
+});
+
+test('preview isolates confirmed public long titles and does not recompute a historical mixed report',()=>{
+  const rows=[{id:vid,title:'<공개>',format:'long',thumbnail:'https://untrusted.invalid/x'}, {id:'bBcDeFgHiJ2',title:'SHORT_ONLY',format:'short'}, {id:'cBcDeFgHiJ3',title:'UNKNOWN_ONLY',durationSeconds:90}];
+  const old={...ready,snapshot:{...ready.snapshot,rows},analysis:{...ready.analysis,summary:'HISTORIC_MIXED_SUMMARY'}}; const serial=JSON.stringify(old);
+  const raw=[...rows,{id:'dBcDeFgHiJ4',title:'PRIVATE_ONLY',format:'long',private:true},{id:'bad/id',title:'INVALID_ID',format:'long'}];
+  const h=Panel.render({data:old,jobs:[],kind:'needs'},{currentVideos:raw},{renderReport(){throw Error('not a long-only report');}});
+  assert.match(h,/확인된 롱폼 1편 · 쇼츠 1편 제외 · 형식 미확인 1편 제외/);assert.match(h,/이전 범위의 제목 보고서는 보존/);assert.ok(h.includes('https://i.ytimg.com/vi/aBcDeFgHiJ1/maxresdefault.jpg'));assert.match(h,/&lt;공개&gt;/);
+  assert.doesNotMatch(h,/untrusted.invalid|HISTORIC_MIXED_SUMMARY|PRIVATE_ONLY|SHORT_ONLY|UNKNOWN_ONLY|INVALID_ID|표시할 수 없습니다/);assert.equal(JSON.stringify(old),serial);
+  const missing=Panel.render({jobs:[{status:'completed',snapshot:old.snapshot}],kind:'needs'},{currentVideos:raw},wb);assert.match(missing,/이전 범위의 제목 보고서는 보존/);
+});
+test('opening, browsing, and enlarging thumbnails never enqueue or snapshot',async()=>{
+  const root=new Root(),writes=[],videos=Array.from({length:6},(_,i)=>({id:'LongForm00'+i,title:'Only '+i,durationSeconds:181}));
+  const panel=Panel.create({root,api:{get:()=>null,jobs:()=>[],snapshot:()=>writes.push('snapshot'),enqueue:()=>writes.push('enqueue')},getContext:()=>({currentVideos:videos})});panel.open();await wait();assert.match(root.innerHTML,/data-tai-preview-more/);
+  await root.handlers.click(target({'data-tai-preview-more':''}));assert.match(root.innerHTML,/Only 5/);await root.handlers.click(target({'data-tai-zoom':videos[5].id}));assert.match(root.innerHTML,/tai-preview-full/);assert.match(root.innerHTML,/<figcaption>Only 5/);await root.handlers.click(target({'data-tai-preview-back':''}));assert.match(root.innerHTML,/tai-preview-grid/);assert.deepEqual(writes,[]);panel.destroy();
+});
+
+test('conflicting short or private duplicates never become title preview targets',()=>{
+  const currentVideos=[{id:vid,format:'long',title:'Long candidate'},{id:'bBcDeFgHiJ2',format:'long',title:'Hidden duplicate'}];const folderVideos=[{...currentVideos[0],format:'short'},{...currentVideos[1],private:true}];const h=Panel.render({jobs:[]},{currentVideos,folderVideos});assert.match(h,/확인된 롱폼 0편 · 쇼츠 1편 제외/);assert.doesNotMatch(h,/i.ytimg.com|Hidden duplicate|Long candidate/);
 });

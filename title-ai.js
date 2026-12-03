@@ -1,8 +1,9 @@
 (function(root, factory) {
-  var api = factory(typeof module === 'object' && module.exports ? require('./ai-engine.js') : root.AIEngine);
+  var common = typeof module === 'object' && module.exports;
+  var api = factory(common ? require('./ai-engine.js') : root.AIEngine, common ? require('./analysis-format.js') : root.AnalysisFormat);
   if (typeof module === 'object' && module.exports) module.exports = api;
   if (root) root.TitleAI = api;
-})(typeof window !== 'undefined' ? window : globalThis, function(Engine) {
+})(typeof window !== 'undefined' ? window : globalThis, function(Engine, Format) {
   'use strict';
   var KEY = 'hyorang-title-ai-v1', YT = /^[A-Za-z0-9_-]{11}$/, KINDS = ['needs','topics','titles'];
   function finite(v) { return typeof v === 'number' && Number.isFinite(v); }
@@ -25,18 +26,34 @@
     return false;
   }
   function channelsById(channels) { var out = Object.create(null); (Array.isArray(channels) ? channels : []).forEach(function(c){ if (c && cleanText(c.id)) out[c.id] = cleanText(c.name || c.channelName); }); return out; }
+  function requireFormat() {
+    if (!Format || typeof Format.classify !== 'function' || typeof Format.summary !== 'function') throw new Error('Analysis format policy is unavailable.');
+  }
+  function privateRow(v) { return v.isPrivate === true || v.private === true || v.privacyStatus === 'private' || v.visibility === 'private'; }
+  function excludedIds(context) {
+    var hard = new Set(), unknown = new Set(), long = new Set();
+    [].concat(Array.isArray(context.currentVideos) ? context.currentVideos : [], Array.isArray(context.folderVideos) ? context.folderVideos : [], Array.isArray(context.allVideos) ? context.allVideos : []).forEach(function(v) {
+      if (!v) return;
+      var kind = Format.classify(v);
+      if (kind === 'short' || privateRow(v)) hard.add(v.id);
+      else if (kind === 'long') long.add(v.id); else unknown.add(v.id);
+    });
+    unknown.forEach(function(id){if (!long.has(id)) hard.add(id);});
+    return hard;
+  }
   function makeSnapshot(context, scope, now) {
     if (scope !== 'current' && scope !== 'folder') throw new Error('scope must be current or folder');
     context = context || {}; var source = scope === 'current' ? context.currentVideos : context.folderVideos;
     source = Array.isArray(source) ? source : [];
-    if (source.length > 60) throw new Error('TitleAI snapshots allow at most 60 videos; narrow the scope first.');
+    requireFormat();
+    var selection = Format.summary(source), blocked = excludedIds(context);
     var mode = context.scoreMode === 'research' ? 'research' : context.scoreMode === 'provider' ? 'provider' : null;
     if (!mode) throw new Error('scoreMode must be research or provider');
     var threshold = finite(context.threshold) && context.threshold >= 0 ? context.threshold : null;
     if (threshold === null) throw new Error('threshold must be a finite non-negative number');
     var names = channelsById(context.channels), seen = Object.create(null), rows = [];
     source.forEach(function(v) {
-      if (!v || !YT.test(v.id) || seen[v.id]) return;
+      if (!v || !YT.test(v.id) || seen[v.id] || blocked.has(v.id) || Format.classify(v) !== 'long') return;
       var title = cleanText(v.title); if (!title) return;
       seen[v.id] = true;
       var channelId = cleanText(v.channelId), rawScore = mode === 'research' ? v.researchMultiplier : v.providerMultiplier;
@@ -45,13 +62,17 @@
       rows.push({ id:v.id, title:title, channelId:channelId || null, channelName:cleanText(v.channelName) || names[channelId] || null,
         score:finite(rawScore) && rawScore >= 0 ? rawScore : null, scoreAsOf:safeDate(rawAsOf),
         views:finite(rawViews) && rawViews >= 0 ? rawViews : null, publishedAt:safeDate(v.publishedAt),
-        format:v.format === 'short' || v.format === 'long' ? v.format : null, isLiveContent:v.isLiveContent === true,
+        format:'long', isLiveContent:v.isLiveContent === true,
         youtubeUrl:'https://www.youtube.com/watch?v=' + v.id });
     });
-    if (!rows.length) throw new Error('TitleAI snapshots require at least one valid titled video.');
+    if (!rows.length) {
+      var empty = new Error('TitleAI snapshots require at least one confirmed long-form titled video.');
+      empty.code = 'no-long-form-titles'; throw empty;
+    }
+    if (rows.length > 60) throw new Error('TitleAI snapshots allow at most 60 long-form videos; narrow the scope first.');
     var identity = rows.map(function(r){ return [r.id,r.title,r.channelId]; }).sort(function(a,b){ return JSON.stringify(a).localeCompare(JSON.stringify(b)); });
     var key = JSON.stringify({ids:identity,scoreMode:mode,threshold:threshold});
-    return freeze({schemaVersion:1,sourceKind:'youtube-titles',scope:scope,scoreMode:mode,threshold:threshold,rows:rows,createdAt:iso(now),key:key});
+    return freeze({schemaVersion:1,sourceKind:'youtube-titles',scope:scope,scoreMode:mode,threshold:threshold,selection:selection,rows:rows,createdAt:iso(now),key:key});
   }
   function validateResult(result, snapshot) {
     if (!plain(result) || forbidden(result)) throw new Error('Result contains unsupported source claims, URLs, or unsafe fields.');
@@ -111,16 +132,36 @@
     function current(scope){return makeSnapshot(config.getContext(),scope,now);}
     function stale(j){return j.status==='processing' && (!finite(j.leaseAt) || new Date(iso(now)).getTime()-j.leaseAt > 1200000);}
     function normalizeLeases(s){var changed=false;s.jobs.forEach(function(j){if(stale(j)){j.status='queued';delete j.workerId;delete j.leaseAt;changed=true;}});return changed;}
+    function currentExclusions() {
+      requireFormat();
+      var c = config.getContext() || {};
+      return excludedIds(c);
+    }
+    function eligibleSnapshot(snap, blocked) {
+      return snap && Array.isArray(snap.rows) && snap.rows.length > 0 && snap.rows.every(function(v) {
+        return v && !blocked.has(v.id) && Format.classify(v) === 'long';
+      });
+    }
+    function policyCancel(j) {
+      j.status='cancelled'; j.cancelReason='format-policy'; delete j.workerId; delete j.leaseAt;
+    }
+    function guardPending(state) {
+      var pending=state.jobs.filter(function(j){return j.status==='queued'||j.status==='processing'||j.status==='paused';});
+      if (!pending.length) return false;
+      var blocked=currentExclusions(), changed=false;
+      pending.forEach(function(j){if (!eligibleSnapshot(j.snapshot,blocked)) {policyCancel(j); changed=true;}});
+      return changed;
+    }
     function jobs(){var r=read(); normalizeLeases(r.state); return freeze(clone(r.state.jobs));}
     function snapshot(scope){return current(scope);}
-    function enqueue(scope){var snap=current(scope), r=read(); if(r.corrupt) throw new Error('TitleAI storage is corrupt and is read-only.'); var recovered=normalizeLeases(r.state); var found=r.state.jobs.filter(function(j){return j.snapshot && j.snapshot.scope===scope && j.snapshot.key===snap.key && (j.status==='queued'||j.status==='processing'||j.status==='completed');})[0]; if(found){if(recovered)write(r.state);return freeze(clone(found));} var job={id:'title-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),status:'queued',createdAt:iso(now),snapshot:snap};r.state.jobs.push(job);write(r.state);return freeze(clone(job));}
-    function claim(workerId){if(!cleanText(workerId))throw new Error('workerId is required.');var r=read();if(r.corrupt)throw new Error('TitleAI storage is corrupt and is read-only.');var recovered=normalizeLeases(r.state);if(r.state.jobs.some(function(j){return j.status==='processing';})){if(recovered)write(r.state);return null;}var j=r.state.jobs.filter(function(x){return x.status==='queued';}).sort(function(a,b){return String(a.createdAt).localeCompare(String(b.createdAt));})[0];if(!j){if(recovered)write(r.state);return null;}j.status='processing';j.workerId=cleanText(workerId);j.leaseAt=new Date(iso(now)).getTime();write(r.state);return freeze({jobId:j.id,snapshot:clone(j.snapshot)});}
+    function enqueue(scope){var snap=current(scope), r=read(); if(r.corrupt) throw new Error('TitleAI storage is corrupt and is read-only.'); var recovered=normalizeLeases(r.state); if(guardPending(r.state)) recovered=true; var found=r.state.jobs.filter(function(j){return j.snapshot && j.snapshot.scope===scope && j.snapshot.key===snap.key && (j.status==='queued'||j.status==='processing'||j.status==='completed');})[0]; if(found){if(recovered)write(r.state);return freeze(clone(found));} var job={id:'title-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),status:'queued',createdAt:iso(now),snapshot:snap};r.state.jobs.push(job);write(r.state);return freeze(clone(job));}
+    function claim(workerId){if(!cleanText(workerId))throw new Error('workerId is required.');var r=read();if(r.corrupt)throw new Error('TitleAI storage is corrupt and is read-only.');var recovered=normalizeLeases(r.state); if(guardPending(r.state)) recovered=true;if(r.state.jobs.some(function(j){return j.status==='processing';})){if(recovered)write(r.state);return null;}var j=r.state.jobs.filter(function(x){return x.status==='queued';}).sort(function(a,b){return String(a.createdAt).localeCompare(String(b.createdAt));})[0];if(!j){if(recovered)write(r.state);return null;}j.status='processing';j.workerId=cleanText(workerId);j.leaseAt=new Date(iso(now)).getTime();write(r.state);return freeze({jobId:j.id,snapshot:clone(j.snapshot)});}
     function byId(id){var r=read();if(r.corrupt)throw new Error('TitleAI storage is corrupt and is read-only.');normalizeLeases(r.state);var j=r.state.jobs.filter(function(x){return x.id===id;})[0];return {r:r,j:j};}
-    function complete(id,result){var x=byId(id);if(!x.j||x.j.status!=='processing')throw new Error('Only processing jobs can complete.');var analysis=validateResult(result,x.j.snapshot), report=buildReport(x.j.snapshot,analysis);x.j.status='completed';x.j.completedAt=iso(now);x.j.analysis=analysis;x.j.report=report;delete x.j.workerId;delete x.j.leaseAt;write(x.r.state);return freeze(clone(x.j));}
+    function complete(id,result){var x=byId(id);if(!x.j||x.j.status!=='processing')throw new Error('Only processing jobs can complete.');if(!eligibleSnapshot(x.j.snapshot,currentExclusions())){policyCancel(x.j);write(x.r.state);throw new Error('Title job cancelled: format-policy');}var analysis=validateResult(result,x.j.snapshot), report=buildReport(x.j.snapshot,analysis);x.j.status='completed';x.j.completedAt=iso(now);x.j.analysis=analysis;x.j.report=report;delete x.j.workerId;delete x.j.leaseAt;write(x.r.state);return freeze(clone(x.j));}
     function fail(id,kind,message){var x=byId(id);if(!x.j||x.j.status!=='processing')throw new Error('Only processing jobs can fail.');x.j.status='paused';x.j.error={kind:cleanText(kind)||'error',message:cleanText(message)};delete x.j.workerId;delete x.j.leaseAt;write(x.r.state);return freeze(clone(x.j));}
-    function resume(id){var x=byId(id);if(!x.j||!['paused','cancelled'].includes(x.j.status))throw new Error('Only failed or cancelled jobs can resume.');x.j.status='queued';delete x.j.error;write(x.r.state);return freeze(clone(x.j));}
-    function cancel(id,reason){var x=byId(id);if(!x.j||!['queued','processing'].includes(x.j.status))throw new Error('Only pending or processing jobs can cancel.');x.j.status='cancelled';if(reason==='group-superseded')x.j.cancelReason=reason;else delete x.j.cancelReason;delete x.j.workerId;delete x.j.leaseAt;write(x.r.state);return freeze(clone(x.j));}
-    function get(scope){var snap=current(scope), r=read();var found=r.state.jobs.filter(function(j){return j.status==='completed'&&j.snapshot&&j.snapshot.scope===scope&&j.snapshot.key===snap.key;}).sort(function(a,b){return String(b.completedAt).localeCompare(String(a.completedAt));})[0];return found?freeze({analysis:clone(found.analysis),snapshot:clone(found.snapshot),report:clone(found.report)}):null;}
+    function resume(id){var x=byId(id);if(!x.j||!['paused','cancelled'].includes(x.j.status))throw new Error('Only failed or cancelled jobs can resume.');if(x.j.cancelReason==='format-policy')throw new Error('Title job cancelled: format-policy');if(!eligibleSnapshot(x.j.snapshot,currentExclusions())){policyCancel(x.j);write(x.r.state);throw new Error('Title job cancelled: format-policy');}x.j.status='queued';delete x.j.error;delete x.j.cancelReason;write(x.r.state);return freeze(clone(x.j));}
+    function cancel(id,reason){var x=byId(id);if(!x.j||!['queued','processing'].includes(x.j.status))throw new Error('Only pending or processing jobs can cancel.');x.j.status='cancelled';if(!eligibleSnapshot(x.j.snapshot,currentExclusions()))x.j.cancelReason='format-policy';else if(reason==='group-superseded')x.j.cancelReason=reason;else delete x.j.cancelReason;delete x.j.workerId;delete x.j.leaseAt;write(x.r.state);return freeze(clone(x.j));}
+    function get(scope){var snap;try{snap=current(scope);}catch(e){if(e.code==='no-long-form-titles')return null;throw e;}var r=read();var found=r.state.jobs.filter(function(j){return j.status==='completed'&&j.snapshot&&j.snapshot.scope===scope&&j.snapshot.key===snap.key;}).sort(function(a,b){return String(b.completedAt).localeCompare(String(a.completedAt));})[0];return found?freeze({analysis:clone(found.analysis),snapshot:clone(found.snapshot),report:clone(found.report)}):null;}
     function list(){var r=read();normalizeLeases(r.state);return freeze(clone(r.state.jobs));}
     function subscribe(fn){if(typeof fn!=='function')throw new Error('subscribe requires a function.');listeners.push(fn);return function(){var i=listeners.indexOf(fn);if(i>=0)listeners.splice(i,1);};}
     return {snapshot:snapshot,get:get,jobs:jobs,list:list,enqueue:enqueue,claim:claim,complete:complete,fail:fail,resume:resume,cancel:cancel,subscribe:subscribe};
