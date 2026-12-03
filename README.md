@@ -15,7 +15,7 @@
 보드 수집·게시는 GitHub가 맡습니다. 시장분석-ATLAS의 기존 월요일10시 주간 보고는 공개 board-data.json의 실제 성공시각과 범위를 읽어 참고하도록 연결했습니다. 항공권 예약 작업은 변경하지 않았습니다. Orca 보고는 기존처럼 로컬 PC가 켜져 있어야 하며 도구 승인이 필요할 수 있습니다.
 
 ## 데이터·메모·보안
-사이트와 이 저장소는 로그인 없이 공개입니다. 개인 메모·저장·직접 분석은 각 브라우저 로컬 저장소에만 남고 자동 수집기가 읽거나 업로드하지 않습니다. 공개 RSS 수집기와 사이트 코드는 YouTube 키·로그인 쿠키·개인 토큰·유료 API·모델 직접 호출을 사용하지 않습니다. 제목 AI와 내용 AI는 사용자의 기존 ChatGPT/OpenAI 연결을 쓰는 Aside 대화에서 별도로 실행합니다. GitHub가 제공하는 저장소 한정 임시 자격으로 공개 JSON과 Pages만 게시합니다. 게시 아티팩트에는 index.html, channel-registration.js, pattern-analysis.js, pattern-workbench.js, pattern-workbench.css, content-ai.js, content-ai-panel.js, content-ai-panel.css, title-ai-auto.js, title-ai.js, title-ai-panel.js, title-ai-panel.css, group-ai-auto.js, group-ai-ui.js, board-data.json, .nojekyll과 검증된 공개 요청 결과만 포함됩니다. 기존 봇·그룹·원본 보드·Vidoutliers 계정과 폴더는 변경하지 않습니다.
+사이트와 이 저장소는 로그인 없이 공개입니다. 개인 메모·저장·직접 분석은 각 브라우저 로컬 저장소에만 남고 자동 수집기가 읽거나 업로드하지 않습니다. 공개 RSS 수집기와 사이트 코드는 YouTube 키·로그인 쿠키·개인 토큰·유료 API·모델 직접 호출을 사용하지 않습니다. 제목 AI와 내용 AI는 사용자의 선택한 Aside 모델 연결을 쓰는 Aside 대화에서 별도로 실행합니다. GitHub가 제공하는 저장소 한정 임시 자격으로 공개 JSON과 Pages만 게시합니다. 게시 아티팩트에는 index.html, channel-registration.js, pattern-analysis.js, pattern-workbench.js, pattern-workbench.css, content-ai.js, content-ai-panel.js, content-ai-panel.css, title-ai-auto.js, title-ai.js, title-ai-panel.js, title-ai-panel.css, group-ai-auto.js, group-ai-ui.js, board-data.json, .nojekyll과 검증된 공개 요청 결과만 포함됩니다. 기존 봇·그룹·원본 보드·Vidoutliers 계정과 폴더는 변경하지 않습니다.
 
 ## 코드 검증
 Node.js20 이상: `node --test refresh.test.mjs`, `node refresh.mjs`. 단위 테스트는 합성 데이터만 사용합니다. `--fixtures <folder> --output <other-path>`는 로컬 시험용이며 원본 경로 덮어쓰기를 거부합니다. 자동 작업은 실제 공식 피드를 사용하고 테스트 사본을 게시하지 않습니다.
@@ -44,9 +44,9 @@ Node.js20 이상: `node --test refresh.test.mjs`, `node refresh.mjs`. 단위 테
 
 화면 구분: 제목 분석 · Aside AI는 공개 제목의 의미 분석, 내용 분석 · Aside AI는 실제 자막 분석입니다. 단어 규칙 보기는 제목 분석 안의 참고 기능이며 AI 결과가 아닙니다.
 
-## 실제 제목 기반 ChatGPT 분석
+## 실제 제목 기반 Aside AI 분석
 - 상단 제목 분석 · Aside AI에서 현재 조건 또는 폴더 전체를 선택합니다. 최대60개 공개 제목과 공개 채널·수치만 별도 로컬 대기열에 등록하며, 0개·60개 초과는 몰래 잘라 처리하지 않습니다.
-- Aside에 `효랑 제목 AI 대기열 처리해줘`라고 요청하면 기존 OpenAI/ChatGPT 연결이 실제 제목을 읽어 욕구 가설·주제·표현을 구분합니다. 등록·복사 자체는 실행이 아니고 사이트의 직접 모델 호출이나 자동 유료 API 전환은 없습니다.
+- Aside에 `효랑 제목 AI 대기열 처리해줘`라고 요청하면 선택한 Aside 모델 연결이 실제 제목을 읽어 욕구 가설·주제·표현을 구분합니다. 등록·복사 자체는 실행이 아니고 사이트의 직접 모델 호출이나 자동 유료 API 전환은 없습니다.
 - 근거 인용은 원제목의 정확한 부분 문자열인지 검사합니다. 분류 후 영상수·채널수·배수와 기준 미만 사례를 코드로 계산합니다. AI 분류·가설과 성과 원인은 다르며 자막·프레임·실제 시청 이유를 읽었다고 표시하지 않습니다.
 - 제목 결과·대기열은 hyorang-title-ai-v1에만 보존합니다. 기존 내용 AI·메모·저장·폴더와 분리하며 분석 결과·개인 폴더명·개인 메모는 공개 저장소에 게시하지 않습니다.
 - 범위의 제목/채널 구성·배수 출처·기준값이 바뀌면 이전 결과를 새 범위 결과처럼 재사용하지 않습니다. 배수는 분석 당시의 공개 수치이며 채널·형식 혼합, 작은 표본, 이미 높은 영상만 고른 조건, 경과시간 미보정은 제한입니다.
