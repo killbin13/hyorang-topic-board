@@ -67,7 +67,8 @@
     const scopedKnown = videos.filter(v => validId(videoId(v))).length;
     const patterns = contentPatterns(results, videos);
     return '<div class="cai-panel" aria-live="polite">' +
-      '<header class="cai-intro"><h3>내용 AI 대기열</h3><p><strong>기존 ChatGPT · Aside 대화 실행</strong></p><p>요청은 이 기기에만 대기열로 등록됩니다. 실제 처리는 Aside에 <b>“효랑 내용 AI 대기열 처리해줘”</b>라고 말해 실행하세요. 복사는 실행이 아닙니다. 웹사이트에서 모델을 직접 호출하는 연결은 없습니다.</p></header>' +
+      '<header class="cai-intro"><h3>내용 AI 대기열</h3><p><strong>기존 ChatGPT · Aside 대화 실행</strong></p>' + (state.groupAutomation&&state.groupAutomation.enabled ? '<p>그룹에 새로 들어온 미분석 영상과 등록한 요청은 기존 Aside가 10분마다 자동 확인합니다. 별도 처리 문구는 필요 없습니다. 웹사이트 직접 모델 호출은 아니며 PC·Aside 실행이 필요합니다.</p>' : '<p>요청은 이 기기에만 대기열로 등록됩니다. 실제 처리는 Aside에 <b>“효랑 내용 AI 대기열 처리해줘”</b>라고 말해 실행하세요. 복사는 실행이 아닙니다. 웹사이트에서 모델을 직접 호출하는 연결은 없습니다.</p>') + '</header>' +
+      (state.groupAutomation&&state.groupAutomation.enabled&&typeof GroupAIUI!=='undefined'?GroupAIUI.render(state.groupAutomation):'')+
       '<div class="cai-toolbar"><div class="cai-scope" role="group" aria-label="영상 범위"><button data-cai="scope" data-value="current" class="' + (state.scope !== 'folder' ? 'active' : '') + '">현재 영상</button><button data-cai="scope" data-value="folder" ' + (folderDisabled ? 'disabled' : '') + ' class="' + (state.scope === 'folder' ? 'active' : '') + '">폴더' + (text(context.folderName) ? ': ' + esc(context.folderName) : '') + '</button></div><button data-cai="refresh">새로고침</button></div>' +
       '<section class="cai-request"><h4>최대 3개 공개 영상 선택</h4><p class="cai-meta">분석됨 ' + results.filter(r => videos.some(v => videoId(v) === r.videoId)).length + '편 / 현재 조건 ' + scopedKnown + '편 · 나머지 영상의 내용은 아직 확인하지 않았습니다.</p>' +
       (candidates.length ? '<div class="cai-video-list">' + candidates.map(v => { const id = videoId(v); return '<label><input type="checkbox" data-cai="pick" value="' + esc(id) + '" ' + (chosen.includes(id) ? 'checked' : '') + '>' + esc(videoTitle(v)) + '</label>'; }).join('') + '</div>' : '<p class="cai-empty">선택 가능한 미분석 비라이브 공개 영상이 없습니다.</p>') +
@@ -82,9 +83,9 @@
   function create(options) {
     const rootEl = options && options.root, api = options && options.api || {}, getContext = options && options.getContext;
     if (!rootEl || typeof rootEl !== 'object') throw new Error('ContentAIPanel.create requires root');
-    let state = { scope: 'current', selected: [], results: [], jobs: [], resultId: '', message: '' }, destroyed = false, unsubscribe = null;
+    let state = { scope: typeof options.getGroupAutomation==='function'&&options.getGroupAutomation().enabled?'folder':'current', selected: [], results: [], jobs: [], resultId: '', message: '' }, destroyed = false, unsubscribe = null;
     const context = () => { try { return typeof getContext === 'function' ? (getContext() || {}) : {}; } catch (_) { return {}; } };
-    const draw = () => { if (!destroyed) rootEl.innerHTML = render(state, context()); };
+    const draw = () => { if(typeof options.getGroupAutomation==='function')state.groupAutomation=options.getGroupAutomation(); if (!destroyed) rootEl.innerHTML = render(state, context()); };
     const invoke = async (name, args) => { if (typeof api[name] !== 'function') { state.message = '이 환경에서는 ' + name + ' API를 사용할 수 없습니다.'; draw(); return undefined; } try { return await api[name].apply(api, args || []); } catch (e) { state.message = name + ' 실패: ' + text(e && e.message) || '알 수 없는 오류'; draw(); return undefined; } };
     const refresh = async () => { const values = await Promise.all([invoke('list'), invoke('jobs')]); if (Array.isArray(values[0])) state.results = values[0]; if (Array.isArray(values[1])) state.jobs = values[1]; state.selected = selectedIds(state).filter(id => !state.results.some(r => r.videoId === id && r.verification === 'caption-quotes-checked')); if (!state.resultId && state.results[0]) state.resultId = resultId(state.results[0]); draw(); return state; };
     const requestText = () => '효랑 내용 AI 대기열 처리해줘\n영상 ID: ' + selectedIds(state).join(', ') + '\n자막 근거를 확인해 결과를 저장해줘.';
@@ -92,7 +93,7 @@
       if (action === 'scope') { state.scope = value === 'folder' ? 'folder' : 'current'; state.selected = []; draw(); }
       else if (action === 'refresh') await refresh();
       else if (action === 'next3') { state.selected = eligible(scopeVideos(context(), state.scope), state.results).slice(0, 3).map(videoId); draw(); }
-      else if (action === 'enqueue') { const ids = selectedIds(state); if (ids.length) { const registered = await invoke('enqueue', [ids]); if (registered !== undefined) { state.message = registered ? '요청을 로컬 대기열에 등록했습니다. Aside에서 처리 문구를 보내 실제 실행하세요.' : '선택 영상은 이미 분석되어 새 요청을 만들지 않았습니다.'; await refresh(); } } }
+      else if (action === 'enqueue') { const ids = selectedIds(state); if (ids.length) { const registered = await invoke('enqueue', [ids]); if (registered !== undefined) { state.message = registered ? (state.groupAutomation&&state.groupAutomation.enabled?'요청을 등록했습니다. 다음 10분 자동 확인 주기에 처리합니다.':'요청을 로컬 대기열에 등록했습니다. Aside에서 처리 문구를 보내 실제 실행하세요.') : '선택 영상은 이미 분석되어 새 요청을 만들지 않았습니다.'; await refresh(); } } }
       else if (action === 'copy') { const value2 = requestText(); try { if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(value2); else throw new Error('clipboard unavailable'); state.message = '영상 ID만 포함한 요청 문구를 복사했습니다. 복사는 실행이 아닙니다.'; } catch (_) { state.message = '복사 기능을 사용할 수 없습니다. 요청 문구: ' + value2; } draw(); }
       else if (action === 'resume' && id) { await invoke('resume', [id]); await refresh(); }
       else if (action === 'cancel' && id) { await invoke('cancel', [id]); await refresh(); }
