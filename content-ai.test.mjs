@@ -18,8 +18,46 @@ test('only one unexpired entry is active across worker instances', () => { const
 test('a full overlapping job creates a safe job for remaining selected IDs', () => { const { api } = setup(); const first = api.enqueue(ids); const next = api.enqueue([ids[0], 'Qwerty98765']); assert.notEqual(next.id, first.id); assert.deepEqual(next.entries.map(e => e.videoId), ['Qwerty98765']); });
 test('exact eleven-character YouTube IDs are required', () => { const { api } = setup(); assert.throws(() => api.enqueue(['short'])); assert.throws(() => api.enqueue(['twelve_chars'])); });
 test('unchecked backup never replaces a verified result', () => { const { api } = setup(); const j = api.enqueue([ids[0]]), c = api.claim('w'); api.complete(j.id, c.videoId, analysis(), transcript); const original = api.list()[0].summary; const incoming = analysis(); incoming.summary = 'untrusted'; assert.equal(api.importBackup({ version: 1, results: { [ids[0]]: incoming } }).imported, 0); assert.equal(api.list()[0].summary, original); });
-test('the module makes no provider or model call', () => { const { api } = setup(); assert.deepEqual(api.summary().route, 'chatgpt-aside'); assert.equal(api.summary().directProviderApi, false); assert.equal(api.summary().apiFallbackConfigured, false); });
+test('the module makes no provider or model call', () => { const { api } = setup(); assert.equal(api.summary().route, 'aside-agent'); assert.equal(api.summary().directProviderApi, false); assert.equal(api.summary().apiFallbackConfigured, false); });
 
 test('terminal two-second ASR overhang preserves metadata and raw source but is never citable',()=>{const raw=transcript+'\n[00:13 - 00:17] terminal overlap\n[00:15 - 00:17] end marker',a=analysis();a.basis.segmentCount=5;const before=raw,checked=validateAnalysis(a,raw,ids[0]);assert.equal(checked.valid,true);assert.equal(checked.analysis.basis.durationSeconds,15);assert.equal(checked.analysis.basis.segmentCount,5);assert.deepEqual(checked.analysis.sourceCoverage,{firstTimestamp:0,lastTimestamp:15,rawLastTimestamp:17,endOverhangSeconds:2});assert.match(checked.analysis.limitations.at(-1),/초과 자막은 인용 근거로 사용하지 않았습니다/);assert.equal(raw,before);for(const end of [15,17]){const bad=structuredClone(a);bad.observations[2].evidence[0]={start:13,end,quote:'terminal overlap'};assert.equal(validateAnalysis(bad,raw,ids[0]).valid,false);}});
 test('larger overhang, post-video starts, remote long cues and hidden earlier overflow fail closed',()=>{for(const raw of [transcript+'\n[00:13 - 00:18] too long',transcript+'\n[00:16 - 00:17] after media', '[00:00 - 00:17] remote overflow\n'+transcript]){const a=analysis();a.basis.segmentCount=parseTranscript(raw).length;assert.equal(validateAnalysis(a,raw,ids[0]).error,'invalid-duration');}const a=analysis(),caps=parseTranscript(transcript);caps[0].end=100;assert.equal(validateAnalysis(a,caps,ids[0]).error,'invalid-duration');});
 test('overhang completion preserves prior results, private stores and never extends media length',()=>{const x=setup(store({private:'KEEP'}));let j=x.api.enqueue([ids[0]]),c=x.api.claim('w');x.api.complete(j.id,c.videoId,analysis(),transcript);const previous=x.api.list()[0],raw=transcript+'\n[00:15 - 00:17] final marker';j=x.api.enqueue([ids[1]]);c=x.api.claim('w');x.api.fail(j.id,c.videoId,'transient','invalid-duration');x.api.resume(j.id);c=x.api.claim('w');const a=analysis(ids[1]);a.basis.segmentCount=4;x.api.complete(j.id,c.videoId,a,raw);assert.deepEqual(x.api.list().find(r=>r.videoId===ids[0]),previous);assert.equal(x.api.summary().verifiedCount,2);assert.equal(x.api.list().find(r=>r.videoId===ids[1]).basis.durationSeconds,15);assert.equal(x.s.x.private,'KEEP');assert.equal(x.api.jobs().find(j=>j.entries.some(e=>e.videoId===ids[1])).entries[0].error,undefined);});
+
+function canonicalContentEngine(model, family, connection, source = 'runtime') {
+  return { provider: 'aside-agent', model, execution: { connection, modelId: model, family, source } };
+}
+test('Aside engine changes preserve quote-checked analysis and never promote backup trust', () => {
+  const legacy = validateAnalysis(analysis(), transcript, ids[0]).analysis;
+  for (const engine of [canonicalContentEngine('gpt-5', 'openai', 'openai'), canonicalContentEngine('claude-sonnet-4-5', 'anthropic', 'anthropic', 'routine-config'), canonicalContentEngine('gemini-2.5-pro', 'google', 'google')]) {
+    const { api } = setup(), job = api.enqueue([ids[0]]), claim = api.claim('worker');
+    const checked = api.complete(job.id, claim.videoId, { ...analysis(), ...engine }, transcript);
+    assert.deepEqual(checked, { ...legacy, ...engine });
+    assert.deepEqual(api.list(), [checked]);
+    assert.equal(api.enqueue([ids[0]]), null);
+    const restored = setup().api;
+    assert.equal(restored.importBackup(api.exportBackup()).imported, 1);
+    assert.deepEqual(restored.list(), []);
+    assert.deepEqual(restored.exportBackup().results[ids[0]].execution, engine.execution);
+    assert.equal(restored.exportBackup().results[ids[0]].verification, 'imported-unchecked');
+  }
+});
+test('caption validation rejects mismatched and direct API provenance, not just inaccurate quotes', () => {
+  for (const identity of [
+    canonicalContentEngine('gemini-2.5-pro', 'openai', 'openai'),
+    canonicalContentEngine('claude-sonnet-4-5', 'anthropic', 'anthropic', 'guessed'),
+    { provider: 'existing-openai-aside', model: 'gemini-2.5-pro' },
+    { provider: 'anthropic', model: 'claude-sonnet-4-5' }
+  ]) assert.equal(validateAnalysis({ ...analysis(), ...identity }, transcript, ids[0]).valid, false);
+});
+test('legacy verified captions and queued entries survive the new route without reads causing writes', () => {
+  const recorded = { ...analysis(), verification: 'caption-quotes-checked' };
+  const jobs = [{ id: 'old-job', status: 'queued', entries: [{ videoId: ids[1], title: 'B', status: 'queued', attempts: 0 }] }];
+  const old = JSON.stringify({ version: 1, jobs, results: { [ids[0]]: recorded } });
+  const key = 'hyorang-content-ai-v1', { api, s } = setup(store({ [key]: old }));
+  assert.equal(api.summary().route, 'aside-agent');
+  assert.deepEqual(api.list(), [recorded]);
+  assert.deepEqual(api.jobs(), jobs);
+  assert.equal(api.enqueue([ids[0]]), null);
+  assert.equal(s.x[key], old);
+});

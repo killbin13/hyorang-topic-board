@@ -5,7 +5,7 @@ const require = createRequire(import.meta.url);
 const Panel = require('./title-ai-panel.js');
 const vid = 'aBcDeFgHiJ1';
 const report = { threshold: 1.5, categories: { needs: [{ id:'need-safe', kind:'needs', label:'<욕구>', matchedCount:1, channelCount:1, scoredCount:1, aboveCount:1, belowCount:0, evidence:[{id:vid,title:'<실제 제목>',spans:[{start:0,end:2}],score:2}] }], topics: [], titles: [] } };
-const ready = { analysis:{model:'existing-openai-aside',generatedAt:'2026-01-01T00:00:00Z',summary:'<요약>',limitations:['제목만 읽음']}, snapshot:{rows:1,createdAt:'2026-01-01T00:00:00Z',scoreMode:'provider',threshold:1.5,scope:'current',key:'internal-only'}, report };
+const ready = { analysis:{provider:'existing-openai-aside',model:'gpt-recorded',generatedAt:'2026-01-01T00:00:00Z',summary:'<요약>',limitations:['제목만 읽음']}, snapshot:{rows:1,createdAt:'2026-01-01T00:00:00Z',scoreMode:'provider',threshold:1.5,scope:'current',key:'internal-only'}, report };
 const wb = { renderReport: ({report,engine,state}) => '<div class="proof">'+report.categories[state.kind][0].label+' '+engine.segments('<실제 제목>',[{start:0,end:2}]).map(x=>x.matched?'['+x.text+']':x.text).join('')+'</div>' };
 const text = h => h.replace(/<[^>]*>/g,'');
 class Root { constructor(){this.innerHTML='';this.hidden=true;this.handlers={};} addEventListener(n,f){this.handlers[n]=f;} removeEventListener(n){delete this.handlers[n];} querySelector(){return null;} }
@@ -15,8 +15,9 @@ function target(attrs) { return { target: { closest: () => ({ hasAttribute:n => 
 test('pure render escapes stored analysis and exposes actual title-report renderer only', () => {
   const h = Panel.render({scope:'current',data:ready,jobs:[],kind:'needs',patternId:'need-safe',evidenceFilter:'all',sort:'score',visible:6}, {currentVideos:[{id:vid,title:'공개 제목'}]}, wb);
   assert.match(h, /&lt;요약&gt;/);
-  assert.match(h, /기존 OpenAI\/Aside 에이전트 보조 분석/);
-  assert.match(h, /제목 분석 · ChatGPT/);
+  assert.match(h, /결과에 기록된 모델: [^<]*OpenAI/);
+  assert.match(h, /제목 분석 · Aside AI/);
+  assert.doesNotMatch(h, /ChatGPT/);
   assert.match(h, /\[<실\]/);
   assert.doesNotMatch(h, /internal-only/);
 });
@@ -72,3 +73,15 @@ test('workbench more button extends title report evidence visibility', async () 
 
 test('automatic registration is honest about delay and completed dedup does not ask for another run',()=>{assert.match(Panel._test.enqueueMessage({status:'queued'},{enabled:true}),/다음 10분 자동 확인/);assert.match(Panel._test.enqueueMessage({status:'completed'},{enabled:true}),/이미 완료/);assert.doesNotMatch(Panel._test.enqueueMessage({status:'completed'},{enabled:true}),/문구를 보내/);const h=Panel.render({scope:'current',jobs:[],kind:'needs',automation:{enabled:true,intervalMinutes:10,lastCheckedAt:'2026-01-01T00:00:00Z',lastState:'idle',fresh:true}},{currentVideos:[]},wb);assert.match(h,/10분 자동 확인 설정됨/);assert.match(h,/PC와 Aside/);assert.doesNotMatch(h,/수동 처리: 등록 후/);});
 test('async worker completion replaces queued instruction with saved-result state',async()=>{const root=new Root();let done=false,listener;const api={get:async()=>done?ready:null,jobs:async()=>[{id:'job',status:done?'completed':'queued'}],snapshot:async()=>({}),enqueue:async()=>({id:'job',status:'queued'}),automation:()=>({enabled:true}),subscribe:f=>(listener=f,()=>{})};const panel=Panel.create({root,api,workbench:wb,getContext:()=>({currentVideos:[{title:'x'}]})});await wait();await root.handlers.click(target({'data-tai-enqueue':''}));assert.match(root.innerHTML,/자동 처리 대기열에 등록/);done=true;listener();await wait();assert.match(root.innerHTML,/제목 분석이 완료되어 결과를 저장/);assert.doesNotMatch(root.innerHTML,/문구를 보내 실제 실행/);panel.destroy();});
+
+test('read-only settings update independently of a saved title result', async () => {
+  const root = new Root(); let id = 'claude-sonnet-4-5';
+  const panel = Panel.create({root, api:{get:async()=>ready,jobs:async()=>[]}, getEngineStatus:()=>({version:1,route:'aside-agent',configuredModel:{connection:'anthropic',family:'anthropic',modelId:id,source:'routine-config'}})});
+  await wait();
+  assert.match(root.innerHTML,/루틴 설정 모델:<\/b> [^<]*Claude[^<]*claude-sonnet-4-5/);
+  assert.match(root.innerHTML,/최근 실행에서 확인된 모델:<\/b> 미기록/);
+  id = 'claude-opus-4-5'; await panel.refresh();
+  assert.match(root.innerHTML,/claude-opus-4-5/);
+  assert.match(root.innerHTML,/결과에 기록된 모델: [^<]*OpenAI/);
+  panel.destroy();
+});

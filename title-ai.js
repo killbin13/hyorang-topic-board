@@ -1,8 +1,8 @@
 (function(root, factory) {
-  var api = factory();
+  var api = factory(typeof module === 'object' && module.exports ? require('./ai-engine.js') : root.AIEngine);
   if (typeof module === 'object' && module.exports) module.exports = api;
   if (root) root.TitleAI = api;
-})(typeof window !== 'undefined' ? window : globalThis, function() {
+})(typeof window !== 'undefined' ? window : globalThis, function(Engine) {
   'use strict';
   var KEY = 'hyorang-title-ai-v1', YT = /^[A-Za-z0-9_-]{11}$/, KINDS = ['needs','topics','titles'];
   function finite(v) { return typeof v === 'number' && Number.isFinite(v); }
@@ -55,10 +55,12 @@
   }
   function validateResult(result, snapshot) {
     if (!plain(result) || forbidden(result)) throw new Error('Result contains unsupported source claims, URLs, or unsafe fields.');
-    if (!result || JSON.stringify(result).length > 50000 || result.schemaVersion !== 1 || result.sourceKind !== 'youtube-titles' || result.provider !== 'existing-openai-aside') throw new Error('Invalid result schema or source.');
-    if (!cleanText(result.model) || cleanText(result.model).length > 200 || !safeDate(result.generatedAt) || typeof result.summary !== 'string' || result.summary.length > 2000 || !Array.isArray(result.limitations) || result.limitations.length > 50 || !result.limitations.every(function(x){return cleanText(x) && x.length <= 500;})) throw new Error('Invalid result metadata.');
+    if (!result || JSON.stringify(result).length > 50000 || result.schemaVersion !== 1 || result.sourceKind !== 'youtube-titles') throw new Error('Invalid result schema or source.');
+    var engine = Engine.identity(result);
+    if (!engine || cleanText(result.model).length > 200 || !safeDate(result.generatedAt) || typeof result.summary !== 'string' || result.summary.length > 2000 || !Array.isArray(result.limitations) || result.limitations.length > 50 || !result.limitations.every(function(x){return cleanText(x) && x.length <= 500;})) throw new Error('Invalid result metadata.');
     if (!result.categories || typeof result.categories !== 'object') throw new Error('Invalid categories.');
-    var known = Object.create(null); snapshot.rows.forEach(function(r){known[r.id]=r;}); var total = 0, normalized = {schemaVersion:1,sourceKind:'youtube-titles',provider:'existing-openai-aside',model:cleanText(result.model),generatedAt:result.generatedAt,summary:result.summary.trim(),categories:{needs:[],topics:[],titles:[]},limitations:result.limitations.map(cleanText)};
+    var known = Object.create(null); snapshot.rows.forEach(function(r){known[r.id]=r;}); var total = 0, normalized = {schemaVersion:1,sourceKind:'youtube-titles',provider:engine.provider,model:engine.model,generatedAt:result.generatedAt,summary:result.summary.trim(),categories:{needs:[],topics:[],titles:[]},limitations:result.limitations.map(cleanText)};
+    if (engine.execution) normalized.execution = engine.execution;
     KINDS.forEach(function(kind) {
       var groups = result.categories[kind]; if (!Array.isArray(groups) || groups.length > 20) throw new Error('Each category must contain at most 20 groups.');
       var ids = Object.create(null);
@@ -98,7 +100,7 @@
     }); });
     var warnings=[]; if (all.some(function(r){return r.score===null;})) warnings.push({code:'unscored',text:'일부 영상은 점수가 확인되지 않았습니다.'}); if(snapshot.scoreMode==='research') warnings.push({code:'age-unadjusted',text:'연구 점수는 영상 연령을 보정하지 않았습니다.'});
     var matchedIds=Object.create(null); KINDS.forEach(function(kind){cats[kind].forEach(function(g){g.evidence.forEach(function(e){matchedIds[e.id]=true;});});});
-    return freeze({method:'chatgpt-title-analysis',scoreMode:snapshot.scoreMode,threshold:snapshot.threshold,videoCount:all.length,channelCount:Object.keys(channels).length,scoredCount:scored.length,aboveCount:above.length,unscoredCount:all.length-scored.length,categories:cats,warnings:warnings,unmatchedIds:all.filter(function(r){return !matchedIds[r.id];}).map(function(r){return r.id;})});
+    return freeze({method:analysis.provider === 'aside-agent' ? 'aside-title-analysis' : 'chatgpt-title-analysis',scoreMode:snapshot.scoreMode,threshold:snapshot.threshold,videoCount:all.length,channelCount:Object.keys(channels).length,scoredCount:scored.length,aboveCount:above.length,unscoredCount:all.length-scored.length,categories:cats,warnings:warnings,unmatchedIds:all.filter(function(r){return !matchedIds[r.id];}).map(function(r){return r.id;})});
   }
   function create(config) {
     if (!config || !config.storage || typeof config.getContext !== 'function') throw new Error('TitleAI.create requires storage and getContext.');
@@ -108,11 +110,11 @@
     function write(state) { var r=read(); if(r.corrupt) throw new Error('TitleAI storage is corrupt and is read-only.'); storage.setItem(KEY,JSON.stringify(state)); listeners.slice().forEach(function(fn){try{fn();}catch(_){}}); }
     function current(scope){return makeSnapshot(config.getContext(),scope,now);}
     function stale(j){return j.status==='processing' && (!finite(j.leaseAt) || new Date(iso(now)).getTime()-j.leaseAt > 1200000);}
-    function normalizeLeases(s){s.jobs.forEach(function(j){if(stale(j)){j.status='queued';delete j.workerId;delete j.leaseAt;}});}
+    function normalizeLeases(s){var changed=false;s.jobs.forEach(function(j){if(stale(j)){j.status='queued';delete j.workerId;delete j.leaseAt;changed=true;}});return changed;}
     function jobs(){var r=read(); normalizeLeases(r.state); return freeze(clone(r.state.jobs));}
     function snapshot(scope){return current(scope);}
-    function enqueue(scope){var snap=current(scope), r=read(); if(r.corrupt) throw new Error('TitleAI storage is corrupt and is read-only.'); normalizeLeases(r.state); var found=r.state.jobs.filter(function(j){return j.snapshot && j.snapshot.scope===scope && j.snapshot.key===snap.key && (j.status==='queued'||j.status==='processing'||j.status==='completed');})[0]; if(found){write(r.state);return freeze(clone(found));} var job={id:'title-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),status:'queued',createdAt:iso(now),snapshot:snap};r.state.jobs.push(job);write(r.state);return freeze(clone(job));}
-    function claim(workerId){if(!cleanText(workerId))throw new Error('workerId is required.');var r=read();if(r.corrupt)throw new Error('TitleAI storage is corrupt and is read-only.');normalizeLeases(r.state);if(r.state.jobs.some(function(j){return j.status==='processing';})){write(r.state);return null;}var j=r.state.jobs.filter(function(x){return x.status==='queued';}).sort(function(a,b){return String(a.createdAt).localeCompare(String(b.createdAt));})[0];if(!j){write(r.state);return null;}j.status='processing';j.workerId=cleanText(workerId);j.leaseAt=new Date(iso(now)).getTime();write(r.state);return freeze({jobId:j.id,snapshot:clone(j.snapshot)});}
+    function enqueue(scope){var snap=current(scope), r=read(); if(r.corrupt) throw new Error('TitleAI storage is corrupt and is read-only.'); var recovered=normalizeLeases(r.state); var found=r.state.jobs.filter(function(j){return j.snapshot && j.snapshot.scope===scope && j.snapshot.key===snap.key && (j.status==='queued'||j.status==='processing'||j.status==='completed');})[0]; if(found){if(recovered)write(r.state);return freeze(clone(found));} var job={id:'title-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),status:'queued',createdAt:iso(now),snapshot:snap};r.state.jobs.push(job);write(r.state);return freeze(clone(job));}
+    function claim(workerId){if(!cleanText(workerId))throw new Error('workerId is required.');var r=read();if(r.corrupt)throw new Error('TitleAI storage is corrupt and is read-only.');var recovered=normalizeLeases(r.state);if(r.state.jobs.some(function(j){return j.status==='processing';})){if(recovered)write(r.state);return null;}var j=r.state.jobs.filter(function(x){return x.status==='queued';}).sort(function(a,b){return String(a.createdAt).localeCompare(String(b.createdAt));})[0];if(!j){if(recovered)write(r.state);return null;}j.status='processing';j.workerId=cleanText(workerId);j.leaseAt=new Date(iso(now)).getTime();write(r.state);return freeze({jobId:j.id,snapshot:clone(j.snapshot)});}
     function byId(id){var r=read();if(r.corrupt)throw new Error('TitleAI storage is corrupt and is read-only.');normalizeLeases(r.state);var j=r.state.jobs.filter(function(x){return x.id===id;})[0];return {r:r,j:j};}
     function complete(id,result){var x=byId(id);if(!x.j||x.j.status!=='processing')throw new Error('Only processing jobs can complete.');var analysis=validateResult(result,x.j.snapshot), report=buildReport(x.j.snapshot,analysis);x.j.status='completed';x.j.completedAt=iso(now);x.j.analysis=analysis;x.j.report=report;delete x.j.workerId;delete x.j.leaseAt;write(x.r.state);return freeze(clone(x.j));}
     function fail(id,kind,message){var x=byId(id);if(!x.j||x.j.status!=='processing')throw new Error('Only processing jobs can fail.');x.j.status='paused';x.j.error={kind:cleanText(kind)||'error',message:cleanText(message)};delete x.j.workerId;delete x.j.leaseAt;write(x.r.state);return freeze(clone(x.j));}

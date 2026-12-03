@@ -13,7 +13,9 @@ test('render escapes content and only builds validated YouTube links', () => {
   assert.match(html, /https:\/\/www\.youtube\.com\/watch\?v=aBcDeFgHiJ1/);
   assert.match(html, /자동 자막 기반/);
   assert.match(html, /영상 화면은 읽지 않았습니다/);
-  assert.match(html, /기존 ChatGPT · Aside 대화 실행/);
+  assert.match(html, /내용 분석 · Aside AI/);
+  assert.match(html, /결과에 기록된 모델: [^<]*OpenAI/);
+  assert.doesNotMatch(html, /ChatGPT/);
   assert.doesNotMatch(Panel.render({ results: [{ ...result, videoId: 'bad' }] }, {}), /youtube\.com/);
 });
 test('eligibility excludes analyzed, live, invalid and private videos', () => {
@@ -51,3 +53,14 @@ test('result and evidence buttons show video titles, keeping IDs only as interna
 test('picker and queue hide technical IDs while showing public titles and Korean request labels',()=>{const h=Panel.render({results:[],jobs:[{id:'cai-internal-code',status:'done',entries:[{videoId:id1,status:'done',title:'저장된 영상 제목'}]}]},{currentVideos:[{id:id1,title:'실제 영상 제목'}]});const t=visibleText(h);assert.match(t,/분석 요청 1/);assert.match(t,/실제 영상 제목/);assert.ok(!t.includes(id1));assert.ok(!t.includes('cai-internal-code'));});
 test('unknown titles use a Korean fallback and supplied titles are escaped',()=>{const h=Panel.render({results:[result],jobs:[]},{currentVideos:[{id:id1}]});assert.match(visibleText(h),/영상 제목 미확인/);assert.ok(!visibleText(h).includes(id1));const x=Panel.render({results:[result],jobs:[]},{currentVideos:[{id:id1,title:'<img src=x onerror=bad()>한글'}]});assert.ok(x.includes('&lt;img src=x onerror=bad()&gt;한글'));assert.doesNotMatch(x,/<img src=x/);});
 test('real English-language video titles are retained rather than guessed or translated',()=>{const h=Panel.render({results:[result],jobs:[]},{currentVideos:[{id:id1,title:'Solo travel in Tokyo'}]});assert.match(visibleText(h),/Solo travel in Tokyo/);assert.ok(!visibleText(h).includes(id1));});
+
+test('caption panel separates current configuration from a result’s settings-based attribution', async () => {
+  const root = new FakeRoot();
+  const r = {...result, provider:'aside-agent',model:'claude-sonnet-4-5',execution:{connection:'anthropic',family:'anthropic',modelId:'claude-sonnet-4-5',source:'routine-config'}};
+  const panel = Panel.create({root,api:{list:async()=>[r],jobs:async()=>[]},getContext:()=>({currentVideos:[{id:id1,title:'test'}]}),getEngineStatus:()=>({version:1,route:'aside-agent',configuredModel:{connection:'google',family:'google',modelId:'gemini-2.5-pro',source:'routine-config'}})});
+  await wait();
+  assert.match(root.innerHTML,/루틴 설정 모델:<\/b> [^<]*Gemini[^<]*gemini-2\.5-pro/);
+  assert.match(root.innerHTML,/결과에 기록된 모델: [^<]*Claude[^<]*claude-sonnet-4-5[^<]*실제 실행 모델 미확인/);
+  assert.match(root.innerHTML,/인용 자막은 확인됨/);
+  panel.destroy();
+});

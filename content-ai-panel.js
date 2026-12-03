@@ -1,9 +1,9 @@
 /* Local queue UI only. It never calls a model, stores keys, or fetches transcripts. */
 (function (root, factory) {
-  const api = factory();
+  const api = factory(typeof module === 'object' && module.exports ? require('./group-ai-ui.js') : root.GroupAIUI);
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.ContentAIPanel = api;
-})(globalThis, function () {
+})(globalThis, function (groupUI) {
   'use strict';
   const ID = /^[A-Za-z0-9_-]{11}$/;
   const text = value => typeof value === 'string' ? value.replace(/[\u0000-\u001f\u007f]/g, '').trim() : '';
@@ -45,7 +45,7 @@
     const url = youtube(r.videoId), basis = r.basis || {}, automatic = basis.kind === 'youtube-auto-captions';
     return '<article class="cai-result">' +
       '<div class="cai-result-head"><h4>' + esc(lookupTitle(r.videoId, videos)) + '</h4>' + (url ? '<a href="' + url + '" target="_blank" rel="noopener noreferrer">YouTube 열기</a>' : '') + '</div>' +
-      '<p class="cai-meta">모델: ' + esc(r.model || '알 수 없음') + ' · 완료: ' + esc(stamp(r.completedAt)) + ' · 자막 언어: ' + esc(basis.language || '알 수 없음') + '</p>' +
+      '<p class="cai-meta">결과에 기록된 모델: ' + groupUI.resultModelView(r) + ' · 완료: ' + esc(stamp(r.completedAt)) + ' · 자막 언어: ' + esc(basis.language || '알 수 없음') + '</p>' +
       '<p class="cai-warning">' + (automatic ? '자동 자막 기반: 오인식 가능성이 있습니다. ' : '') + '영상 화면은 읽지 않았습니다. ' + (r.verification === 'caption-quotes-checked' ? '인용 자막은 확인됨.' : '가져온 결과이며 검증되지 않음.') + '</p>' +
       '<section><h5>내용 요약</h5><p>' + esc(r.summary || '요약 없음') + '</p></section>' +
       '<section><h5>관찰된 내용</h5><ul>' + evidence(r.observations, r.videoId) + '</ul></section>' +
@@ -67,8 +67,9 @@
     const scopedKnown = videos.filter(v => validId(videoId(v))).length;
     const patterns = contentPatterns(results, videos);
     return '<div class="cai-panel" aria-live="polite">' +
-      '<header class="cai-intro"><h3>내용 AI 대기열</h3><p><strong>기존 ChatGPT · Aside 대화 실행</strong></p>' + (state.groupAutomation&&state.groupAutomation.enabled ? '<p>그룹에 새로 들어온 미분석 영상과 등록한 요청은 기존 Aside가 10분마다 자동 확인합니다. 별도 처리 문구는 필요 없습니다. 웹사이트 직접 모델 호출은 아니며 PC·Aside 실행이 필요합니다.</p>' : '<p>요청은 이 기기에만 대기열로 등록됩니다. 실제 처리는 Aside에 <b>“효랑 내용 AI 대기열 처리해줘”</b>라고 말해 실행하세요. 복사는 실행이 아닙니다. 웹사이트에서 모델을 직접 호출하는 연결은 없습니다.</p>') + '</header>' +
-      (state.groupAutomation&&state.groupAutomation.enabled&&typeof GroupAIUI!=='undefined'?GroupAIUI.render(state.groupAutomation):'')+
+      '<header class="cai-intro"><h3>내용 분석 · Aside AI</h3>' + (state.groupAutomation&&state.groupAutomation.enabled ? '<p>그룹에 새로 들어온 미분석 영상과 등록한 요청은 기존 Aside가 10분마다 자동 확인합니다. 별도 처리 문구는 필요 없습니다. 웹사이트 직접 모델 호출은 아니며 PC·Aside 실행이 필요합니다.</p>' : '<p>요청은 이 기기에만 대기열로 등록됩니다. 실제 처리는 Aside에 <b>“효랑 내용 AI 대기열 처리해줘”</b>라고 말해 실행하세요. 복사는 실행이 아닙니다. 웹사이트에서 모델을 직접 호출하는 연결은 없습니다.</p>') + '</header>' +
+      groupUI.engineStatusView(state.engineStatus)+
+      (state.groupAutomation&&state.groupAutomation.enabled?groupUI.render(state.groupAutomation):'')+
       '<div class="cai-toolbar"><div class="cai-scope" role="group" aria-label="영상 범위"><button data-cai="scope" data-value="current" class="' + (state.scope !== 'folder' ? 'active' : '') + '">현재 영상</button><button data-cai="scope" data-value="folder" ' + (folderDisabled ? 'disabled' : '') + ' class="' + (state.scope === 'folder' ? 'active' : '') + '">폴더' + (text(context.folderName) ? ': ' + esc(context.folderName) : '') + '</button></div><button data-cai="refresh">새로고침</button></div>' +
       '<section class="cai-request"><h4>최대 3개 공개 영상 선택</h4><p class="cai-meta">분석됨 ' + results.filter(r => videos.some(v => videoId(v) === r.videoId)).length + '편 / 현재 조건 ' + scopedKnown + '편 · 나머지 영상의 내용은 아직 확인하지 않았습니다.</p>' +
       (candidates.length ? '<div class="cai-video-list">' + candidates.map(v => { const id = videoId(v); return '<label><input type="checkbox" data-cai="pick" value="' + esc(id) + '" ' + (chosen.includes(id) ? 'checked' : '') + '>' + esc(videoTitle(v)) + '</label>'; }).join('') + '</div>' : '<p class="cai-empty">선택 가능한 미분석 비라이브 공개 영상이 없습니다.</p>') +
@@ -85,7 +86,7 @@
     if (!rootEl || typeof rootEl !== 'object') throw new Error('ContentAIPanel.create requires root');
     let state = { scope: typeof options.getGroupAutomation==='function'&&options.getGroupAutomation().enabled?'folder':'current', selected: [], results: [], jobs: [], resultId: '', message: '' }, destroyed = false, unsubscribe = null;
     const context = () => { try { return typeof getContext === 'function' ? (getContext() || {}) : {}; } catch (_) { return {}; } };
-    const draw = () => { if(typeof options.getGroupAutomation==='function')state.groupAutomation=options.getGroupAutomation(); if (!destroyed) rootEl.innerHTML = render(state, context()); };
+    const draw = () => { state.engineStatus=groupUI.getEngineStatus(options); if(typeof options.getGroupAutomation==='function')state.groupAutomation=options.getGroupAutomation(); if (!destroyed) rootEl.innerHTML = render(state, context()); };
     const invoke = async (name, args) => { if (typeof api[name] !== 'function') { state.message = '이 환경에서는 ' + name + ' API를 사용할 수 없습니다.'; draw(); return undefined; } try { return await api[name].apply(api, args || []); } catch (e) { state.message = name + ' 실패: ' + text(e && e.message) || '알 수 없는 오류'; draw(); return undefined; } };
     const refresh = async () => { const values = await Promise.all([invoke('list'), invoke('jobs')]); if (Array.isArray(values[0])) state.results = values[0]; if (Array.isArray(values[1])) state.jobs = values[1]; state.selected = selectedIds(state).filter(id => !state.results.some(r => r.videoId === id && r.verification === 'caption-quotes-checked')); if (!state.resultId && state.results[0]) state.resultId = resultId(state.results[0]); draw(); return state; };
     const requestText = () => '효랑 내용 AI 대기열 처리해줘\n영상 ID: ' + selectedIds(state).join(', ') + '\n자막 근거를 확인해 결과를 저장해줘.';

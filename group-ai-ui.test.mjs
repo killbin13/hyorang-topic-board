@@ -10,3 +10,24 @@ test('page and CI wire group modules and explicit public allowlist',()=>{const p
 
 test('superseded automatic cancellation can be recreated but explicit cancellation stays stopped',async()=>{const mem=new Map(),storage={getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,v)};const a={id:'aBcDeFgHiJ1',title:'Synthetic title one',channelId:'c'},b={id:'bBcDeFgHiJ2',title:'Synthetic title two',channelId:'c'},c={id:'cBcDeFgHiJ3',title:'Synthetic title three',channelId:'c'};let rows=[a];const content=Content.create({storage,getVideos:()=>[a,b,c]}),t=Title.create({storage,getContext:()=>({folderVideos:rows,channels:[],scoreMode:'research',threshold:1.5})});const adapter={jobs:t.jobs,cancel:id=>t.cancel(id,'group-superseded'),enqueue:()=>{const snap=t.snapshot('folder');return t.jobs().find(j=>j.snapshot.key===snap.key&&!(j.status==='cancelled'&&j.cancelReason==='group-superseded'))||t.enqueue('folder');}};const g=Groups.create({storage,getGroups:()=>[{id:'group-1',videos:rows}],title:adapter,content});g.configure({enabled:true,routineId:'existing-routine'});rows=[a,b];await g.sync();rows=[a,b,c];await g.sync();assert.equal(t.jobs()[0].cancelReason,'group-superseded');rows=[a,b];await g.sync();assert.equal(t.jobs().length,3);assert.equal(t.jobs()[2].status,'queued');t.cancel(t.jobs()[2].id);rows=[a];await g.sync();rows=[a,b];await g.sync();assert.equal(t.jobs().length,4);assert.equal(g.view('group-1').titleStatus,'cancelled');});
 test('private rows never enter either public analysis queue',async()=>{const mem=new Map(),storage={getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,v)};let rows=[];const content=Content.create({storage,getVideos:()=>rows}),t=Title.create({storage,getContext:()=>({folderVideos:rows,channels:[],scoreMode:'research',threshold:1.5})});let payload=null;const g=Groups.create({storage,getGroups:()=>[{id:'g',videos:rows}],title:{jobs:t.jobs,cancel:t.cancel,enqueue:p=>{payload=p;return t.enqueue('folder');}},content});g.configure({enabled:true,routineId:'existing'});rows=[{id:'aBcDeFgHiJ1',title:'Private example',privacyStatus:'private'}];await g.sync();assert.equal(payload,null);assert.equal(content.jobs().length,0);assert.equal(g.view('g').memberCount,0);});
+
+test('routine configuration never becomes runtime proof and status exposes only model fields', () => {
+  const model = {connection:'openai-codex',family:'openai',modelId:'gpt-6.1-sol',source:'routine-config'};
+  const s = {version:1,route:'aside-agent',routineId:'private-id',configuredModel:model,lastObservedExecution:model,error:'private error detail'};
+  const html = UI.engineStatusView(s);
+  assert.match(html,/루틴 설정 모델:<\/b> [^<]*OpenAI[^<]*gpt-6\.1-sol/);
+  assert.doesNotMatch(UI.engineStatusView({...s,configuredModel:{...model,modelId:'<img src=x>'}}),/<img src=x>/);
+  assert.match(html,/최근 실행에서 확인된 모델:<\/b> 미기록/);
+  assert.match(html,/효랑 그룹 AI 자동분석 · 10분[^<]*<b>MODEL/);
+  assert.doesNotMatch(html,/private-id|private error detail|<unsafe>|<select|<button/);
+  assert.match(UI.engineStatusView({...s,lastObservedExecution:{...model,modelId:'gpt-runtime',source:'runtime'}}),/최근 실행에서 확인된 모델:<\/b> [^<]*OpenAI[^<]*gpt-runtime/);
+  assert.doesNotMatch(UI.engineStatusView(null),/OpenAI|Claude|Gemini/);
+  assert.match(UI.engineStatusView(UI.getEngineStatus({getEngineStatus(){throw Error('private detail');}})),/상태를 확인할 수 없습니다/);
+});
+
+test('historical model labels use only recorded fields, retaining the unknown and legacy cases', () => {
+  assert.equal(UI.resultModelView({}), '공급자 미기록 · 모델 ID 미기록');
+  assert.equal(UI.resultModelView({model:'unclassified<id>'}), '공급자 미기록 · unclassified&lt;id&gt;');
+  assert.match(UI.resultModelView({provider:'existing-openai-aside',model:'existing-agent'}), /OpenAI.*모델 ID 미기록/);
+  assert.match(UI.resultModelView({provider:'aside-agent',model:'gemini-2.5-pro',execution:{connection:'google',family:'google',modelId:'gemini-2.5-pro',source:'runtime'}}), /Gemini.*gemini-2\.5-pro.*실행 기록/);
+});
