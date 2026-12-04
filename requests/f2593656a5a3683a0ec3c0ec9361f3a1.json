@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "requestId": "f2593656a5a3683a0ec3c0ec9361f3a1",
+  "action": "register",
+  "status": "complete",
+  "requestedAt": "2026-12-04T14:51:26.179Z",
+  "completedAt": "2026-12-04T14:51:27.377Z",
+  "issueUrl": "https://github.com/killbin13/hyorang-topic-board/issues/17",
+  "runUrl": "https://github.com/killbin13/hyorang-topic-board/actions/runs/47358297296",
+  "channels": [
+    {
+      "id": "yt-ef3f82cf0693afaadb5749ab",
+      "name": "빠니보틀 Pani Bottle",
+      "handle": "@PaniBottle",
+      "youtubeChannelId": "UCNhofiqfw5nl-NeDJkXtPvw",
+      "rssUrl": "https://www.youtube.com/feeds/videos.xml?channel_id=UCNhofiqfw5nl-NeDJkXtPvw",
+      "avatar": "https://yt3.googleusercontent.com/Sr5y4IxegXCEZ0SYNvFB749crrAZmNpurZqfq2KvPEpiCYeakoMjBWMnW_56rMuYW_HipJOBRtU=s900-c-k-c0x00ffffff-no-rj",
+      "subscribersDisplay": null,
+      "videoCount": 15,
+      "collectionStatus": "success"
+    }
+  ],
+  "candidates": [],
+  "message": "Public feed collection verified."
+}
