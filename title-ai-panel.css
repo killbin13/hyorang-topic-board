@@ -26,3 +26,5 @@
 @media(max-width:730px){.tai-panel .tai-preview-grid,.tai-panel .tai-workbench .pw-evidence-list{grid-template-columns:minmax(0,1fr)}.tai-panel .tai-layout{grid-template-columns:minmax(0,1fr)}.tai-panel .tai-preview-card,.tai-panel .tai-workbench .pw-evidence{max-width:380px}}
 
 .tai-panel .tai-preview-card button{margin:0 12px 12px}.tai-panel .tai-preview-full{max-width:900px;margin-left:auto;margin-right:auto}.tai-panel .tai-preview-full figure{margin:10px 0}.tai-panel .tai-preview-full img{display:block;width:100%;max-width:900px;height:auto;aspect-ratio:16/9;object-fit:contain;background:#191b1b}.tai-panel .tai-preview-full figcaption{margin:8px 0;font-weight:650}
+
+.tai-panel .tai-coverage{margin:12px 0;padding:10px 14px;border-left:4px solid #826320;background:#fff6db;color:#433910;overflow-wrap:anywhere}.tai-panel .tai-coverage p{margin:4px 0 0;font-size:13px}
