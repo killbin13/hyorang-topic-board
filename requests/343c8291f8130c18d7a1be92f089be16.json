@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "requestId": "343c8291f8130c18d7a1be92f089be16",
+  "action": "register",
+  "status": "complete",
+  "requestedAt": "2026-12-04T14:48:30.463Z",
+  "completedAt": "2026-12-04T14:48:31.548Z",
+  "issueUrl": "https://github.com/killbin13/hyorang-topic-board/issues/11",
+  "runUrl": "https://github.com/killbin13/hyorang-topic-board/actions/runs/47357826625",
+  "channels": [
+    {
+      "id": "yt-ecf66738b6aea7d3787cb809",
+      "name": "채코제 Channel Korean Jay",
+      "handle": "@koreanjay",
+      "youtubeChannelId": "UCaoqDZPllYXLAH_5OBRLLrw",
+      "rssUrl": "https://www.youtube.com/feeds/videos.xml?channel_id=UCaoqDZPllYXLAH_5OBRLLrw",
+      "avatar": "https://yt3.googleusercontent.com/_TUg6ldPjNoC3KR2A8WApHzJZJaL0TEERN1ZdDYMWv4LwXpNI6Hvg4LUodUU5MtF1DnOagmSIwI=s900-c-k-c0x00ffffff-no-rj",
+      "subscribersDisplay": null,
+      "videoCount": 15,
+      "collectionStatus": "success"
+    }
+  ],
+  "candidates": [],
+  "message": "Public feed collection verified."
+}
