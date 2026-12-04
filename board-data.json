@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "datasetId": "hyorang-outlier-board",
-  "revision": "weekly-public-feed-v1-2026-12-04T00:29:47.154Z",
-  "capturedAt": "2026-12-04T00:29:47.154Z",
+  "revision": "weekly-public-feed-v1-2026-12-04T11:29:55.902Z",
+  "capturedAt": "2026-12-04T11:29:55.902Z",
   "source": {
     "name": "Vidoutliers display snapshot",
     "homepage": "https://vidoutliers.com/",
@@ -20,7 +20,7 @@
       "avatar": "https://yt3.googleusercontent.com/k8uQD7RVuixFTGjaXMhgiPpPKLjHmh0T5nTqEfrxGVDWgw2fF_j88tLahplWbEB93zIwQlIq=s900-c-k-c0x00ffffff-no-rj",
       "youtubeChannelId": "UC7EgEOd6UKUHZHcvcb4ERsw",
       "rssUrl": "https://www.youtube.com/feeds/videos.xml?channel_id=UC7EgEOd6UKUHZHcvcb4ERsw",
-      "publicSourceCheckedAt": "2026-12-04T00:29:47.154Z"
+      "publicSourceCheckedAt": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "dragonizi",
@@ -30,7 +30,7 @@
       "avatar": "https://yt3.ggpht.com/mZAGYk8IeOzLQ-664OGVKaAc6-PCcSNmkDRBWaVaJ8J1CkMu3M6HrkGG_Caf6_ysuc3hhscF=s800-c-k-c0x00ffffff-no-rj",
       "youtubeChannelId": "UC0JzvO3F90Bur0_B2VfvUIQ",
       "rssUrl": "https://www.youtube.com/feeds/videos.xml?channel_id=UC0JzvO3F90Bur0_B2VfvUIQ",
-      "publicSourceCheckedAt": "2026-12-04T00:29:47.154Z"
+      "publicSourceCheckedAt": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "yt-2cf674272e8669a52b93a74a",
@@ -40,7 +40,7 @@
       "rssUrl": "https://www.youtube.com/feeds/videos.xml?channel_id=UC8_x_rNka_xNO4FokPIEDOA",
       "avatar": "https://yt3.googleusercontent.com/LPa8jl-miGlLxhU4SM9PoE4_S9F51mzjjDCwJqc2kCEu4bk8sX2ZEwv6iLXhEZ7vi3lbSbEU=s900-c-k-c0x00ffffff-no-rj",
       "subscribersDisplay": null,
-      "publicSourceCheckedAt": "2026-12-04T00:29:47.154Z"
+      "publicSourceCheckedAt": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "yt-05ecb49aada2a7d81e0283eb",
@@ -50,7 +50,7 @@
       "rssUrl": "https://www.youtube.com/feeds/videos.xml?channel_id=UC8odT0sUbYikh39OSoarmVg",
       "avatar": "https://yt3.googleusercontent.com/zrFw8rq3ZskP50WN-t7r5Q8rbrTj3NIGPQc7hwJCcR-IxvnnC55FQU9vPv4aHAC2566GEjAT=s900-c-k-c0x00ffffff-no-rj",
       "subscribersDisplay": null,
-      "publicSourceCheckedAt": "2026-12-04T00:29:47.154Z"
+      "publicSourceCheckedAt": "2026-12-04T11:29:55.902Z"
     }
   ],
   "folders": [
@@ -91,12 +91,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:39.477Z",
       "formulaVerified": false,
-      "researchMultiplier": 0.1765,
-      "researchBaselineViewCount": 278039,
+      "researchMultiplier": 0.5041,
+      "researchBaselineViewCount": 97697,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z",
-      "rssViewCount": 49084,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
+      "rssViewCount": 49246,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "pCaHcIrnGC0",
@@ -117,12 +117,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:39.532Z",
       "formulaVerified": false,
-      "researchMultiplier": 0.8466,
-      "researchBaselineViewCount": 743001,
+      "researchMultiplier": 0.8554,
+      "researchBaselineViewCount": 743357,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z",
-      "rssViewCount": 629043,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
+      "rssViewCount": 635866,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "JS0MSd6WmhE",
@@ -143,12 +143,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:39.590Z",
       "formulaVerified": false,
-      "researchMultiplier": 1,
-      "researchBaselineViewCount": 278039,
+      "researchMultiplier": 2.8576,
+      "researchBaselineViewCount": 97697,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z",
-      "rssViewCount": 278039,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
+      "rssViewCount": 279183,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "v-1AVT_UrgY",
@@ -169,12 +169,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:39.642Z",
       "formulaVerified": false,
-      "researchMultiplier": 0.1398,
-      "researchBaselineViewCount": 278039,
+      "researchMultiplier": 0.3982,
+      "researchBaselineViewCount": 97697,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z",
-      "rssViewCount": 38859,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
+      "rssViewCount": 38901,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "wsMuW79y4ow",
@@ -195,12 +195,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:39.700Z",
       "formulaVerified": false,
-      "researchMultiplier": 0.861,
-      "researchBaselineViewCount": 743001,
+      "researchMultiplier": 0.863,
+      "researchBaselineViewCount": 743357,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z",
-      "rssViewCount": 639721,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
+      "rssViewCount": 641510,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "YxwAu5B2mE4",
@@ -221,12 +221,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:39.759Z",
       "formulaVerified": false,
-      "researchMultiplier": 2.587,
-      "researchBaselineViewCount": 278039,
+      "researchMultiplier": 7.3883,
+      "researchBaselineViewCount": 97697,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z",
-      "rssViewCount": 719281,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
+      "rssViewCount": 721817,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "-k7Ku5qlCXI",
@@ -247,12 +247,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:39.817Z",
       "formulaVerified": false,
-      "researchMultiplier": 0.1237,
-      "researchBaselineViewCount": 278039,
+      "researchMultiplier": 0.3524,
+      "researchBaselineViewCount": 97697,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z",
-      "rssViewCount": 34405,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
+      "rssViewCount": 34426,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "bT93fG7qfXo",
@@ -273,12 +273,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:39.875Z",
       "formulaVerified": false,
-      "researchMultiplier": 1.5479,
-      "researchBaselineViewCount": 278039,
+      "researchMultiplier": 4.4112,
+      "researchBaselineViewCount": 97697,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z",
-      "rssViewCount": 430370,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
+      "rssViewCount": 430965,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "AikYaKU2WEY",
@@ -299,12 +299,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:39.931Z",
       "formulaVerified": false,
-      "researchMultiplier": 0.2805,
-      "researchBaselineViewCount": 278039,
+      "researchMultiplier": 0.7984,
+      "researchBaselineViewCount": 97697,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z",
-      "rssViewCount": 77990,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
+      "rssViewCount": 77998,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "750j8VHoSkY",
@@ -325,12 +325,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:39.995Z",
       "formulaVerified": false,
-      "researchMultiplier": 1.1319,
-      "researchBaselineViewCount": 743001,
+      "researchMultiplier": 1.1338,
+      "researchBaselineViewCount": 743357,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z",
-      "rssViewCount": 840981,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
+      "rssViewCount": 842796,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "pVSPu0QVCEk",
@@ -351,12 +351,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:40.049Z",
       "formulaVerified": false,
-      "researchMultiplier": 0.1949,
-      "researchBaselineViewCount": 278039,
+      "researchMultiplier": 0.555,
+      "researchBaselineViewCount": 97697,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z",
-      "rssViewCount": 54201,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
+      "rssViewCount": 54218,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "2C2S4cILlT0",
@@ -377,12 +377,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:40.105Z",
       "formulaVerified": false,
-      "researchMultiplier": 1.1916,
-      "researchBaselineViewCount": 743001,
+      "researchMultiplier": 1.1925,
+      "researchBaselineViewCount": 743357,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z",
-      "rssViewCount": 885330,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
+      "rssViewCount": 886479,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "L2gGvaZwFNM",
@@ -403,12 +403,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:40.154Z",
       "formulaVerified": false,
-      "researchMultiplier": 2.4966,
-      "researchBaselineViewCount": 278039,
+      "researchMultiplier": 7.1143,
+      "researchBaselineViewCount": 97697,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z",
-      "rssViewCount": 694146,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
+      "rssViewCount": 695042,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "49kCwnqntdI",
@@ -429,12 +429,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:40.203Z",
       "formulaVerified": false,
-      "researchMultiplier": 0.7948,
-      "researchBaselineViewCount": 743001,
+      "researchMultiplier": 0.795,
+      "researchBaselineViewCount": 743357,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z",
-      "rssViewCount": 590556,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
+      "rssViewCount": 590977,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "v7BBksGALbw",
@@ -455,12 +455,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:40.254Z",
       "formulaVerified": false,
-      "researchMultiplier": 0.2234,
-      "researchBaselineViewCount": 278039,
+      "researchMultiplier": 0.6357,
+      "researchBaselineViewCount": 97697,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z",
-      "rssViewCount": 62108,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
+      "rssViewCount": 62109,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "UvnOMdnAGSQ",
@@ -481,12 +481,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:40.302Z",
       "formulaVerified": false,
-      "researchMultiplier": 1.2191,
-      "researchBaselineViewCount": 743001,
+      "researchMultiplier": 1.2195,
+      "researchBaselineViewCount": 743357,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z",
-      "rssViewCount": 905769,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
+      "rssViewCount": 906503,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "bcc2ZSywQi0",
@@ -507,12 +507,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:40.353Z",
       "formulaVerified": false,
-      "researchMultiplier": 1.1492,
-      "researchBaselineViewCount": 278039,
+      "researchMultiplier": 3.2861,
+      "researchBaselineViewCount": 97697,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z",
-      "rssViewCount": 319526,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
+      "rssViewCount": 321038,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "P5CNoJ0dv94",
@@ -533,12 +533,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:40.402Z",
       "formulaVerified": false,
-      "researchMultiplier": 1.0099,
-      "researchBaselineViewCount": 743001,
+      "researchMultiplier": 1.0103,
+      "researchBaselineViewCount": 743357,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z",
-      "rssViewCount": 750338,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
+      "rssViewCount": 750989,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "sORm79Xhywg",
@@ -559,12 +559,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:40.451Z",
       "formulaVerified": false,
-      "researchMultiplier": 1.6299,
-      "researchBaselineViewCount": 278039,
+      "researchMultiplier": 4.64,
+      "researchBaselineViewCount": 97697,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z",
-      "rssViewCount": 453169,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
+      "rssViewCount": 453310,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "lhxj1vM-JY0",
@@ -585,12 +585,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:40.501Z",
       "formulaVerified": false,
-      "researchMultiplier": 1.1477,
-      "researchBaselineViewCount": 743001,
+      "researchMultiplier": 1.1478,
+      "researchBaselineViewCount": 743357,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z",
-      "rssViewCount": 852759,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
+      "rssViewCount": 853241,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "T8K_nUJyrBw",
@@ -611,12 +611,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:40.552Z",
       "formulaVerified": false,
-      "researchMultiplier": 0.3514,
-      "researchBaselineViewCount": 278039,
+      "researchMultiplier": 1,
+      "researchBaselineViewCount": 97697,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z",
-      "rssViewCount": 97692,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
+      "rssViewCount": 97697,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "F2l49qclzMg",
@@ -637,12 +637,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:40.605Z",
       "formulaVerified": false,
-      "researchMultiplier": 1.1351,
-      "researchBaselineViewCount": 743001,
+      "researchMultiplier": 1.1355,
+      "researchBaselineViewCount": 743357,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z",
-      "rssViewCount": 843356,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
+      "rssViewCount": 844058,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "b4gKmvhWU44",
@@ -663,12 +663,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:40.653Z",
       "formulaVerified": false,
-      "researchMultiplier": 1.4734,
-      "researchBaselineViewCount": 278039,
+      "researchMultiplier": 4.1945,
+      "researchBaselineViewCount": 97697,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z",
-      "rssViewCount": 409674,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
+      "rssViewCount": 409793,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "VwZzhSN8Pnc",
@@ -689,10 +689,10 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:40.703Z",
       "formulaVerified": false,
-      "researchMultiplier": 2.2976,
-      "researchBaselineViewCount": 278039,
-      "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z",
+      "researchMultiplier": null,
+      "researchBaselineViewCount": null,
+      "researchSampleSize": 0,
+      "researchScoreAsOf": null,
       "rssViewCount": 638830,
       "rssCheckedAt": "2026-12-04T00:29:47.154Z"
     },
@@ -740,11 +740,11 @@
       "scoreAsOf": "2026-12-02T08:25:40.801Z",
       "formulaVerified": false,
       "researchMultiplier": 1,
-      "researchBaselineViewCount": 743001,
+      "researchBaselineViewCount": 743357,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z",
-      "rssViewCount": 743001,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
+      "rssViewCount": 743357,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "n3ls8JRHaSg",
@@ -861,12 +861,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:41.041Z",
       "formulaVerified": false,
-      "researchMultiplier": 0.7142,
-      "researchBaselineViewCount": 743001,
+      "researchMultiplier": 0.7141,
+      "researchBaselineViewCount": 743357,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z",
-      "rssViewCount": 530684,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
+      "rssViewCount": 530828,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "nYYgoHnYdNA",
@@ -935,12 +935,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:41.168Z",
       "formulaVerified": false,
-      "researchMultiplier": 1.2114,
-      "researchBaselineViewCount": 743001,
+      "researchMultiplier": 1.2113,
+      "researchBaselineViewCount": 743357,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z",
-      "rssViewCount": 900046,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
+      "rssViewCount": 900432,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "Jo1tiOS-tVI",
@@ -1009,12 +1009,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:41.290Z",
       "formulaVerified": false,
-      "researchMultiplier": 0.9938,
-      "researchBaselineViewCount": 743001,
+      "researchMultiplier": 0.9939,
+      "researchBaselineViewCount": 743357,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z",
-      "rssViewCount": 738416,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
+      "rssViewCount": 738814,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "crBn4op-DEo",
@@ -1035,12 +1035,12 @@
       "scoreSource": null,
       "scoreAsOf": null,
       "formulaVerified": false,
-      "rssViewCount": 617598,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z",
-      "researchMultiplier": 0.8312,
-      "researchBaselineViewCount": 743001,
+      "rssViewCount": 617737,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
+      "researchMultiplier": 0.831,
+      "researchBaselineViewCount": 743357,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "fcONg47YVBo",
@@ -1088,11 +1088,11 @@
       "scoreAsOf": null,
       "formulaVerified": false,
       "rssViewCount": 1053,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z",
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
       "researchMultiplier": 0.696,
       "researchBaselineViewCount": 1513,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "ZCCHV9pEOcg",
@@ -1113,12 +1113,12 @@
       "scoreSource": null,
       "scoreAsOf": null,
       "formulaVerified": false,
-      "rssViewCount": 349,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z",
-      "researchMultiplier": 0.2307,
+      "rssViewCount": 350,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
+      "researchMultiplier": 0.2313,
       "researchBaselineViewCount": 1513,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "ylMeffVmdxg",
@@ -1139,12 +1139,12 @@
       "scoreSource": null,
       "scoreAsOf": null,
       "formulaVerified": false,
-      "rssViewCount": 2950,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z",
-      "researchMultiplier": 1.9498,
+      "rssViewCount": 2951,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
+      "researchMultiplier": 1.9504,
       "researchBaselineViewCount": 1513,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "bS0duHwia84",
@@ -1166,11 +1166,11 @@
       "scoreAsOf": null,
       "formulaVerified": false,
       "rssViewCount": 1513,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z",
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
       "researchMultiplier": 1,
       "researchBaselineViewCount": 1513,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "LucENseXMWo",
@@ -1191,12 +1191,12 @@
       "scoreSource": null,
       "scoreAsOf": null,
       "formulaVerified": false,
-      "rssViewCount": 596,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z",
-      "researchMultiplier": 0.3939,
+      "rssViewCount": 597,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
+      "researchMultiplier": 0.3946,
       "researchBaselineViewCount": 1513,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "SZ_QTTRwIQ0",
@@ -1218,11 +1218,11 @@
       "scoreAsOf": null,
       "formulaVerified": false,
       "rssViewCount": 1751,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z",
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
       "researchMultiplier": 1.1573,
       "researchBaselineViewCount": 1513,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "piFJ6IHHYDw",
@@ -1243,12 +1243,12 @@
       "scoreSource": null,
       "scoreAsOf": null,
       "formulaVerified": false,
-      "rssViewCount": 3527,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z",
-      "researchMultiplier": 2.3311,
+      "rssViewCount": 3539,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
+      "researchMultiplier": 2.3391,
       "researchBaselineViewCount": 1513,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "dSkrNQPkwA8",
@@ -1269,12 +1269,12 @@
       "scoreSource": null,
       "scoreAsOf": null,
       "formulaVerified": false,
-      "rssViewCount": 4699,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z",
-      "researchMultiplier": 3.1058,
+      "rssViewCount": 4709,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
+      "researchMultiplier": 3.1124,
       "researchBaselineViewCount": 1513,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "WDNiJCYcc8s",
@@ -1296,11 +1296,11 @@
       "scoreAsOf": null,
       "formulaVerified": false,
       "rssViewCount": 1831,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z",
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
       "researchMultiplier": 1.2102,
       "researchBaselineViewCount": 1513,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "a9EkjXbNHgA",
@@ -1322,11 +1322,11 @@
       "scoreAsOf": null,
       "formulaVerified": false,
       "rssViewCount": 1574,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z",
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
       "researchMultiplier": 1.0403,
       "researchBaselineViewCount": 1513,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "Hsc-kNHg2X8",
@@ -1347,12 +1347,12 @@
       "scoreSource": null,
       "scoreAsOf": null,
       "formulaVerified": false,
-      "rssViewCount": 1990,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z",
-      "researchMultiplier": 1.3153,
+      "rssViewCount": 1991,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
+      "researchMultiplier": 1.3159,
       "researchBaselineViewCount": 1513,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "lcUfYTE_skk",
@@ -1374,11 +1374,11 @@
       "scoreAsOf": null,
       "formulaVerified": false,
       "rssViewCount": 1294,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z",
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
       "researchMultiplier": 0.8553,
       "researchBaselineViewCount": 1513,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "qkUQszEo-pI",
@@ -1400,11 +1400,11 @@
       "scoreAsOf": null,
       "formulaVerified": false,
       "rssViewCount": 177,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z",
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
       "researchMultiplier": 0.117,
       "researchBaselineViewCount": 1513,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "I8T3xJ_3XKU",
@@ -1426,11 +1426,11 @@
       "scoreAsOf": null,
       "formulaVerified": false,
       "rssViewCount": 247,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z",
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
       "researchMultiplier": 0.1633,
       "researchBaselineViewCount": 1513,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "JqlEVBdFIx4",
@@ -1452,11 +1452,11 @@
       "scoreAsOf": null,
       "formulaVerified": false,
       "rssViewCount": 657,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z",
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
       "researchMultiplier": 0.4342,
       "researchBaselineViewCount": 1513,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "jZS_Ykpuavc",
@@ -1503,12 +1503,12 @@
       "scoreSource": null,
       "scoreAsOf": null,
       "formulaVerified": false,
-      "rssViewCount": 2644,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z",
-      "researchMultiplier": 0.3506,
-      "researchBaselineViewCount": 7541,
+      "rssViewCount": 2677,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
+      "researchMultiplier": 0.355,
+      "researchBaselineViewCount": 7540,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "8TG4DnLZc0E",
@@ -1529,12 +1529,12 @@
       "scoreSource": null,
       "scoreAsOf": null,
       "formulaVerified": false,
-      "rssViewCount": 198560,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z",
-      "researchMultiplier": 26.3307,
-      "researchBaselineViewCount": 7541,
+      "rssViewCount": 200557,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
+      "researchMultiplier": 26.5991,
+      "researchBaselineViewCount": 7540,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "sPvO2m0zuCs",
@@ -1555,12 +1555,12 @@
       "scoreSource": null,
       "scoreAsOf": null,
       "formulaVerified": false,
-      "rssViewCount": 2943,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z",
-      "researchMultiplier": 0.3903,
-      "researchBaselineViewCount": 7541,
+      "rssViewCount": 2956,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
+      "researchMultiplier": 0.392,
+      "researchBaselineViewCount": 7540,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "G3Us1yJb8tc",
@@ -1581,12 +1581,12 @@
       "scoreSource": null,
       "scoreAsOf": null,
       "formulaVerified": false,
-      "rssViewCount": 7541,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z",
+      "rssViewCount": 7540,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
       "researchMultiplier": 1,
-      "researchBaselineViewCount": 7541,
+      "researchBaselineViewCount": 7540,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "VUc0rKI8wzs",
@@ -1607,12 +1607,12 @@
       "scoreSource": null,
       "scoreAsOf": null,
       "formulaVerified": false,
-      "rssViewCount": 359414,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z",
-      "researchMultiplier": 47.6613,
-      "researchBaselineViewCount": 7541,
+      "rssViewCount": 361543,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
+      "researchMultiplier": 47.95,
+      "researchBaselineViewCount": 7540,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "-t2vqtJMFXI",
@@ -1633,12 +1633,12 @@
       "scoreSource": null,
       "scoreAsOf": null,
       "formulaVerified": false,
-      "rssViewCount": 3103,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z",
-      "researchMultiplier": 0.4115,
-      "researchBaselineViewCount": 7541,
+      "rssViewCount": 3105,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
+      "researchMultiplier": 0.4118,
+      "researchBaselineViewCount": 7540,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "hkEjuqkF3lk",
@@ -1659,12 +1659,12 @@
       "scoreSource": null,
       "scoreAsOf": null,
       "formulaVerified": false,
-      "rssViewCount": 5000,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z",
-      "researchMultiplier": 0.663,
-      "researchBaselineViewCount": 7541,
+      "rssViewCount": 5001,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
+      "researchMultiplier": 0.6633,
+      "researchBaselineViewCount": 7540,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "_WDbBvGz_H8",
@@ -1685,12 +1685,12 @@
       "scoreSource": null,
       "scoreAsOf": null,
       "formulaVerified": false,
-      "rssViewCount": 227801,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z",
-      "researchMultiplier": 30.2083,
-      "researchBaselineViewCount": 7541,
+      "rssViewCount": 228013,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
+      "researchMultiplier": 30.2405,
+      "researchBaselineViewCount": 7540,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "fFEKr2VK1EU",
@@ -1711,12 +1711,12 @@
       "scoreSource": null,
       "scoreAsOf": null,
       "formulaVerified": false,
-      "rssViewCount": 250037,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z",
-      "researchMultiplier": 33.157,
-      "researchBaselineViewCount": 7541,
+      "rssViewCount": 250169,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
+      "researchMultiplier": 33.1789,
+      "researchBaselineViewCount": 7540,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "h3Fs4D9j6hs",
@@ -1738,11 +1738,11 @@
       "scoreAsOf": null,
       "formulaVerified": false,
       "rssViewCount": 4942,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z",
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
       "researchMultiplier": 0.6554,
-      "researchBaselineViewCount": 7541,
+      "researchBaselineViewCount": 7540,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "izFKaBx4YlI",
@@ -1763,12 +1763,12 @@
       "scoreSource": null,
       "scoreAsOf": null,
       "formulaVerified": false,
-      "rssViewCount": 9179,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z",
-      "researchMultiplier": 1.2172,
-      "researchBaselineViewCount": 7541,
+      "rssViewCount": 9185,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
+      "researchMultiplier": 1.2182,
+      "researchBaselineViewCount": 7540,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "sz7YcH1y30k",
@@ -1789,12 +1789,12 @@
       "scoreSource": null,
       "scoreAsOf": null,
       "formulaVerified": false,
-      "rssViewCount": 316304,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z",
-      "researchMultiplier": 41.9446,
-      "researchBaselineViewCount": 7541,
+      "rssViewCount": 316672,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
+      "researchMultiplier": 41.9989,
+      "researchBaselineViewCount": 7540,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "Sc8MbbWv31o",
@@ -1816,11 +1816,11 @@
       "scoreAsOf": null,
       "formulaVerified": false,
       "rssViewCount": 4427,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z",
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
       "researchMultiplier": 0.5871,
-      "researchBaselineViewCount": 7541,
+      "researchBaselineViewCount": 7540,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
     },
     {
       "id": "Xqnh-lY7c-o",
@@ -1843,10 +1843,10 @@
       "formulaVerified": false,
       "rssViewCount": 4416,
       "rssCheckedAt": "2026-12-04T00:29:47.154Z",
-      "researchMultiplier": 0.5856,
-      "researchBaselineViewCount": 7541,
-      "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z"
+      "researchMultiplier": null,
+      "researchBaselineViewCount": null,
+      "researchSampleSize": 0,
+      "researchScoreAsOf": null
     },
     {
       "id": "CUZAuv7yMoM",
@@ -1869,10 +1869,10 @@
       "formulaVerified": false,
       "rssViewCount": 170225,
       "rssCheckedAt": "2026-12-04T00:29:47.154Z",
-      "researchMultiplier": 22.5733,
-      "researchBaselineViewCount": 7541,
-      "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z"
+      "researchMultiplier": null,
+      "researchBaselineViewCount": null,
+      "researchSampleSize": 0,
+      "researchScoreAsOf": null
     },
     {
       "id": "b6I8G85vGbM",
@@ -1893,12 +1893,90 @@
       "scoreSource": null,
       "scoreAsOf": null,
       "formulaVerified": false,
-      "rssViewCount": 364116,
-      "rssCheckedAt": "2026-12-04T00:29:47.154Z",
-      "researchMultiplier": 0.4901,
-      "researchBaselineViewCount": 743001,
+      "rssViewCount": 471529,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
+      "researchMultiplier": 0.6343,
+      "researchBaselineViewCount": 743357,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T00:29:47.154Z"
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
+    },
+    {
+      "id": "OTwFQBJwEto",
+      "title": "감기조심하세요 각할방",
+      "channelId": "gsaegi",
+      "youtubeUrl": "https://www.youtube.com/watch?v=OTwFQBJwEto",
+      "thumbnail": "https://i.ytimg.com/vi/OTwFQBJwEto/hqdefault.jpg",
+      "providerMultiplier": null,
+      "providerViewsDisplay": null,
+      "publishedAt": "2026-12-04T10:16:21+00:00",
+      "publishedRelativeAtCapture": null,
+      "sourceOrder": 71,
+      "format": "unknown",
+      "durationSeconds": null,
+      "isLiveContent": null,
+      "youtubeViewCountAtCheck": null,
+      "youtubeMetadataCheckedAt": null,
+      "scoreSource": null,
+      "scoreAsOf": null,
+      "formulaVerified": false,
+      "rssViewCount": 2397,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
+      "researchMultiplier": 0.0245,
+      "researchBaselineViewCount": 97697,
+      "researchSampleSize": 15,
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
+    },
+    {
+      "id": "lyPgJmiyMLU",
+      "title": "엄청 싸다는 일본 마운자로... 과연 소도시 병원에서는 얼마일까?",
+      "channelId": "yt-05ecb49aada2a7d81e0283eb",
+      "youtubeUrl": "https://www.youtube.com/watch?v=lyPgJmiyMLU",
+      "thumbnail": "https://i.ytimg.com/vi/lyPgJmiyMLU/hqdefault.jpg",
+      "providerMultiplier": null,
+      "providerViewsDisplay": null,
+      "publishedAt": "2026-12-04T09:00:10+00:00",
+      "publishedRelativeAtCapture": null,
+      "sourceOrder": 72,
+      "format": "unknown",
+      "durationSeconds": null,
+      "isLiveContent": null,
+      "youtubeViewCountAtCheck": null,
+      "youtubeMetadataCheckedAt": null,
+      "scoreSource": null,
+      "scoreAsOf": null,
+      "formulaVerified": false,
+      "rssViewCount": 5155,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
+      "researchMultiplier": 0.6837,
+      "researchBaselineViewCount": 7540,
+      "researchSampleSize": 15,
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
+    },
+    {
+      "id": "79eCeF8Uzuc",
+      "title": "일본인들의 선호 관광지 1위, 환상의 여름 홋카이도 몰아보기",
+      "channelId": "yt-05ecb49aada2a7d81e0283eb",
+      "youtubeUrl": "https://www.youtube.com/watch?v=79eCeF8Uzuc",
+      "thumbnail": "https://i.ytimg.com/vi/79eCeF8Uzuc/hqdefault.jpg",
+      "providerMultiplier": null,
+      "providerViewsDisplay": null,
+      "publishedAt": "2026-12-04T03:00:20+00:00",
+      "publishedRelativeAtCapture": null,
+      "sourceOrder": 73,
+      "format": "unknown",
+      "durationSeconds": null,
+      "isLiveContent": null,
+      "youtubeViewCountAtCheck": null,
+      "youtubeMetadataCheckedAt": null,
+      "scoreSource": null,
+      "scoreAsOf": null,
+      "formulaVerified": false,
+      "rssViewCount": 12482,
+      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
+      "researchMultiplier": 1.6554,
+      "researchBaselineViewCount": 7540,
+      "researchSampleSize": 15,
+      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
     }
   ],
   "taxonomy": {
@@ -2787,32 +2865,32 @@
     "timezone": "Asia/Seoul",
     "scheduleLabel": "매주 월요일 오전 9:50",
     "workflowUrl": "https://github.com/killbin13/hyorang-topic-board/actions/workflows/refresh.yml",
-    "lastAttemptAt": "2026-12-04T00:29:47.154Z",
-    "lastSuccessfulAt": "2026-12-04T00:29:47.154Z",
+    "lastAttemptAt": "2026-12-04T11:29:55.902Z",
+    "lastSuccessfulAt": "2026-12-04T11:29:55.902Z",
     "status": "success",
     "channels": [
       {
         "id": "gsaegi",
         "status": "success",
-        "fetchedAt": "2026-12-04T00:29:47.154Z",
+        "fetchedAt": "2026-12-04T11:29:55.902Z",
         "entryCount": 15
       },
       {
         "id": "dragonizi",
         "status": "success",
-        "fetchedAt": "2026-12-04T00:29:47.154Z",
+        "fetchedAt": "2026-12-04T11:29:55.902Z",
         "entryCount": 15
       },
       {
         "id": "yt-2cf674272e8669a52b93a74a",
         "status": "success",
-        "fetchedAt": "2026-12-04T00:29:47.154Z",
+        "fetchedAt": "2026-12-04T11:29:55.902Z",
         "entryCount": 15
       },
       {
         "id": "yt-05ecb49aada2a7d81e0283eb",
         "status": "success",
-        "fetchedAt": "2026-12-04T00:29:47.154Z",
+        "fetchedAt": "2026-12-04T11:29:55.902Z",
         "entryCount": 15
       }
     ],
@@ -2823,9 +2901,9 @@
       "description": "공식 공개피드 최신 최대15편의 동시 수집 조회수 중앙값 대비. 형식 혼합, 게시 후 경과시간 보정 없음. Vidoutliers 산식 아님."
     },
     "coverage": {
-      "newVideos": 0,
+      "newVideos": 3,
       "refreshedVideos": 60,
-      "retainedVideos": 11
+      "retainedVideos": 14
     }
   }
 }
