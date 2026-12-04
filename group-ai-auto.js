@@ -83,7 +83,7 @@
     return groups;
   }
   function titleMode(n) { return !n ? 'empty' : n>60 ? 'scope-too-large' : 'baseline'; }
-  function create({storage,getGroups,title,content,now=Date.now,withLock=fn=>Promise.resolve().then(fn)}) {
+  function create({storage,getGroups,title,content,isContentEnabled=()=>true,now=Date.now,withLock=fn=>Promise.resolve().then(fn)}) {
     const stamp=()=>new Date(now()).toISOString();
     function read() {
       try { const raw=storage.getItem(KEY); if (raw==null) return {raw,s:fresh()};
@@ -158,6 +158,10 @@
     }
     async function sync() { return withLock(()=>{
       const tx=read(),s=tx.s; if(!s.enabled) return status();
+      // Observe the preference inside the lock, before sampling membership. Once OFF is seen,
+      // finish this sync as title-only even if the browser turns it back on before sync finishes.
+      let contentAllowed=isContentEnabled();
+      const canEnqueueContent=()=>contentAllowed && (contentAllowed=isContentEnabled());
       const groups=groupsFrom(getGroups());
       // Validate the entire old store and all current groups before the atomic replacement. No queue calls.
       if (s.version===1) {rebase(s,groups);s.lastSyncedAt=stamp();save(tx);return status();}
@@ -174,7 +178,7 @@
         const retained=g.payload.videos.filter(v=>previous.has(v.id));
         const removed=r.memberIds.some(v=>!observed.has(v));
         const edited=retained.length===previous.size && previous.size>0 && digest(retained)!==r.fingerprint;
-        function commit() {r.memberIds=g.ids;r.observedIds=g.observedIds;r.pendingFormatIds=pending;r.fingerprint=g.key;r.attempt=null;}
+        function commit(attempt=null) {r.memberIds=g.ids;r.observedIds=g.observedIds;r.pendingFormatIds=pending;r.fingerprint=g.key;r.attempt=attempt;}
         if(!added.length && !removed && !edited && (!r.attempt || r.attempt!==g.key)) {
           if(r.fingerprint!==g.key || r.attempt) {
             Object.assign(r,baseline(id,g),{lastChangedAt:r.lastChangedAt,lastAddedCount:r.lastAddedCount});
@@ -192,17 +196,22 @@
         }
         if(owned && prevJob!==r.titleJobId && refs.get(prevJob)===1) cancels.add(prevJob);
         r.contentError=null;
-        if(added.length) try {
+        if(added.length && canEnqueueContent()) try {
           ci=ci || contentIndex(); const pending=added.filter(v=>!g.excluded.has(v) && !ci.has(v));
           for(let i=0;i<pending.length;i+=3) {
+            if(!canEnqueueContent()) break;
             const batch=pending.slice(i,i+3); const job=content.enqueue(batch);
             if (job && Array.isArray(job.entries) && batch.every(v=>job.entries.some(e=>e.videoId===v))) {
               for(const v of batch) ci.set(v,'queued');
             } else {ci=contentIndex();check(batch.every(v=>ci.has(v)), 'Content queue did not acknowledge all IDs.');}
           }
         } catch {r.contentError='content-queue-error';ci=null;}
-        // Keep the previous membership until BOTH queue paths have acknowledged this change.
-        if(r.titleError!=='title-queue-error' && !r.contentError) commit();
+        const titleRetry=r.titleError==='title-queue-error';
+        if(!canEnqueueContent()) {
+          // OFF acknowledges membership, not queue work: don't backfill these captions on ON.
+          // Keep an independent title retry if needed; confirmed members are already baselined.
+          r.contentError=null;commit(titleRetry?g.key:null);
+        } else if(!titleRetry && !r.contentError) commit();
       }
       s.groups=next;s.lastSyncedAt=at;save(tx);
       // Cancellation is best effort, after the new references are durable. Never drop analysis history.

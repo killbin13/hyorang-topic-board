@@ -10,16 +10,16 @@ function fixture(groups=[]) {
   const f={groups,raw:null,tj:[],cj:[],results:[],payloads:[],batches:[],cancelled:[]};
   const storage={getItem:k=>{assert.equal(k,auto.KEY);return f.raw;},setItem:(k,v)=>{if(f.failSave)throw Error('quota');f.raw=v;}};
   const title={jobs:()=>f.tj,enqueue:g=>{
-    f.payloads.push(g);if(f.failTitle)throw Error('SECRET TITLE ERROR');
+    f.payloads.push(g);f.onTitleEnqueue?.();if(f.failTitle)throw Error('SECRET TITLE ERROR');
     const key=JSON.stringify(g.videos.map(v=>[v.id,v.title,v.channelId]));
     let j=f.tj.find(x=>x.key===key);if(!j){j={id:'t-'+f.tj.length,status:'queued',key};f.tj.push(j);}return j;
   },cancel:jid=>{f.cancelled.push(jid);f.tj.find(j=>j.id===jid).status='cancelled';}};
   const content={list:()=>f.results,jobs:()=>f.cj,enqueue:ids=>{
     if(f.failContentAt===f.batches.length)throw Error('SECRET CONTENT ERROR');
-    assert.ok(ids.length && ids.length<=3);f.batches.push([...ids]);const j={id:'c-'+f.cj.length,status:'queued',entries:ids.map(videoId=>({videoId,status:'queued'}))};f.cj.push(j);return j;
+    assert.ok(ids.length && ids.length<=3);f.batches.push([...ids]);const j={id:'c-'+f.cj.length,status:'queued',entries:ids.map(videoId=>({videoId,status:'queued'}))};f.cj.push(j);f.onContentEnqueue?.();return j;
   }};
   let serial=Promise.resolve(),tick=0;const withLock=fn=>{const x=serial.then(fn);serial=x.catch(()=>{});return x;};
-  f.client=()=>auto.create({storage,title,content,getGroups:()=>f.groups,now:()=>1700000000000+(++tick)*1000,withLock});
+  f.client=isContentEnabled=>auto.create({storage,title,content,isContentEnabled,getGroups:()=>f.groups,now:()=>1700000000000+(++tick)*1000,withLock});
   f.a=f.client(); return f;
 }
 const members=f=>f.batches.flat();
@@ -82,6 +82,53 @@ test('partial caption batch failure is retried without duplicating the successfu
   const f=fixture();enable(f.a);f.groups.push(group('g',1,2,3,4,5));f.failContentAt=1;await f.a.sync();assert.equal(f.a.view('g').error,'content-queue-error');assert.equal(f.cj.length,1);
   f.failContentAt=-1;await f.a.sync();assert.deepEqual(members(f),[1,2,3,4,5].map(id));assert.equal(f.payloads.length,1);assert.equal(f.a.view('g').error,null);
 });
+test('content OFF still runs titles and baselines confirmed long members without changing content history',async()=>{
+  const f=fixture([group('g',1,2,3)]);let contentOn=true;const a=f.client(()=>contentOn),g=f.groups[0];enable(a);
+  f.cj.push({id:'old-queued',entries:[{videoId:id(1),status:'queued'}]},{id:'old-paused',entries:[{videoId:id(2),status:'paused'}]});
+  f.results.push({videoId:id(3),verification:'caption-quotes-checked',summary:'original'});
+  const history=JSON.stringify([f.cj,f.results]);g.videos.push(as(4,'unknown'));await a.sync();
+  contentOn=false;g.videos[3].durationSeconds=181;g.videos.push(video(5),as(6,'unknown'));await a.sync();
+  const [state]=JSON.parse(f.raw).groups;
+  assert.deepEqual(state.memberIds,[1,2,3,4,5].map(id));assert.deepEqual(state.pendingFormatIds,[id(6)]);assert.equal(state.attempt,null);
+  assert.deepEqual(f.payloads[0].videos.map(v=>v.id),state.memberIds);assert.equal(a.view('g').titleStatus,'queued');
+  assert.equal(a.view('g').contentDone,1);assert.equal(a.view('g').contentPending,1);assert.equal(a.view('g').contentPaused,1);
+  assert.equal(JSON.stringify([f.cj,f.results]),history);assert.deepEqual(members(f),[]);
+  contentOn=true;await a.sync();assert.deepEqual(members(f),[]);assert.equal(f.payloads.length,1);
+  g.videos[5].durationSeconds=181;g.videos.push(video(7));await a.sync();assert.deepEqual(members(f),[6,7].map(id));
+});
+
+test('content toggle during title stage cannot enqueue OFF-observed or now-disabled captions',async()=>{
+  for(const initiallyOn of [true,false]) {
+    const f=fixture();let contentOn=initiallyOn;const a=f.client(()=>contentOn);enable(a);f.groups.push(group('g',1));
+    f.onTitleEnqueue=()=>{contentOn=!initiallyOn;};await a.sync();assert.deepEqual(members(f),[]);
+    assert.deepEqual(JSON.parse(f.raw).groups[0].memberIds,[id(1)]);assert.equal(a.view('g').titleJobId,'t-0');
+    f.onTitleEnqueue=null;contentOn=true;await a.sync();assert.deepEqual(members(f),[]);assert.equal(f.payloads.length,1);
+  }
+});
+
+test('an OFF title error commits the content baseline but retries the title when turned back ON',async()=>{
+  const f=fixture();let contentOn=false;const a=f.client(()=>contentOn);enable(a);f.groups.push(group('g',1));f.failTitle=true;
+  await a.sync();const [state]=JSON.parse(f.raw).groups;
+  assert.deepEqual(state.memberIds,[id(1)]);assert.equal(state.attempt,state.fingerprint);assert.equal(a.view('g').error,'title-queue-error');
+  contentOn=true;f.failTitle=false;await a.sync();assert.deepEqual(members(f),[]);assert.equal(f.payloads.length,2);
+  assert.equal(a.view('g').titleJobId,'t-0');assert.equal(a.view('g').error,null);assert.equal(JSON.parse(f.raw).groups[0].attempt,null);
+});
+
+test('turning OFF during a pending content retry preserves the title and prior queued batch',async()=>{
+  const f=fixture();let contentOn=true;const a=f.client(()=>contentOn);enable(a);f.groups.push(group('g',1,2,3,4,5));f.failContentAt=1;
+  await a.sync();assert.equal(a.view('g').error,'content-queue-error');const oldJob=JSON.stringify(f.cj[0]);
+  contentOn=false;await a.sync();assert.equal(a.view('g').error,null);assert.equal(a.view('g').titleJobId,'t-0');
+  assert.equal(a.view('g').contentPending,3);assert.equal(JSON.stringify(f.cj[0]),oldJob);
+  contentOn=true;f.failContentAt=-1;await a.sync();assert.deepEqual(members(f),[1,2,3].map(id));assert.equal(f.payloads.length,1);
+});
+
+test('content toggle is rechecked before every new batch',async()=>{
+  const f=fixture();let contentOn=true;const a=f.client(()=>contentOn);enable(a);f.groups.push(group('g',1,2,3,4,5));
+  f.onContentEnqueue=()=>{contentOn=false;};await a.sync();assert.deepEqual(members(f),[1,2,3].map(id));
+  assert.equal(a.view('g').contentPending,3);assert.equal(a.view('g').error,null);assert.equal(JSON.parse(f.raw).groups[0].attempt,null);
+  contentOn=true;await a.sync();assert.deepEqual(members(f),[1,2,3].map(id));
+});
+
 test('supersession cancels exclusively owned queued jobs only',async()=>{
   for(const state of ['queued','processing','completed','cancelled','paused']){
     const f=fixture();enable(f.a);f.groups.push(group('g',1));await f.a.sync();f.tj[0].status=state;f.groups[0].videos.push(video(2));await f.a.sync();assert.deepEqual(f.cancelled,state==='queued'?['t-0']:[]);

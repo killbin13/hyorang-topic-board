@@ -13,6 +13,92 @@ test('rejects missing captions and wrong time; permits explicitly spanned adjace
 test('XSS-shaped data stays data and private storage is untouched', () => { const s = store({ board: '{"private":true}', token: 'secret' }); const { api } = setup(s); const j = api.enqueue([ids[0]]), c = api.claim('w'); const a = analysis(); a.summary = '<img src=x onerror=alert(1)>'; api.complete(j.id, c.videoId, a, transcript); assert.equal(s.x.board, '{"private":true}'); assert.equal(s.x.token, 'secret'); assert.equal(api.list()[0].summary, '<img src=x onerror=alert(1)>'); });
 test('limit resume keeps completed partial results and captions unavailable continues', () => { const { api } = setup(); const j = api.enqueue([ids[0], ids[1], ids[2]]); let c = api.claim('w'); api.complete(j.id, c.videoId, analysis(c.videoId), transcript); c = api.claim('w'); api.fail(j.id, c.videoId, 'limit', 'later'); assert.equal(api.summary().pausedCount, 1); api.resume(j.id); c = api.claim('w'); api.fail(j.id, c.videoId, 'captions-unavailable', 'none'); c = api.claim('w'); api.complete(j.id, c.videoId, analysis(c.videoId), transcript); assert.equal(api.summary().verifiedCount, 2); assert.equal(api.jobs()[0].status, 'done'); });
 test('stale lease is recoverable', () => { const x = setup(); const j = x.api.enqueue([ids[0]]); x.api.claim('a'); x.tick(20 * 60 * 1000 + 1); assert.equal(x.api.claim('b').jobId, j.id); });
+
+test('content OFF blocks new work without touching storage and ON reuses existing eligible work', () => {
+  let enabled = true, reads = 0, writes = 0, metadataReads = 0, updates = 0;
+  const newId = 'Qwerty98765';
+  const rows = [...ids, newId].map(id => ({ id, format: 'long' }));
+  const s = store({ unrelated: 'keep' });
+  const api = create({
+    storage: {
+      getItem: k => { reads++; return s.getItem(k); },
+      setItem: (k, v) => { writes++; s.setItem(k, v); }
+    },
+    getVideos: () => { metadataReads++; return rows; },
+    isEnabled: () => enabled
+  });
+  api.subscribe(() => { updates++; });
+  const originalJob = api.enqueue([ids[0]]);
+  api.claim('worker');
+  const original = api.complete(originalJob.id, ids[0], analysis(), transcript);
+  const pending = api.enqueue([ids[1], ids[2]]);
+  api.claim('worker');
+  api.fail(pending.id, ids[1], 'limit', 'retry later');
+  const originalJobs = api.jobs(), previousStorage = { ...s.x };
+  const previousCalls = [reads, writes, metadataReads, updates];
+
+  enabled = false;
+  rows[2].format = 'short';
+  assert.throws(() => api.enqueue([newId]), { code: 'content-disabled' });
+  assert.throws(() => api.resume(pending.id), { code: 'content-disabled' });
+  assert.equal(api.claim('worker'), null);
+  assert.deepEqual([reads, writes, metadataReads, updates], previousCalls);
+  assert.deepEqual(api.list(), [original]);
+  assert.deepEqual(api.jobs(), originalJobs);
+  assert.equal(api.summary().verifiedCount, 1);
+  assert.deepEqual(s.x, previousStorage);
+  assert.deepEqual([writes, metadataReads, updates], previousCalls.slice(1));
+
+  enabled = true;
+  assert.equal(api.enqueue([ids[0]]), null);
+  assert.equal(api.resume(pending.id).id, pending.id);
+  assert.equal(api.claim('worker').videoId, ids[1]);
+  assert.equal(api.jobs().find(j => j.id === pending.id).entries[1].error.kind, 'format-policy');
+  api.complete(pending.id, ids[1], analysis(ids[1]), transcript);
+  assert.deepEqual(api.list().find(r => r.videoId === ids[0]), original);
+  assert.equal(api.enqueue([newId]).entries[0].videoId, newId);
+  assert.equal(s.x.unrelated, 'keep');
+});
+
+test('content OFF blocks a claimed completion before reading its payload and does not reset the lease', () => {
+  let enabled = true, time = 1_700_000_000;
+  const s = store(), api = create({ storage: s, now: () => time, getVideos: () => ids.map(id => ({ id, format: 'long' })), isEnabled: () => enabled });
+  const job = api.enqueue([ids[0]]);
+  api.claim('first');
+  const before = { ...s.x };
+  const payload = new Proxy(analysis(), { get() { assert.fail('OFF must not process analysis'); } });
+
+  enabled = false;
+  assert.throws(() => api.complete(job.id, ids[0], payload, transcript), { code: 'content-disabled' });
+  assert.equal(api.claim('second'), null);
+  assert.deepEqual(s.x, before);
+  assert.deepEqual(api.list(), []);
+  enabled = true;
+  assert.equal(api.claim('second'), null);
+  assert.equal(api.complete(job.id, ids[0], analysis(), transcript).videoId, ids[0]);
+
+  const retry = api.enqueue([ids[1]]);
+  api.claim('first');
+  const beforeExpiry = { ...s.x };
+  enabled = false;
+  time += 20 * 60 * 1000 + 1;
+  assert.equal(api.claim('second'), null);
+  assert.throws(() => api.complete(retry.id, ids[1], payload, transcript), { code: 'content-disabled' });
+  assert.deepEqual(s.x, beforeExpiry);
+  enabled = true;
+  assert.deepEqual(api.claim('second'), { jobId: retry.id, videoId: ids[1], title: '' });
+  assert.equal(api.jobs().find(j => j.id === retry.id).entries[0].attempts, 2);
+});
+
+test('explicit fail and cancel remain available as OFF maintenance', () => {
+  let enabled = true;
+  const api = create({ storage: store(), getVideos: () => [{ id: ids[0], format: 'long' }], isEnabled: () => enabled });
+  const job = api.enqueue([ids[0]]);
+  api.claim('worker');
+  enabled = false;
+  assert.equal(api.fail(job.id, ids[0], 'worker-stopped', 'maintenance').status, 'paused');
+  assert.equal(api.cancel(job.id).status, 'cancelled');
+});
 test('corrupt storage is read-only and imports remain unchecked', () => { const s = store({ 'hyorang-content-ai-v1': '{broken', other: 'keep' }); const { api } = setup(s); assert.equal(s.x['hyorang-content-ai-v1'], '{broken'); assert.equal(api.summary().verifiedCount, 0); assert.throws(() => api.enqueue([ids[0]])); assert.equal(s.x['hyorang-content-ai-v1'], '{broken'); const clean = setup(); const backup = { version: 1, results: { [ids[0]]: analysis() } }; assert.equal(clean.api.importBackup(backup).imported, 1); assert.equal(clean.api.summary().verifiedCount, 0); assert.equal(clean.api.list().length, 0); assert.equal(s.x.other, 'keep'); });
 test('only one unexpired entry is active across worker instances', () => { const s = store(); const a = setup(s), b = setup(s); const j = a.api.enqueue([ids[0]]); assert.equal(a.api.claim('a').jobId, j.id); assert.equal(b.api.claim('b'), null); });
 test('a full overlapping job creates a safe job for remaining selected IDs', () => { const { api } = setup(); const first = api.enqueue(ids); const next = api.enqueue([ids[0], 'Qwerty98765']); assert.notEqual(next.id, first.id); assert.deepEqual(next.entries.map(e => e.videoId), ['Qwerty98765']); });
