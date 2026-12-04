@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "requestId": "1a0ebc961022bc386401272f83f2bd4b",
+  "action": "register",
+  "status": "complete",
+  "requestedAt": "2026-12-04T14:49:36.393Z",
+  "completedAt": "2026-12-04T14:49:37.695Z",
+  "issueUrl": "https://github.com/killbin13/hyorang-topic-board/issues/13",
+  "runUrl": "https://github.com/killbin13/hyorang-topic-board/actions/runs/47357985587",
+  "channels": [
+    {
+      "id": "yt-457b3e98f615c46370925957",
+      "name": "Jay world traveler",
+      "handle": "@Jayworldtraveler",
+      "youtubeChannelId": "UCxU8QX7IRRIW0VLuoWWoxbw",
+      "rssUrl": "https://www.youtube.com/feeds/videos.xml?channel_id=UCxU8QX7IRRIW0VLuoWWoxbw",
+      "avatar": "https://yt3.googleusercontent.com/E1wFv-MtQZkm1FHQr9cSd92PneJGaDoa_9rGG8fcOJU5U7Jgda-G-Ss5hXXncC8x53EW1Fga=s900-c-k-c0x00ffffff-no-rj",
+      "subscribersDisplay": null,
+      "videoCount": 15,
+      "collectionStatus": "success"
+    }
+  ],
+  "candidates": [],
+  "message": "Public feed collection verified."
+}
