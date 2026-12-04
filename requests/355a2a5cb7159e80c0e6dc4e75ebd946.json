@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "requestId": "355a2a5cb7159e80c0e6dc4e75ebd946",
+  "action": "register",
+  "status": "complete",
+  "requestedAt": "2026-12-04T14:47:30.582Z",
+  "completedAt": "2026-12-04T14:47:31.896Z",
+  "issueUrl": "https://github.com/killbin13/hyorang-topic-board/issues/10",
+  "runUrl": "https://github.com/killbin13/hyorang-topic-board/actions/runs/47357622224",
+  "channels": [
+    {
+      "id": "yt-366813314665a743b0b80890",
+      "name": "또 떠나는 남자 ddoddunam",
+      "handle": "@ddoddunam",
+      "youtubeChannelId": "UCldwUablgk8KPcFPQlKnB-w",
+      "rssUrl": "https://www.youtube.com/feeds/videos.xml?channel_id=UCldwUablgk8KPcFPQlKnB-w",
+      "avatar": "https://yt3.googleusercontent.com/jRokwv8WoOY1cIwSEEHIabSA8X14raqB3h2rwFSVXrOcQzuSx5pzqxTEuCYCXzQO6lia1q2yEg=s900-c-k-c0x00ffffff-no-rj",
+      "subscribersDisplay": null,
+      "videoCount": 15,
+      "collectionStatus": "success"
+    }
+  ],
+  "candidates": [],
+  "message": "Public feed collection verified."
+}
