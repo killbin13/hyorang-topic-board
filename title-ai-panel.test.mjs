@@ -149,5 +149,8 @@ test('same-scope queued long-form subset stays visibly pending after the current
   const mixed = Panel.render({scope:'current',jobs:[{status:'queued',snapshot:{scope:'current',rows:[...previous,{...extra,format:'short'}]}}],kind:'needs'}, {currentVideos:current}, wb);
   assert.doesNotMatch(mixed,/이전 범위 2편 분석 대기 중/);
   const otherScope = Panel.render({scope:'current',jobs:[{status:'processing',snapshot:{scope:'folder',rows:previous}}],kind:'needs'}, {currentVideos:current}, wb);
+  const completed = Panel.render({scope:'current',jobs:[{status:'completed',snapshot:{scope:'current',rows:previous}}],kind:'needs'}, {currentVideos:current}, wb);
+  assert.match(completed,/이전 범위 1편 분석 완료 · 현재 2편으로 범위 변경/);
+  assert.doesNotMatch(completed,/pattern-workbench/);
   assert.doesNotMatch(otherScope,/이전 범위 1편 분석 진행 중/);
 });
