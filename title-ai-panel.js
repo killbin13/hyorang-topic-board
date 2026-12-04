@@ -119,6 +119,26 @@ function enqueueMessage(r,a){if(r===false)return '요청이 등록되지 않았�
     });
     return best;
   }
+  // A synthesis is a separate browser-local report, not an automatic job.
+  function cumulativeReport(scope, context, targets) {
+    if (scope !== 'folder' || !targets.length || targets.length > 500 || typeof window === 'undefined') return null;
+    try {
+      var id = new URL(window.location.href).searchParams.get('folder');
+      if (!id || !/^folder-[a-zA-Z0-9_-]+$/.test(id)) return null;
+      var raw = window.localStorage.getItem('hyorang-title-ai-rollups-v1');
+      if (!raw || raw.length > 2500000) return null;
+      var saved = JSON.parse(raw), job = saved.version === 1 && saved.folders && Object.prototype.hasOwnProperty.call(saved.folders,id) && saved.folders[id];
+      if (!job || job.rollup !== 'verified-title-aggregate-v1' || job.status !== 'completed' || !compatible(job,scope,targets) || !scoreProof(job.snapshot,context) || !matchesRows(job.snapshot.rows,new Map(targets.map(function(row){return [row.id,row];}))) ||
+          !isCombined(job) || !hasCategories(job.analysis) || !hasCategories(job.report) || job.report.videoCount !== targets.length) return null;
+      var engine = window.TitleAI;
+      if (!engine || typeof engine.validateResult !== 'function' || typeof engine.buildReport !== 'function') return null;
+      var compact = JSON.parse(JSON.stringify(job.analysis));
+      ['needs','topics','titles'].forEach(function(kind){ compact.categories[kind].forEach(function(group){ if (Array.isArray(group.limitations) && !group.limitations.length) delete group.limitations; group.evidence.forEach(function(e){ if (!e.note) delete e.note; }); }); });
+      var analysis = engine.validateResult(compact,job.snapshot);
+      var report = engine.buildReport(job.snapshot,analysis);
+      return { rollup:job.rollup, snapshot:job.snapshot, analysis:analysis, report:report };
+    } catch (_) { return null; }
+  }
   function pendingJob(jobs, scope, c, byId, activeOnly) {
     var earlier = null, exact = null;
     jobRows(jobs).forEach(function(job) {
@@ -167,8 +187,9 @@ function enqueueMessage(r,a){if(r===false)return '요청이 등록되지 않았�
         if (subset) folderBasis = folderIds.size;
       }
     }
-    var data = acceptable ? exact : subset || null;
-    return {scope:scope,current:current,folder:folder,raw:raw,targets:targets,data:data,subset:subset,folderBasis:folderBasis,
+    var cumulative = cumulativeReport(scope,context,targets);
+    var data = cumulative || (acceptable ? exact : subset || null);
+    return {scope:scope,current:current,folder:folder,raw:raw,targets:targets,data:data,subset:cumulative ? null : subset,folderBasis:folderBasis,
       notice:jobNotice(pendingJob(state.jobs,scope,context,byId,!!data),targets.length),
       historical:!data && (exact || jobRows(state.jobs).some(function(j){return j.status === 'completed' && j.snapshot && j.snapshot.scope === scope && sameRows(j.snapshot.rows,raw) && !compatible(j,scope,targets);}))};
   }
@@ -195,7 +216,7 @@ function enqueueMessage(r,a){if(r===false)return '요청이 등록되지 않았�
       '<section class="tai-request"><h4>'+esc(scopeName(context, scope))+' · 제목 '+count+'개</h4><p>확인된 롱폼 1~60편의 공개 제목과 썸네일 문구 분석을 요청할 수 있습니다. 60편을 넘으면 먼저 범위를 줄여 주세요. 창을 열거나 썸네일을 보는 것만으로는 분석을 요청하지 않습니다.</p><div><button type="button" data-tai-enqueue '+(!count || count>60?'disabled':'')+'>이 범위 제목·썸네일 분석 요청</button><button type="button" data-tai-copy>수동 요청 문구 복사</button></div>'+automationView(state.automation)+'</section>'+
       '<section class="tai-queue"><h4>로컬 대기열</h4>'+jobsView(state.jobs)+'</section>'+
       (historical ? '<p class="tai-stale"><strong>이전 범위의 제목 보고서는 보존했습니다.</strong> 기존 결과의 분석 대상이 현재 확인된 롱폼 범위와 달라 이전 요약·통계를 롱폼 결과로 표시하지 않습니다. 새 보고서가 필요하면 이 범위로 요청하세요.</p>' : '')+
-      '<section class="tai-report"><div class="tai-report-title"><h4>'+(combined?'저장된 제목·썸네일 보고서':'저장된 제목 보고서')+'</h4>'+((data && data.snapshot) ? '<span>'+esc(data.snapshot.scope === 'folder' ? '폴더 전체' : '현재 조건')+' · '+esc(stamp(data.snapshot.createdAt))+'</span>' : '')+'</div>'+(view.subset ? coverageView(data.snapshot,count,view.folderBasis)+view.notice : '')+(combined ? thumbnailCoverageView(data.report) : '')+((scope === 'current' && count > 0 && count < 10) ? '<p class="tai-small-scope">현재 선택은 '+count+'개 제목입니다. 범위가 작거나 한 채널에 치우쳤다면 비교 결과를 일반화하지 마세요.</p>' : '')+analysisIntro(data,combined)+
+      '<section class="tai-report"><div class="tai-report-title"><h4>'+(data && data.rollup ? '누적 제목·썸네일 보고서 · 롱폼 '+count+'편' : combined?'저장된 제목·썸네일 보고서':'저장된 제목 보고서')+'</h4>'+((data && data.snapshot) ? '<span>'+esc(data.snapshot.scope === 'folder' ? '폴더 전체' : '현재 조건')+' · '+esc(stamp(data.snapshot.createdAt))+'</span>' : '')+'</div>'+(view.subset ? coverageView(data.snapshot,count,view.folderBasis)+view.notice : '')+(combined ? thumbnailCoverageView(data.report) : '')+((scope === 'current' && count > 0 && count < 10) ? '<p class="tai-small-scope">현재 선택은 '+count+'개 제목입니다. 범위가 작거나 한 채널에 치우쳤다면 비교 결과를 일반화하지 마세요.</p>' : '')+analysisIntro(data,combined)+
       '<div class="tai-tabs" role="tablist" aria-label="제목 패턴 종류">'+tabs(data,state)+'</div><div class="tai-layout"><nav class="tai-list" aria-label="제목 패턴 목록">'+patternList(data,state)+'</nav><section class="tai-main" aria-label="선택한 제목 패턴"><div class="tai-detail-controls"><label>근거 필터 <select data-tai-filter><option value="all">근거 전체</option><option value="above">기준 이상</option><option value="below">기준 미만 반례</option><option value="unscored">점수 미확인</option></select></label><label>근거 정렬 <select data-tai-sort><option value="score">점수순</option><option value="latest">최신순</option></select></label></div>'+reportDetail(data,state,workbench,view.notice,combined)+'</section></div></section>'+ 
       '<div class="tai-links"><button type="button" data-tai-rules>단어 규칙 보기(참고)</button><button type="button" data-tai-content>자막 내용 분석</button></div>'+(state.message?'<p class="tai-message">'+esc(state.message)+'</p>':'')+'</div>';
   }
