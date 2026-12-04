@@ -31,3 +31,11 @@ test('historical model labels use only recorded fields, retaining the unknown an
   assert.match(UI.resultModelView({provider:'existing-openai-aside',model:'existing-agent'}), /OpenAI.*모델 ID 미기록/);
   assert.match(UI.resultModelView({provider:'aside-agent',model:'gemini-2.5-pro',execution:{connection:'google',family:'google',modelId:'gemini-2.5-pro',source:'runtime'}}), /Gemini.*gemini-2\.5-pro.*실행 기록/);
 });
+
+
+test('enabled status distinguishes stale or failed execution from disabled settings',()=>{
+ const stale=UI.render({enabled:true,automation:{enabled:true,lastCheckedAt:'2026-12-03T17:24:00Z',lastState:'idle',fresh:false}});assert.match(stale,/그룹 자동분석 켜짐/);assert.match(stale,/자동 확인 지연/);assert.doesNotMatch(stale,/그룹 자동분석 꺼짐/);
+ const failed=UI.render({enabled:true,automation:{enabled:true,lastCheckedAt:'2026-12-03T23:53:00Z',lastState:'error',fresh:true}});assert.match(failed,/자동 실행 연결 오류/);assert.match(failed,/요청과 기존 결과는 보존/);
+ assert.match(UI.render({enabled:true,automation:{enabled:true,lastCheckedAt:'2026-12-03T23:53:00Z',lastState:'idle',fresh:true}}),/최근 자동 확인 정상/);
+ assert.match(UI.render({enabled:true,automation:{enabled:false}}),/자동 확인 꺼짐/);
+});

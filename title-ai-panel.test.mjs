@@ -71,7 +71,7 @@ test('workbench more button extends title report evidence visibility', async () 
   c.destroy();
 });
 
-test('automatic registration is honest about delay and completed dedup does not ask for another run',()=>{assert.match(Panel._test.enqueueMessage({status:'queued'},{enabled:true}),/다음 10분 자동 확인/);assert.match(Panel._test.enqueueMessage({status:'completed'},{enabled:true}),/이미 완료/);assert.doesNotMatch(Panel._test.enqueueMessage({status:'completed'},{enabled:true}),/문구를 보내/);const h=Panel.render({scope:'current',jobs:[],kind:'needs',automation:{enabled:true,intervalMinutes:10,lastCheckedAt:'2026-01-01T00:00:00Z',lastState:'idle',fresh:true}},{currentVideos:[]},wb);assert.match(h,/10분 자동 확인 설정됨/);assert.match(h,/PC와 Aside/);assert.doesNotMatch(h,/수동 처리: 등록 후/);});
+test('automatic registration is honest about delay and completed dedup does not ask for another run',()=>{assert.match(Panel._test.enqueueMessage({status:'queued'},{enabled:true}),/다음 Aside 확인/);assert.match(Panel._test.enqueueMessage({status:'completed'},{enabled:true}),/이미 완료/);assert.doesNotMatch(Panel._test.enqueueMessage({status:'completed'},{enabled:true}),/문구를 보내/);const h=Panel.render({scope:'current',jobs:[],kind:'needs',automation:{enabled:true,intervalMinutes:10,lastCheckedAt:new Date().toISOString(),lastState:'idle',fresh:true}},{currentVideos:[]},wb);assert.match(h,/10분 자동 확인 설정됨/);assert.match(h,/PC와 Aside/);assert.doesNotMatch(h,/수동 처리: 등록 후/);});
 test('async worker completion replaces queued instruction with saved-result state',async()=>{const root=new Root();let done=false,listener;const api={get:async()=>done?ready:null,jobs:async()=>[{id:'job',status:done?'completed':'queued'}],snapshot:async()=>({}),enqueue:async()=>({id:'job',status:'queued'}),automation:()=>({enabled:true}),subscribe:f=>(listener=f,()=>{})};const panel=Panel.create({root,api,workbench:wb,getContext:()=>({currentVideos:ready.snapshot.rows})});await wait();await root.handlers.click(target({'data-tai-enqueue':''}));assert.match(root.innerHTML,/자동 처리 대기열에 등록/);done=true;listener();await wait();assert.match(root.innerHTML,/제목 분석이 완료되어 결과를 저장/);assert.doesNotMatch(root.innerHTML,/문구를 보내 실제 실행/);panel.destroy();});
 
 test('read-only settings update independently of a saved title result', async () => {
@@ -103,4 +103,37 @@ test('opening, browsing, and enlarging thumbnails never enqueue or snapshot',asy
 
 test('conflicting short or private duplicates never become title preview targets',()=>{
   const currentVideos=[{id:vid,format:'long',title:'Long candidate'},{id:'bBcDeFgHiJ2',format:'long',title:'Hidden duplicate'}];const folderVideos=[{...currentVideos[0],format:'short'},{...currentVideos[1],private:true}];const h=Panel.render({jobs:[]},{currentVideos,folderVideos});assert.match(h,/확인된 롱폼 0편 · 쇼츠 1편 제외/);assert.doesNotMatch(h,/i.ytimg.com|Hidden duplicate|Long candidate/);
+});
+
+
+test('enabled stale automation is not presented as off or scheduled', () => {
+  const stale = {enabled:true,lastCheckedAt:'2026-01-01T00:00:00Z',lastState:'error',fresh:false};
+  const h = Panel.render({scope:'current',jobs:[],kind:'needs',automation:stale}, {currentVideos:[]}, wb);
+  assert.equal(Panel._test.automationStale({enabled:true,lastCheckedAt:'2026-01-01T00:00:00Z'}, Date.parse('2026-01-01T00:16:00Z')), true);
+  assert.match(h,/자동 확인은 설정됨 · 지연 또는 중단됨/);
+  assert.match(h,/마지막 실제 확인:/);
+  assert.match(h,/꺼진 것은 아닙니다/);
+  assert.doesNotMatch(h,/수동 처리: 등록 후/);
+  assert.doesNotMatch(h,/다음 확인까지 약 10분/);
+  assert.doesNotMatch(Panel._test.enqueueMessage({status:'queued'},stale),/다음 10분|다음 Aside 확인/);
+});
+
+test('matching queued and processing snapshots show waiting status without fake categories', () => {
+  const rows = [{id:vid,title:'공개 제목',format:'long'}];
+  const queued = Panel.render({scope:'current',jobs:[{status:'queued',snapshot:{scope:'current',rows}}],kind:'needs'}, {currentVideos:rows}, wb);
+  assert.match(queued,/이 범위의 제목 분석 요청이 대기 중입니다/);
+  assert.match(queued,/저장된 결과가 도착하면 실제 제목 근거와 분류를 표시합니다/);
+  const processing = Panel.render({scope:'current',jobs:[{status:'processing',snapshot:{scope:'current',rows}}],kind:'needs'}, {currentVideos:rows}, wb);
+  assert.match(processing,/이 범위의 제목 분석을 처리 중입니다/);
+  const mismatched = Panel.render({scope:'current',jobs:[{status:'queued',snapshot:{scope:'current',rows:[{id:vid,title:'다른 제목',format:'long'}]}}],kind:'needs'}, {currentVideos:rows}, wb);
+  assert.doesNotMatch(mismatched,/이 범위의 제목 분석 요청이 대기 중입니다/);
+});
+
+
+test('thumbnail CSS caps cards, uses three wide columns, and centers a smaller zoom', () => {
+  const css = require('node:fs').readFileSync(require.resolve('./title-ai-panel.css'), 'utf8');
+  assert.match(css,/@media\(min-width:1100px\).*tai-preview-grid\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)}/s);
+  assert.match(css,/tai-preview-card\{display:block;min-width:0;max-width:380px/);
+  assert.match(css,/tai-workbench \.pw-evidence\{display:block;min-width:0;max-width:360px/);
+  assert.match(css,/tai-preview-full\{max-width:900px;margin-left:auto;margin-right:auto}/);
 });
