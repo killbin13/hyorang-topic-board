@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "requestId": "6196977db860a36d3a8e8e8ca0c46b31",
+  "action": "register",
+  "status": "complete",
+  "requestedAt": "2026-12-04T14:50:25.418Z",
+  "completedAt": "2026-12-04T14:50:26.370Z",
+  "issueUrl": "https://github.com/killbin13/hyorang-topic-board/issues/15",
+  "runUrl": "https://github.com/killbin13/hyorang-topic-board/actions/runs/47358150291",
+  "channels": [
+    {
+      "id": "yt-85dc8de4f690637fc261c939",
+      "name": "원지의하루",
+      "handle": "@im1G",
+      "youtubeChannelId": "UC9gxOp_-R78phMHmv2bW_sg",
+      "rssUrl": "https://www.youtube.com/feeds/videos.xml?channel_id=UC9gxOp_-R78phMHmv2bW_sg",
+      "avatar": "https://yt3.googleusercontent.com/9sL4Gyl9760iIOp00wR7T7JQHBMwyjXUNXIVfUBbdXohBy8GAxG6vN_TyqvlWmGcOllcJBKcJTM=s900-c-k-c0x00ffffff-no-rj",
+      "subscribersDisplay": null,
+      "videoCount": 15,
+      "collectionStatus": "success"
+    }
+  ],
+  "candidates": [],
+  "message": "Public feed collection verified."
+}
