@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "requestId": "c0bc25a731c6b26794452a7679935da8",
+  "action": "register",
+  "status": "complete",
+  "requestedAt": "2026-12-04T14:50:56.329Z",
+  "completedAt": "2026-12-04T14:50:57.649Z",
+  "issueUrl": "https://github.com/killbin13/hyorang-topic-board/issues/16",
+  "runUrl": "https://github.com/killbin13/hyorang-topic-board/actions/runs/47358240436",
+  "channels": [
+    {
+      "id": "yt-c30e533473be2bfc04034fd4",
+      "name": "곽튜브",
+      "handle": "@JBKWAK",
+      "youtubeChannelId": "UClRNDVO8093rmRTtLe4GEPw",
+      "rssUrl": "https://www.youtube.com/feeds/videos.xml?channel_id=UClRNDVO8093rmRTtLe4GEPw",
+      "avatar": "https://yt3.googleusercontent.com/whpRwLKLoWAQCwYCbr9Hq4xXF67ktW18y86VDdiMK4xS2xy_rVRMwIO3pf93QI-eZ_sAs7j-jQ=s900-c-k-c0x00ffffff-no-rj",
+      "subscribersDisplay": null,
+      "videoCount": 15,
+      "collectionStatus": "success"
+    }
+  ],
+  "candidates": [],
+  "message": "Public feed collection verified."
+}
