@@ -240,12 +240,16 @@ test('current 21 requests stay current while reading original 22-of-23 folder ev
 test('the actual combined report renders coverage and marks only the correct source; opening stays read-only', async () => {
   const title = '원본 <제목> & 설명';
   const videos = [vid,'bBcDeFgHiJ2','cBcDeFgHiJ3','dBcDeFgHiJ4','eBcDeFgHiJ5'].map((id,i)=>({id,title:i?'다른 제목 '+i:title,format:'long',channelId:'channel'}));
-  const coverage = {read:1,noText:1,unreadable:1,unavailable:1,unchecked:1};
-  const evidence = [{...videos[0],score:2,spans:[{start:3,end:7}],thumbnailText:'사진 <문구> & <script>',thumbnailSpans:[{start:3,end:7},{start:9,end:100}]},{...videos[1],score:1,spans:[],thumbnailText:'',thumbnailSpans:[{start:0,end:3}]}];
-  const combinedReport = {...report,videoCount:5,thumbnailCoverage:coverage,categories:{...report.categories,needs:[{...report.categories.needs[0],matchedCount:2,evidence}]}};
-  const saved = {...ready,analysis:{...ready.analysis,sourceKind:'youtube-title-thumbnails',categories:combinedReport.categories,summary:'저장된 결합 요약'},snapshot:{...ready.snapshot,rows:videos},report:combinedReport};
-  const root=new Root(), writes=[], serialized=JSON.stringify(saved);
-  const panel = Panel.create({root,workbench:Workbench,getContext:()=>({currentVideos:videos,scoreMode:'provider',threshold:1.5}),api:{get:()=>saved,jobs:()=>[],snapshot:()=>writes.push('snapshot'),enqueue:()=>writes.push('enqueue')}});
+  const getContext=()=>({currentVideos:videos,scoreMode:'provider',threshold:1.5});
+  const generatedAt='2026-01-01T00:00:00Z';
+  let stored=null;
+  const api=TitleAI.create({storage:{getItem:()=>stored,setItem:(_k,value)=>{stored=value;}},getContext,now:()=>new Date(generatedAt)});
+  const j=api.enqueue('current',{refreshSources:true}); api.claim('synthetic-worker');
+  api.complete(j.id,{schemaVersion:1,sourceKind:'youtube-title-thumbnails',provider:'existing-openai-aside',model:'test',generatedAt,summary:'저장된 결합 요약',limitations:['공개 자료만 사용'],
+    thumbnailReadings:videos.map(({id},i)=>({videoId:id,status:['read','no-text','unreadable','unavailable','unchecked'][i],...(i===0?{text:'사진 <문구> & <script>'}:{})})),
+    categories:{needs:[{id:'paired-proof',label:'결합 단서',description:'저장된 표현',hypothesis:'표현 가설',testQuestion:'반복되는가?',evidence:[{videoId:vid,source:'title',quote:'<제목>'},{videoId:vid,source:'thumbnail',quote:'<문구>'},{videoId:videos[1].id,source:'title',quote:'다른 제목'}]}],topics:[],titles:[]}});
+  const root=new Root(), writes=[], saved=api.get('current'), serialized=stored;
+  const panel = Panel.create({root,workbench:Workbench,getContext,api:{get:api.get,jobs:api.jobs,snapshot:()=>writes.push('snapshot'),enqueue:()=>writes.push('enqueue')}});
   panel.open(); await wait();
   const h = root.innerHTML;
   assert.match(h,/저장된 제목·썸네일 보고서/);
@@ -258,7 +262,7 @@ test('the actual combined report renders coverage and marks only the correct sou
   assert.match(h,/<strong class="pw-source-label">썸네일 문구<\/strong>사진 <mark>&lt;문구&gt;<\/mark> &amp; &lt;script&gt;<\/p>/);
   assert.match(h,/<strong class="pw-source-label">썸네일 문구<\/strong><span class="pw-source-missing">저장된 문구 없음/);
   assert.doesNotMatch(h,/<script>|<mark>&lt;script&gt;/);
-  assert.equal(JSON.stringify(saved),serialized); assert.deepEqual(writes,[]); panel.destroy();
+  assert.equal(stored,serialized); assert.deepEqual(writes,[]); panel.destroy();
   // The report shape alone is not proof that a title-only run assessed thumbnails.
   const legacy = Panel.render({data:{...saved,analysis:{...saved.analysis,sourceKind:'youtube-titles'}},jobs:[]},{currentVideos:videos},Workbench);
   assert.match(legacy,/저장된 제목 보고서/);
