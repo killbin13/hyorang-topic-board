@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "requestId": "371aad2af9d2a8f10ab72a5c960cba19",
+  "action": "register",
+  "status": "complete",
+  "requestedAt": "2026-12-04T14:50:07.881Z",
+  "completedAt": "2026-12-04T14:50:08.814Z",
+  "issueUrl": "https://github.com/killbin13/hyorang-topic-board/issues/14",
+  "runUrl": "https://github.com/killbin13/hyorang-topic-board/actions/runs/47358083611",
+  "channels": [
+    {
+      "id": "yt-319574e2d650a02d64cafeaf",
+      "name": "꾸준 kkujun",
+      "handle": "@kkujun",
+      "youtubeChannelId": "UCxgeEPgtd5Aw7HgoEUXCauA",
+      "rssUrl": "https://www.youtube.com/feeds/videos.xml?channel_id=UCxgeEPgtd5Aw7HgoEUXCauA",
+      "avatar": "https://yt3.googleusercontent.com/N549UWZcGKN0WFRf-FxT-QI2-4hSN68snN8ZHGxjF5q3GGDnWkTVckQbIGP5_RMi9vdcm7n_PA=s900-c-k-c0x00ffffff-no-rj",
+      "subscribersDisplay": null,
+      "videoCount": 15,
+      "collectionStatus": "success"
+    }
+  ],
+  "candidates": [],
+  "message": "Public feed collection verified."
+}
