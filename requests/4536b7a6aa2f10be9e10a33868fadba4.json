@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "requestId": "4536b7a6aa2f10be9e10a33868fadba4",
+  "action": "register",
+  "status": "complete",
+  "requestedAt": "2026-12-04T14:47:01.450Z",
+  "completedAt": "2026-12-04T14:47:02.726Z",
+  "issueUrl": "https://github.com/killbin13/hyorang-topic-board/issues/9",
+  "runUrl": "https://github.com/killbin13/hyorang-topic-board/actions/runs/47357565879",
+  "channels": [
+    {
+      "id": "yt-a359f27e77d19b2a0de6c7ea",
+      "name": "쏘이Soy The World",
+      "handle": "@soy_the_world",
+      "youtubeChannelId": "UCugz3-UlkX2P77PtK1Ju0RA",
+      "rssUrl": "https://www.youtube.com/feeds/videos.xml?channel_id=UCugz3-UlkX2P77PtK1Ju0RA",
+      "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_kYnZoqe4V8t-OOQ3_X81GyYZQ_9ZG-ZDhJkNlvSwCAZFw=s900-c-k-c0x00ffffff-no-rj",
+      "subscribersDisplay": null,
+      "videoCount": 15,
+      "collectionStatus": "success"
+    }
+  ],
+  "candidates": [],
+  "message": "Public feed collection verified."
+}
