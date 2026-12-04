@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "datasetId": "hyorang-outlier-board",
-  "revision": "weekly-public-feed-v1-2026-12-04T11:29:55.902Z",
-  "capturedAt": "2026-12-04T11:29:55.902Z",
+  "revision": "weekly-public-feed-v1-2026-12-04T14:45:44.948Z",
+  "capturedAt": "2026-12-04T14:45:44.948Z",
   "source": {
     "name": "Vidoutliers display snapshot",
     "homepage": "https://vidoutliers.com/",
@@ -20,7 +20,7 @@
       "avatar": "https://yt3.googleusercontent.com/k8uQD7RVuixFTGjaXMhgiPpPKLjHmh0T5nTqEfrxGVDWgw2fF_j88tLahplWbEB93zIwQlIq=s900-c-k-c0x00ffffff-no-rj",
       "youtubeChannelId": "UC7EgEOd6UKUHZHcvcb4ERsw",
       "rssUrl": "https://www.youtube.com/feeds/videos.xml?channel_id=UC7EgEOd6UKUHZHcvcb4ERsw",
-      "publicSourceCheckedAt": "2026-12-04T11:29:55.902Z"
+      "publicSourceCheckedAt": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "dragonizi",
@@ -30,7 +30,7 @@
       "avatar": "https://yt3.ggpht.com/mZAGYk8IeOzLQ-664OGVKaAc6-PCcSNmkDRBWaVaJ8J1CkMu3M6HrkGG_Caf6_ysuc3hhscF=s800-c-k-c0x00ffffff-no-rj",
       "youtubeChannelId": "UC0JzvO3F90Bur0_B2VfvUIQ",
       "rssUrl": "https://www.youtube.com/feeds/videos.xml?channel_id=UC0JzvO3F90Bur0_B2VfvUIQ",
-      "publicSourceCheckedAt": "2026-12-04T11:29:55.902Z"
+      "publicSourceCheckedAt": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "yt-2cf674272e8669a52b93a74a",
@@ -40,7 +40,7 @@
       "rssUrl": "https://www.youtube.com/feeds/videos.xml?channel_id=UC8_x_rNka_xNO4FokPIEDOA",
       "avatar": "https://yt3.googleusercontent.com/LPa8jl-miGlLxhU4SM9PoE4_S9F51mzjjDCwJqc2kCEu4bk8sX2ZEwv6iLXhEZ7vi3lbSbEU=s900-c-k-c0x00ffffff-no-rj",
       "subscribersDisplay": null,
-      "publicSourceCheckedAt": "2026-12-04T11:29:55.902Z"
+      "publicSourceCheckedAt": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "yt-05ecb49aada2a7d81e0283eb",
@@ -50,7 +50,17 @@
       "rssUrl": "https://www.youtube.com/feeds/videos.xml?channel_id=UC8odT0sUbYikh39OSoarmVg",
       "avatar": "https://yt3.googleusercontent.com/zrFw8rq3ZskP50WN-t7r5Q8rbrTj3NIGPQc7hwJCcR-IxvnnC55FQU9vPv4aHAC2566GEjAT=s900-c-k-c0x00ffffff-no-rj",
       "subscribersDisplay": null,
-      "publicSourceCheckedAt": "2026-12-04T11:29:55.902Z"
+      "publicSourceCheckedAt": "2026-12-04T14:45:44.948Z"
+    },
+    {
+      "id": "yt-87a5e9b7aa60b48639dca1d7",
+      "name": "초마드 CHOMAD",
+      "handle": "@CHOMAD",
+      "youtubeChannelId": "UCvuwlY4fWkWMuzRkj5MAK9Q",
+      "rssUrl": "https://www.youtube.com/feeds/videos.xml?channel_id=UCvuwlY4fWkWMuzRkj5MAK9Q",
+      "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_kOvt9wOxgQkO09TqXc3oBx6r4alOrnL6sp1gknN-wmnoI=s900-c-k-c0x00ffffff-no-rj",
+      "subscribersDisplay": null,
+      "publicSourceCheckedAt": "2026-12-04T14:45:44.948Z"
     }
   ],
   "folders": [
@@ -67,7 +77,8 @@
       "name": "수집 채널",
       "channelIds": [
         "yt-2cf674272e8669a52b93a74a",
-        "yt-05ecb49aada2a7d81e0283eb"
+        "yt-05ecb49aada2a7d81e0283eb",
+        "yt-87a5e9b7aa60b48639dca1d7"
       ]
     }
   ],
@@ -91,12 +102,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:39.477Z",
       "formulaVerified": false,
-      "researchMultiplier": 0.5041,
-      "researchBaselineViewCount": 97697,
+      "researchMultiplier": 0.5048,
+      "researchBaselineViewCount": 97698,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
-      "rssViewCount": 49246,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z",
+      "rssViewCount": 49319,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "pCaHcIrnGC0",
@@ -117,12 +128,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:39.532Z",
       "formulaVerified": false,
-      "researchMultiplier": 0.8554,
-      "researchBaselineViewCount": 743357,
+      "researchMultiplier": 0.8584,
+      "researchBaselineViewCount": 743869,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
-      "rssViewCount": 635866,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z",
+      "rssViewCount": 638555,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "JS0MSd6WmhE",
@@ -143,12 +154,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:39.590Z",
       "formulaVerified": false,
-      "researchMultiplier": 2.8576,
-      "researchBaselineViewCount": 97697,
+      "researchMultiplier": 2.8618,
+      "researchBaselineViewCount": 97698,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
-      "rssViewCount": 279183,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z",
+      "rssViewCount": 279595,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "v-1AVT_UrgY",
@@ -169,12 +180,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:39.642Z",
       "formulaVerified": false,
-      "researchMultiplier": 0.3982,
-      "researchBaselineViewCount": 97697,
+      "researchMultiplier": 0.3983,
+      "researchBaselineViewCount": 97698,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
-      "rssViewCount": 38901,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z",
+      "rssViewCount": 38913,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "wsMuW79y4ow",
@@ -195,12 +206,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:39.700Z",
       "formulaVerified": false,
-      "researchMultiplier": 0.863,
-      "researchBaselineViewCount": 743357,
+      "researchMultiplier": 0.8631,
+      "researchBaselineViewCount": 743869,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
-      "rssViewCount": 641510,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z",
+      "rssViewCount": 642044,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "YxwAu5B2mE4",
@@ -221,12 +232,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:39.759Z",
       "formulaVerified": false,
-      "researchMultiplier": 7.3883,
-      "researchBaselineViewCount": 97697,
+      "researchMultiplier": 7.397,
+      "researchBaselineViewCount": 97698,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
-      "rssViewCount": 721817,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z",
+      "rssViewCount": 722674,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "-k7Ku5qlCXI",
@@ -247,12 +258,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:39.817Z",
       "formulaVerified": false,
-      "researchMultiplier": 0.3524,
-      "researchBaselineViewCount": 97697,
+      "researchMultiplier": 0.3525,
+      "researchBaselineViewCount": 97698,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
-      "rssViewCount": 34426,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z",
+      "rssViewCount": 34437,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "bT93fG7qfXo",
@@ -273,12 +284,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:39.875Z",
       "formulaVerified": false,
-      "researchMultiplier": 4.4112,
-      "researchBaselineViewCount": 97697,
+      "researchMultiplier": 4.4141,
+      "researchBaselineViewCount": 97698,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
-      "rssViewCount": 430965,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z",
+      "rssViewCount": 431252,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "AikYaKU2WEY",
@@ -300,11 +311,11 @@
       "scoreAsOf": "2026-12-02T08:25:39.931Z",
       "formulaVerified": false,
       "researchMultiplier": 0.7984,
-      "researchBaselineViewCount": 97697,
+      "researchBaselineViewCount": 97698,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
-      "rssViewCount": 77998,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z",
+      "rssViewCount": 77999,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "750j8VHoSkY",
@@ -326,11 +337,11 @@
       "scoreAsOf": "2026-12-02T08:25:39.995Z",
       "formulaVerified": false,
       "researchMultiplier": 1.1338,
-      "researchBaselineViewCount": 743357,
+      "researchBaselineViewCount": 743869,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
-      "rssViewCount": 842796,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z",
+      "rssViewCount": 843433,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "pVSPu0QVCEk",
@@ -352,11 +363,11 @@
       "scoreAsOf": "2026-12-02T08:25:40.049Z",
       "formulaVerified": false,
       "researchMultiplier": 0.555,
-      "researchBaselineViewCount": 97697,
+      "researchBaselineViewCount": 97698,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z",
       "rssViewCount": 54218,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "2C2S4cILlT0",
@@ -377,12 +388,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:40.105Z",
       "formulaVerified": false,
-      "researchMultiplier": 1.1925,
-      "researchBaselineViewCount": 743357,
+      "researchMultiplier": 1.1922,
+      "researchBaselineViewCount": 743869,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
-      "rssViewCount": 886479,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z",
+      "rssViewCount": 886872,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "L2gGvaZwFNM",
@@ -403,12 +414,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:40.154Z",
       "formulaVerified": false,
-      "researchMultiplier": 7.1143,
-      "researchBaselineViewCount": 97697,
+      "researchMultiplier": 7.1184,
+      "researchBaselineViewCount": 97698,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
-      "rssViewCount": 695042,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z",
+      "rssViewCount": 695454,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "49kCwnqntdI",
@@ -429,12 +440,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:40.203Z",
       "formulaVerified": false,
-      "researchMultiplier": 0.795,
-      "researchBaselineViewCount": 743357,
+      "researchMultiplier": 0.7946,
+      "researchBaselineViewCount": 743869,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
-      "rssViewCount": 590977,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z",
+      "rssViewCount": 591086,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "v7BBksGALbw",
@@ -456,11 +467,11 @@
       "scoreAsOf": "2026-12-02T08:25:40.254Z",
       "formulaVerified": false,
       "researchMultiplier": 0.6357,
-      "researchBaselineViewCount": 97697,
+      "researchBaselineViewCount": 97698,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
-      "rssViewCount": 62109,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z",
+      "rssViewCount": 62110,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "UvnOMdnAGSQ",
@@ -481,12 +492,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:40.302Z",
       "formulaVerified": false,
-      "researchMultiplier": 1.2195,
-      "researchBaselineViewCount": 743357,
+      "researchMultiplier": 1.2189,
+      "researchBaselineViewCount": 743869,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
-      "rssViewCount": 906503,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z",
+      "rssViewCount": 906715,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "bcc2ZSywQi0",
@@ -507,12 +518,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:40.353Z",
       "formulaVerified": false,
-      "researchMultiplier": 3.2861,
-      "researchBaselineViewCount": 97697,
+      "researchMultiplier": 3.2924,
+      "researchBaselineViewCount": 97698,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
-      "rssViewCount": 321038,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z",
+      "rssViewCount": 321657,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "P5CNoJ0dv94",
@@ -533,12 +544,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:40.402Z",
       "formulaVerified": false,
-      "researchMultiplier": 1.0103,
-      "researchBaselineViewCount": 743357,
+      "researchMultiplier": 1.0099,
+      "researchBaselineViewCount": 743869,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
-      "rssViewCount": 750989,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z",
+      "rssViewCount": 751222,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "sORm79Xhywg",
@@ -559,12 +570,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:40.451Z",
       "formulaVerified": false,
-      "researchMultiplier": 4.64,
-      "researchBaselineViewCount": 97697,
+      "researchMultiplier": 4.6403,
+      "researchBaselineViewCount": 97698,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
-      "rssViewCount": 453310,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z",
+      "rssViewCount": 453349,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "lhxj1vM-JY0",
@@ -585,12 +596,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:40.501Z",
       "formulaVerified": false,
-      "researchMultiplier": 1.1478,
-      "researchBaselineViewCount": 743357,
+      "researchMultiplier": 1.1476,
+      "researchBaselineViewCount": 743869,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
-      "rssViewCount": 853241,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z",
+      "rssViewCount": 853658,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "T8K_nUJyrBw",
@@ -612,11 +623,11 @@
       "scoreAsOf": "2026-12-02T08:25:40.552Z",
       "formulaVerified": false,
       "researchMultiplier": 1,
-      "researchBaselineViewCount": 97697,
+      "researchBaselineViewCount": 97698,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
-      "rssViewCount": 97697,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z",
+      "rssViewCount": 97698,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "F2l49qclzMg",
@@ -637,12 +648,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:40.605Z",
       "formulaVerified": false,
-      "researchMultiplier": 1.1355,
-      "researchBaselineViewCount": 743357,
+      "researchMultiplier": 1.135,
+      "researchBaselineViewCount": 743869,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
-      "rssViewCount": 844058,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z",
+      "rssViewCount": 844266,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "b4gKmvhWU44",
@@ -663,12 +674,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:40.653Z",
       "formulaVerified": false,
-      "researchMultiplier": 4.1945,
-      "researchBaselineViewCount": 97697,
+      "researchMultiplier": 4.1953,
+      "researchBaselineViewCount": 97698,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
-      "rssViewCount": 409793,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z",
+      "rssViewCount": 409872,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "VwZzhSN8Pnc",
@@ -740,11 +751,11 @@
       "scoreAsOf": "2026-12-02T08:25:40.801Z",
       "formulaVerified": false,
       "researchMultiplier": 1,
-      "researchBaselineViewCount": 743357,
+      "researchBaselineViewCount": 743869,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
-      "rssViewCount": 743357,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z",
+      "rssViewCount": 743869,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "n3ls8JRHaSg",
@@ -861,12 +872,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:41.041Z",
       "formulaVerified": false,
-      "researchMultiplier": 0.7141,
-      "researchBaselineViewCount": 743357,
+      "researchMultiplier": 0.7137,
+      "researchBaselineViewCount": 743869,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
-      "rssViewCount": 530828,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z",
+      "rssViewCount": 530902,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "nYYgoHnYdNA",
@@ -935,12 +946,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:41.168Z",
       "formulaVerified": false,
-      "researchMultiplier": 1.2113,
-      "researchBaselineViewCount": 743357,
+      "researchMultiplier": 1.2106,
+      "researchBaselineViewCount": 743869,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
-      "rssViewCount": 900432,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z",
+      "rssViewCount": 900520,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "Jo1tiOS-tVI",
@@ -1009,12 +1020,12 @@
       "scoreSource": "Vidoutliers display",
       "scoreAsOf": "2026-12-02T08:25:41.290Z",
       "formulaVerified": false,
-      "researchMultiplier": 0.9939,
-      "researchBaselineViewCount": 743357,
+      "researchMultiplier": 0.9933,
+      "researchBaselineViewCount": 743869,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z",
-      "rssViewCount": 738814,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z",
+      "rssViewCount": 738909,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "crBn4op-DEo",
@@ -1035,12 +1046,12 @@
       "scoreSource": null,
       "scoreAsOf": null,
       "formulaVerified": false,
-      "rssViewCount": 617737,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
-      "researchMultiplier": 0.831,
-      "researchBaselineViewCount": 743357,
+      "rssViewCount": 617837,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
+      "researchMultiplier": 0.8306,
+      "researchBaselineViewCount": 743869,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "fcONg47YVBo",
@@ -1088,11 +1099,11 @@
       "scoreAsOf": null,
       "formulaVerified": false,
       "rssViewCount": 1053,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
       "researchMultiplier": 0.696,
       "researchBaselineViewCount": 1513,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "ZCCHV9pEOcg",
@@ -1114,11 +1125,11 @@
       "scoreAsOf": null,
       "formulaVerified": false,
       "rssViewCount": 350,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
       "researchMultiplier": 0.2313,
       "researchBaselineViewCount": 1513,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "ylMeffVmdxg",
@@ -1140,11 +1151,11 @@
       "scoreAsOf": null,
       "formulaVerified": false,
       "rssViewCount": 2951,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
       "researchMultiplier": 1.9504,
       "researchBaselineViewCount": 1513,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "bS0duHwia84",
@@ -1166,11 +1177,11 @@
       "scoreAsOf": null,
       "formulaVerified": false,
       "rssViewCount": 1513,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
       "researchMultiplier": 1,
       "researchBaselineViewCount": 1513,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "LucENseXMWo",
@@ -1192,11 +1203,11 @@
       "scoreAsOf": null,
       "formulaVerified": false,
       "rssViewCount": 597,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
       "researchMultiplier": 0.3946,
       "researchBaselineViewCount": 1513,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "SZ_QTTRwIQ0",
@@ -1218,11 +1229,11 @@
       "scoreAsOf": null,
       "formulaVerified": false,
       "rssViewCount": 1751,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
       "researchMultiplier": 1.1573,
       "researchBaselineViewCount": 1513,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "piFJ6IHHYDw",
@@ -1244,11 +1255,11 @@
       "scoreAsOf": null,
       "formulaVerified": false,
       "rssViewCount": 3539,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
       "researchMultiplier": 2.3391,
       "researchBaselineViewCount": 1513,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "dSkrNQPkwA8",
@@ -1270,11 +1281,11 @@
       "scoreAsOf": null,
       "formulaVerified": false,
       "rssViewCount": 4709,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
       "researchMultiplier": 3.1124,
       "researchBaselineViewCount": 1513,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "WDNiJCYcc8s",
@@ -1296,11 +1307,11 @@
       "scoreAsOf": null,
       "formulaVerified": false,
       "rssViewCount": 1831,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
       "researchMultiplier": 1.2102,
       "researchBaselineViewCount": 1513,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "a9EkjXbNHgA",
@@ -1322,11 +1333,11 @@
       "scoreAsOf": null,
       "formulaVerified": false,
       "rssViewCount": 1574,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
       "researchMultiplier": 1.0403,
       "researchBaselineViewCount": 1513,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "Hsc-kNHg2X8",
@@ -1347,12 +1358,12 @@
       "scoreSource": null,
       "scoreAsOf": null,
       "formulaVerified": false,
-      "rssViewCount": 1991,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
-      "researchMultiplier": 1.3159,
+      "rssViewCount": 1992,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
+      "researchMultiplier": 1.3166,
       "researchBaselineViewCount": 1513,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "lcUfYTE_skk",
@@ -1374,11 +1385,11 @@
       "scoreAsOf": null,
       "formulaVerified": false,
       "rssViewCount": 1294,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
       "researchMultiplier": 0.8553,
       "researchBaselineViewCount": 1513,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "qkUQszEo-pI",
@@ -1400,11 +1411,11 @@
       "scoreAsOf": null,
       "formulaVerified": false,
       "rssViewCount": 177,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
       "researchMultiplier": 0.117,
       "researchBaselineViewCount": 1513,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "I8T3xJ_3XKU",
@@ -1426,11 +1437,11 @@
       "scoreAsOf": null,
       "formulaVerified": false,
       "rssViewCount": 247,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
       "researchMultiplier": 0.1633,
       "researchBaselineViewCount": 1513,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "JqlEVBdFIx4",
@@ -1452,11 +1463,11 @@
       "scoreAsOf": null,
       "formulaVerified": false,
       "rssViewCount": 657,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
       "researchMultiplier": 0.4342,
       "researchBaselineViewCount": 1513,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "jZS_Ykpuavc",
@@ -1503,12 +1514,12 @@
       "scoreSource": null,
       "scoreAsOf": null,
       "formulaVerified": false,
-      "rssViewCount": 2677,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
-      "researchMultiplier": 0.355,
-      "researchBaselineViewCount": 7540,
+      "rssViewCount": 2703,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
+      "researchMultiplier": 0.2942,
+      "researchBaselineViewCount": 9189,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "8TG4DnLZc0E",
@@ -1529,12 +1540,12 @@
       "scoreSource": null,
       "scoreAsOf": null,
       "formulaVerified": false,
-      "rssViewCount": 200557,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
-      "researchMultiplier": 26.5991,
-      "researchBaselineViewCount": 7540,
+      "rssViewCount": 201039,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
+      "researchMultiplier": 21.8782,
+      "researchBaselineViewCount": 9189,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "sPvO2m0zuCs",
@@ -1555,12 +1566,12 @@
       "scoreSource": null,
       "scoreAsOf": null,
       "formulaVerified": false,
-      "rssViewCount": 2956,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
-      "researchMultiplier": 0.392,
-      "researchBaselineViewCount": 7540,
+      "rssViewCount": 2957,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
+      "researchMultiplier": 0.3218,
+      "researchBaselineViewCount": 9189,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "G3Us1yJb8tc",
@@ -1581,12 +1592,12 @@
       "scoreSource": null,
       "scoreAsOf": null,
       "formulaVerified": false,
-      "rssViewCount": 7540,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
-      "researchMultiplier": 1,
-      "researchBaselineViewCount": 7540,
+      "rssViewCount": 7543,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
+      "researchMultiplier": 0.8209,
+      "researchBaselineViewCount": 9189,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "VUc0rKI8wzs",
@@ -1607,12 +1618,12 @@
       "scoreSource": null,
       "scoreAsOf": null,
       "formulaVerified": false,
-      "rssViewCount": 361543,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
-      "researchMultiplier": 47.95,
-      "researchBaselineViewCount": 7540,
+      "rssViewCount": 362331,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
+      "researchMultiplier": 39.431,
+      "researchBaselineViewCount": 9189,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "-t2vqtJMFXI",
@@ -1633,12 +1644,12 @@
       "scoreSource": null,
       "scoreAsOf": null,
       "formulaVerified": false,
-      "rssViewCount": 3105,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
-      "researchMultiplier": 0.4118,
-      "researchBaselineViewCount": 7540,
+      "rssViewCount": 3107,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
+      "researchMultiplier": 0.3381,
+      "researchBaselineViewCount": 9189,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "hkEjuqkF3lk",
@@ -1659,12 +1670,12 @@
       "scoreSource": null,
       "scoreAsOf": null,
       "formulaVerified": false,
-      "rssViewCount": 5001,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
-      "researchMultiplier": 0.6633,
-      "researchBaselineViewCount": 7540,
+      "rssViewCount": 5003,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
+      "researchMultiplier": 0.5445,
+      "researchBaselineViewCount": 9189,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "_WDbBvGz_H8",
@@ -1685,12 +1696,12 @@
       "scoreSource": null,
       "scoreAsOf": null,
       "formulaVerified": false,
-      "rssViewCount": 228013,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
-      "researchMultiplier": 30.2405,
-      "researchBaselineViewCount": 7540,
+      "rssViewCount": 228222,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
+      "researchMultiplier": 24.8364,
+      "researchBaselineViewCount": 9189,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "fFEKr2VK1EU",
@@ -1712,11 +1723,11 @@
       "scoreAsOf": null,
       "formulaVerified": false,
       "rssViewCount": 250169,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
-      "researchMultiplier": 33.1789,
-      "researchBaselineViewCount": 7540,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
+      "researchMultiplier": 27.2248,
+      "researchBaselineViewCount": 9189,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "h3Fs4D9j6hs",
@@ -1737,12 +1748,12 @@
       "scoreSource": null,
       "scoreAsOf": null,
       "formulaVerified": false,
-      "rssViewCount": 4942,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
-      "researchMultiplier": 0.6554,
-      "researchBaselineViewCount": 7540,
+      "rssViewCount": 4948,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
+      "researchMultiplier": 0.5385,
+      "researchBaselineViewCount": 9189,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "izFKaBx4YlI",
@@ -1763,12 +1774,12 @@
       "scoreSource": null,
       "scoreAsOf": null,
       "formulaVerified": false,
-      "rssViewCount": 9185,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
-      "researchMultiplier": 1.2182,
-      "researchBaselineViewCount": 7540,
+      "rssViewCount": 9189,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
+      "researchMultiplier": 1,
+      "researchBaselineViewCount": 9189,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "sz7YcH1y30k",
@@ -1789,12 +1800,12 @@
       "scoreSource": null,
       "scoreAsOf": null,
       "formulaVerified": false,
-      "rssViewCount": 316672,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
-      "researchMultiplier": 41.9989,
-      "researchBaselineViewCount": 7540,
+      "rssViewCount": 316728,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
+      "researchMultiplier": 34.4682,
+      "researchBaselineViewCount": 9189,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "Sc8MbbWv31o",
@@ -1816,11 +1827,11 @@
       "scoreAsOf": null,
       "formulaVerified": false,
       "rssViewCount": 4427,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
-      "researchMultiplier": 0.5871,
-      "researchBaselineViewCount": 7540,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
+      "researchMultiplier": 0.4818,
+      "researchBaselineViewCount": 9189,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "Xqnh-lY7c-o",
@@ -1893,12 +1904,12 @@
       "scoreSource": null,
       "scoreAsOf": null,
       "formulaVerified": false,
-      "rssViewCount": 471529,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
-      "researchMultiplier": 0.6343,
-      "researchBaselineViewCount": 743357,
+      "rssViewCount": 494368,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
+      "researchMultiplier": 0.6646,
+      "researchBaselineViewCount": 743869,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "OTwFQBJwEto",
@@ -1919,12 +1930,12 @@
       "scoreSource": null,
       "scoreAsOf": null,
       "formulaVerified": false,
-      "rssViewCount": 2397,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
-      "researchMultiplier": 0.0245,
-      "researchBaselineViewCount": 97697,
+      "rssViewCount": 4697,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
+      "researchMultiplier": 0.0481,
+      "researchBaselineViewCount": 97698,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "lyPgJmiyMLU",
@@ -1945,12 +1956,12 @@
       "scoreSource": null,
       "scoreAsOf": null,
       "formulaVerified": false,
-      "rssViewCount": 5155,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
-      "researchMultiplier": 0.6837,
-      "researchBaselineViewCount": 7540,
+      "rssViewCount": 15285,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
+      "researchMultiplier": 1.6634,
+      "researchBaselineViewCount": 9189,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
     },
     {
       "id": "79eCeF8Uzuc",
@@ -1971,12 +1982,402 @@
       "scoreSource": null,
       "scoreAsOf": null,
       "formulaVerified": false,
-      "rssViewCount": 12482,
-      "rssCheckedAt": "2026-12-04T11:29:55.902Z",
-      "researchMultiplier": 1.6554,
-      "researchBaselineViewCount": 7540,
+      "rssViewCount": 15639,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
+      "researchMultiplier": 1.7019,
+      "researchBaselineViewCount": 9189,
       "researchSampleSize": 15,
-      "researchScoreAsOf": "2026-12-04T11:29:55.902Z"
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
+    },
+    {
+      "id": "ktQlyn83HHU",
+      "title": "친화력 만렙😳💯런던 어학연수 첫수업부터 인싸되는 방법.zip🇬🇧(ft. 외국인 친구들🌈)",
+      "channelId": "yt-87a5e9b7aa60b48639dca1d7",
+      "youtubeUrl": "https://www.youtube.com/watch?v=ktQlyn83HHU",
+      "thumbnail": "https://i.ytimg.com/vi/ktQlyn83HHU/hqdefault.jpg",
+      "providerMultiplier": null,
+      "providerViewsDisplay": null,
+      "publishedAt": "2026-11-30T14:00:39+00:00",
+      "publishedRelativeAtCapture": null,
+      "sourceOrder": 74,
+      "format": "unknown",
+      "durationSeconds": null,
+      "isLiveContent": null,
+      "youtubeViewCountAtCheck": null,
+      "youtubeMetadataCheckedAt": null,
+      "scoreSource": null,
+      "scoreAsOf": null,
+      "formulaVerified": false,
+      "rssViewCount": 81624,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
+      "researchMultiplier": 1.4423,
+      "researchBaselineViewCount": 56593,
+      "researchSampleSize": 15,
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
+    },
+    {
+      "id": "C0m9pcWNBmE",
+      "title": "영국으로 떠나요🛫🇬🇧 런던 1주일 어학연수 출국 브이로그 1편🤓 (ft. 구독자이벤트🎁)",
+      "channelId": "yt-87a5e9b7aa60b48639dca1d7",
+      "youtubeUrl": "https://www.youtube.com/watch?v=C0m9pcWNBmE",
+      "thumbnail": "https://i.ytimg.com/vi/C0m9pcWNBmE/hqdefault.jpg",
+      "providerMultiplier": null,
+      "providerViewsDisplay": null,
+      "publishedAt": "2026-11-28T13:36:16+00:00",
+      "publishedRelativeAtCapture": null,
+      "sourceOrder": 75,
+      "format": "unknown",
+      "durationSeconds": null,
+      "isLiveContent": null,
+      "youtubeViewCountAtCheck": null,
+      "youtubeMetadataCheckedAt": null,
+      "scoreSource": null,
+      "scoreAsOf": null,
+      "formulaVerified": false,
+      "rssViewCount": 53183,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
+      "researchMultiplier": 0.9397,
+      "researchBaselineViewCount": 56593,
+      "researchSampleSize": 15,
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
+    },
+    {
+      "id": "3sf4JtsOkhQ",
+      "title": "위스키 본고장🥃🏴󠁧󠁢󠁳󠁣󠁴󠁿스코틀랜드 1박2일 위스키 여행 브이로그✨(ft. 남프랑스 와인🇫🇷)",
+      "channelId": "yt-87a5e9b7aa60b48639dca1d7",
+      "youtubeUrl": "https://www.youtube.com/watch?v=3sf4JtsOkhQ",
+      "thumbnail": "https://i.ytimg.com/vi/3sf4JtsOkhQ/hqdefault.jpg",
+      "providerMultiplier": null,
+      "providerViewsDisplay": null,
+      "publishedAt": "2026-11-27T16:30:25+00:00",
+      "publishedRelativeAtCapture": null,
+      "sourceOrder": 76,
+      "format": "unknown",
+      "durationSeconds": null,
+      "isLiveContent": null,
+      "youtubeViewCountAtCheck": null,
+      "youtubeMetadataCheckedAt": null,
+      "scoreSource": null,
+      "scoreAsOf": null,
+      "formulaVerified": false,
+      "rssViewCount": 53378,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
+      "researchMultiplier": 0.9432,
+      "researchBaselineViewCount": 56593,
+      "researchSampleSize": 15,
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
+    },
+    {
+      "id": "nJnZe0fKIec",
+      "title": "진짜 역대급🔥🇨🇳한국인 후기 1도없는 중국 항저우 초럭셔리 호텔 대공개✨(ft. 절대후회❌)",
+      "channelId": "yt-87a5e9b7aa60b48639dca1d7",
+      "youtubeUrl": "https://www.youtube.com/watch?v=nJnZe0fKIec",
+      "thumbnail": "https://i.ytimg.com/vi/nJnZe0fKIec/hqdefault.jpg",
+      "providerMultiplier": null,
+      "providerViewsDisplay": null,
+      "publishedAt": "2026-11-13T13:01:44+00:00",
+      "publishedRelativeAtCapture": null,
+      "sourceOrder": 77,
+      "format": "unknown",
+      "durationSeconds": null,
+      "isLiveContent": null,
+      "youtubeViewCountAtCheck": null,
+      "youtubeMetadataCheckedAt": null,
+      "scoreSource": null,
+      "scoreAsOf": null,
+      "formulaVerified": false,
+      "rssViewCount": 60960,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
+      "researchMultiplier": 1.0772,
+      "researchBaselineViewCount": 56593,
+      "researchSampleSize": 15,
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
+    },
+    {
+      "id": "YLsXVwNxuRQ",
+      "title": "런던만 5번째🫅🏻🇬🇧 한국인은 잘 모르는 런던 가성비 호텔부터 숨겨진 카페&맛집 BEST5🥇(ft. 구독자이벤트)",
+      "channelId": "yt-87a5e9b7aa60b48639dca1d7",
+      "youtubeUrl": "https://www.youtube.com/watch?v=YLsXVwNxuRQ",
+      "thumbnail": "https://i.ytimg.com/vi/YLsXVwNxuRQ/hqdefault.jpg",
+      "providerMultiplier": null,
+      "providerViewsDisplay": null,
+      "publishedAt": "2026-11-12T12:56:27+00:00",
+      "publishedRelativeAtCapture": null,
+      "sourceOrder": 78,
+      "format": "unknown",
+      "durationSeconds": null,
+      "isLiveContent": null,
+      "youtubeViewCountAtCheck": null,
+      "youtubeMetadataCheckedAt": null,
+      "scoreSource": null,
+      "scoreAsOf": null,
+      "formulaVerified": false,
+      "rssViewCount": 52078,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
+      "researchMultiplier": 0.9202,
+      "researchBaselineViewCount": 56593,
+      "researchSampleSize": 15,
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
+    },
+    {
+      "id": "k0OY8UHIL2w",
+      "title": "역대급 입소문🔥🇬🇧버진애틀랜틱 어퍼클래스vs프리미엄석 비교🛫✨ (B787-9 인천-런던)",
+      "channelId": "yt-87a5e9b7aa60b48639dca1d7",
+      "youtubeUrl": "https://www.youtube.com/watch?v=k0OY8UHIL2w",
+      "thumbnail": "https://i.ytimg.com/vi/k0OY8UHIL2w/hqdefault.jpg",
+      "providerMultiplier": null,
+      "providerViewsDisplay": null,
+      "publishedAt": "2026-10-27T13:00:50+00:00",
+      "publishedRelativeAtCapture": null,
+      "sourceOrder": 79,
+      "format": "unknown",
+      "durationSeconds": null,
+      "isLiveContent": null,
+      "youtubeViewCountAtCheck": null,
+      "youtubeMetadataCheckedAt": null,
+      "scoreSource": null,
+      "scoreAsOf": null,
+      "formulaVerified": false,
+      "rssViewCount": 61892,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
+      "researchMultiplier": 1.0936,
+      "researchBaselineViewCount": 56593,
+      "researchSampleSize": 15,
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
+    },
+    {
+      "id": "zciMMwkAnbg",
+      "title": "귀족 집초대?🦢🏰 한국인은 모르는 에든버러 왕실 분위기 맛집&카페 BEST5✨🏴󠁧󠁢󠁳󠁣󠁴󠁿",
+      "channelId": "yt-87a5e9b7aa60b48639dca1d7",
+      "youtubeUrl": "https://www.youtube.com/watch?v=zciMMwkAnbg",
+      "thumbnail": "https://i.ytimg.com/vi/zciMMwkAnbg/hqdefault.jpg",
+      "providerMultiplier": null,
+      "providerViewsDisplay": null,
+      "publishedAt": "2026-10-25T13:16:12+00:00",
+      "publishedRelativeAtCapture": null,
+      "sourceOrder": 80,
+      "format": "unknown",
+      "durationSeconds": null,
+      "isLiveContent": null,
+      "youtubeViewCountAtCheck": null,
+      "youtubeMetadataCheckedAt": null,
+      "scoreSource": null,
+      "scoreAsOf": null,
+      "formulaVerified": false,
+      "rssViewCount": 53662,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
+      "researchMultiplier": 0.9482,
+      "researchBaselineViewCount": 56593,
+      "researchSampleSize": 15,
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
+    },
+    {
+      "id": "8WKIgb3AiKM",
+      "title": "오사카 여기어디야?🤩🍡한국인은 잘모르는 오사카 카페&맛집 BEST5🍧🇯🇵 (ft. 후회안함⚡️)",
+      "channelId": "yt-87a5e9b7aa60b48639dca1d7",
+      "youtubeUrl": "https://www.youtube.com/watch?v=8WKIgb3AiKM",
+      "thumbnail": "https://i.ytimg.com/vi/8WKIgb3AiKM/hqdefault.jpg",
+      "providerMultiplier": null,
+      "providerViewsDisplay": null,
+      "publishedAt": "2026-10-19T14:49:24+00:00",
+      "publishedRelativeAtCapture": null,
+      "sourceOrder": 81,
+      "format": "unknown",
+      "durationSeconds": null,
+      "isLiveContent": null,
+      "youtubeViewCountAtCheck": null,
+      "youtubeMetadataCheckedAt": null,
+      "scoreSource": null,
+      "scoreAsOf": null,
+      "formulaVerified": false,
+      "rssViewCount": 104316,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
+      "researchMultiplier": 1.8433,
+      "researchBaselineViewCount": 56593,
+      "researchSampleSize": 15,
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
+    },
+    {
+      "id": "NVunNe8QA08",
+      "title": "역대급 객실뷰🏙️🇹🇭올해 생긴 방콕 초신상 럭셔리 호텔 VLOG🌷 (ft. 안다즈방콕)",
+      "channelId": "yt-87a5e9b7aa60b48639dca1d7",
+      "youtubeUrl": "https://www.youtube.com/watch?v=NVunNe8QA08",
+      "thumbnail": "https://i.ytimg.com/vi/NVunNe8QA08/hqdefault.jpg",
+      "providerMultiplier": null,
+      "providerViewsDisplay": null,
+      "publishedAt": "2026-10-14T14:44:21+00:00",
+      "publishedRelativeAtCapture": null,
+      "sourceOrder": 82,
+      "format": "unknown",
+      "durationSeconds": null,
+      "isLiveContent": null,
+      "youtubeViewCountAtCheck": null,
+      "youtubeMetadataCheckedAt": null,
+      "scoreSource": null,
+      "scoreAsOf": null,
+      "formulaVerified": false,
+      "rssViewCount": 56593,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
+      "researchMultiplier": 1,
+      "researchBaselineViewCount": 56593,
+      "researchSampleSize": 15,
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
+    },
+    {
+      "id": "fUPt8tV0K8k",
+      "title": "미슐랭 기내식🍽️🇫🇷에어프랑스 비즈니스 스위트 13시간 VLOG✈️(ft. 일등석인줄😳)",
+      "channelId": "yt-87a5e9b7aa60b48639dca1d7",
+      "youtubeUrl": "https://www.youtube.com/watch?v=fUPt8tV0K8k",
+      "thumbnail": "https://i.ytimg.com/vi/fUPt8tV0K8k/hqdefault.jpg",
+      "providerMultiplier": null,
+      "providerViewsDisplay": null,
+      "publishedAt": "2026-10-11T15:05:24+00:00",
+      "publishedRelativeAtCapture": null,
+      "sourceOrder": 83,
+      "format": "unknown",
+      "durationSeconds": null,
+      "isLiveContent": null,
+      "youtubeViewCountAtCheck": null,
+      "youtubeMetadataCheckedAt": null,
+      "scoreSource": null,
+      "scoreAsOf": null,
+      "formulaVerified": false,
+      "rssViewCount": 53892,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
+      "researchMultiplier": 0.9523,
+      "researchBaselineViewCount": 56593,
+      "researchSampleSize": 15,
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
+    },
+    {
+      "id": "lORCoG0HJEc",
+      "title": "세계1위 호텔 등극🥇 오사카성이 눈앞에 보이는 오사카 파티나 호텔 브이로그🇯🇵(ft. 초럭셔리 호텔 탄생🥂)",
+      "channelId": "yt-87a5e9b7aa60b48639dca1d7",
+      "youtubeUrl": "https://www.youtube.com/watch?v=lORCoG0HJEc",
+      "thumbnail": "https://i.ytimg.com/vi/lORCoG0HJEc/hqdefault.jpg",
+      "providerMultiplier": null,
+      "providerViewsDisplay": null,
+      "publishedAt": "2026-10-04T14:58:29+00:00",
+      "publishedRelativeAtCapture": null,
+      "sourceOrder": 84,
+      "format": "unknown",
+      "durationSeconds": null,
+      "isLiveContent": null,
+      "youtubeViewCountAtCheck": null,
+      "youtubeMetadataCheckedAt": null,
+      "scoreSource": null,
+      "scoreAsOf": null,
+      "formulaVerified": false,
+      "rssViewCount": 55179,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
+      "researchMultiplier": 0.975,
+      "researchBaselineViewCount": 56593,
+      "researchSampleSize": 15,
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
+    },
+    {
+      "id": "GVwj1uNNNm8",
+      "title": "역대급 인피니티풀🌊🏖️ 중국 하이난 초럭셔리 호텔 로즈우드 싼야 브이로그✨(ft. 대륙의 하와이☀️)",
+      "channelId": "yt-87a5e9b7aa60b48639dca1d7",
+      "youtubeUrl": "https://www.youtube.com/watch?v=GVwj1uNNNm8",
+      "thumbnail": "https://i.ytimg.com/vi/GVwj1uNNNm8/hqdefault.jpg",
+      "providerMultiplier": null,
+      "providerViewsDisplay": null,
+      "publishedAt": "2026-09-20T13:19:16+00:00",
+      "publishedRelativeAtCapture": null,
+      "sourceOrder": 85,
+      "format": "unknown",
+      "durationSeconds": null,
+      "isLiveContent": null,
+      "youtubeViewCountAtCheck": null,
+      "youtubeMetadataCheckedAt": null,
+      "scoreSource": null,
+      "scoreAsOf": null,
+      "formulaVerified": false,
+      "rssViewCount": 62083,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
+      "researchMultiplier": 1.097,
+      "researchBaselineViewCount": 56593,
+      "researchSampleSize": 15,
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
+    },
+    {
+      "id": "TLY76oK7t7U",
+      "title": "할말하않..😤💢중국 산동항공 고속버스(?) 비즈니스석 탑승 브이로그🛫(ft. 봉투 기내식🤯)",
+      "channelId": "yt-87a5e9b7aa60b48639dca1d7",
+      "youtubeUrl": "https://www.youtube.com/watch?v=TLY76oK7t7U",
+      "thumbnail": "https://i.ytimg.com/vi/TLY76oK7t7U/hqdefault.jpg",
+      "providerMultiplier": null,
+      "providerViewsDisplay": null,
+      "publishedAt": "2026-09-17T13:50:42+00:00",
+      "publishedRelativeAtCapture": null,
+      "sourceOrder": 86,
+      "format": "unknown",
+      "durationSeconds": null,
+      "isLiveContent": null,
+      "youtubeViewCountAtCheck": null,
+      "youtubeMetadataCheckedAt": null,
+      "scoreSource": null,
+      "scoreAsOf": null,
+      "formulaVerified": false,
+      "rssViewCount": 49439,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
+      "researchMultiplier": 0.8736,
+      "researchBaselineViewCount": 56593,
+      "researchSampleSize": 15,
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
+    },
+    {
+      "id": "NXtG2oFWEF4",
+      "title": "대륙의 섬🏝️🇨🇳중국 하이난 싼야 여행 드라이브코스 BEST5🚗🩵(ft. 여긴 꼭가봐😉)",
+      "channelId": "yt-87a5e9b7aa60b48639dca1d7",
+      "youtubeUrl": "https://www.youtube.com/watch?v=NXtG2oFWEF4",
+      "thumbnail": "https://i.ytimg.com/vi/NXtG2oFWEF4/hqdefault.jpg",
+      "providerMultiplier": null,
+      "providerViewsDisplay": null,
+      "publishedAt": "2026-09-16T12:51:06+00:00",
+      "publishedRelativeAtCapture": null,
+      "sourceOrder": 87,
+      "format": "unknown",
+      "durationSeconds": null,
+      "isLiveContent": null,
+      "youtubeViewCountAtCheck": null,
+      "youtubeMetadataCheckedAt": null,
+      "scoreSource": null,
+      "scoreAsOf": null,
+      "formulaVerified": false,
+      "rssViewCount": 61036,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
+      "researchMultiplier": 1.0785,
+      "researchBaselineViewCount": 56593,
+      "researchSampleSize": 15,
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
+    },
+    {
+      "id": "o12_oS6U3cg",
+      "title": "중국판 하와이🇨🇳🏝️하이난 대륙의 호캉스 경험해보기✨(ft. 세계최대 에디션호텔😵)",
+      "channelId": "yt-87a5e9b7aa60b48639dca1d7",
+      "youtubeUrl": "https://www.youtube.com/watch?v=o12_oS6U3cg",
+      "thumbnail": "https://i.ytimg.com/vi/o12_oS6U3cg/hqdefault.jpg",
+      "providerMultiplier": null,
+      "providerViewsDisplay": null,
+      "publishedAt": "2026-08-30T14:21:27+00:00",
+      "publishedRelativeAtCapture": null,
+      "sourceOrder": 88,
+      "format": "unknown",
+      "durationSeconds": null,
+      "isLiveContent": null,
+      "youtubeViewCountAtCheck": null,
+      "youtubeMetadataCheckedAt": null,
+      "scoreSource": null,
+      "scoreAsOf": null,
+      "formulaVerified": false,
+      "rssViewCount": 63016,
+      "rssCheckedAt": "2026-12-04T14:45:44.948Z",
+      "researchMultiplier": 1.1135,
+      "researchBaselineViewCount": 56593,
+      "researchSampleSize": 15,
+      "researchScoreAsOf": "2026-12-04T14:45:44.948Z"
     }
   ],
   "taxonomy": {
@@ -2865,32 +3266,38 @@
     "timezone": "Asia/Seoul",
     "scheduleLabel": "매주 월요일 오전 9:50",
     "workflowUrl": "https://github.com/killbin13/hyorang-topic-board/actions/workflows/refresh.yml",
-    "lastAttemptAt": "2026-12-04T11:29:55.902Z",
-    "lastSuccessfulAt": "2026-12-04T11:29:55.902Z",
+    "lastAttemptAt": "2026-12-04T14:45:44.948Z",
+    "lastSuccessfulAt": "2026-12-04T14:45:44.948Z",
     "status": "success",
     "channels": [
       {
         "id": "gsaegi",
         "status": "success",
-        "fetchedAt": "2026-12-04T11:29:55.902Z",
+        "fetchedAt": "2026-12-04T14:45:44.948Z",
         "entryCount": 15
       },
       {
         "id": "dragonizi",
         "status": "success",
-        "fetchedAt": "2026-12-04T11:29:55.902Z",
+        "fetchedAt": "2026-12-04T14:45:44.948Z",
         "entryCount": 15
       },
       {
         "id": "yt-2cf674272e8669a52b93a74a",
         "status": "success",
-        "fetchedAt": "2026-12-04T11:29:55.902Z",
+        "fetchedAt": "2026-12-04T14:45:44.948Z",
         "entryCount": 15
       },
       {
         "id": "yt-05ecb49aada2a7d81e0283eb",
         "status": "success",
-        "fetchedAt": "2026-12-04T11:29:55.902Z",
+        "fetchedAt": "2026-12-04T14:45:44.948Z",
+        "entryCount": 15
+      },
+      {
+        "id": "yt-87a5e9b7aa60b48639dca1d7",
+        "status": "success",
+        "fetchedAt": "2026-12-04T14:45:44.948Z",
         "entryCount": 15
       }
     ],
@@ -2901,8 +3308,8 @@
       "description": "공식 공개피드 최신 최대15편의 동시 수집 조회수 중앙값 대비. 형식 혼합, 게시 후 경과시간 보정 없음. Vidoutliers 산식 아님."
     },
     "coverage": {
-      "newVideos": 3,
-      "refreshedVideos": 60,
+      "newVideos": 15,
+      "refreshedVideos": 75,
       "retainedVideos": 14
     }
   }

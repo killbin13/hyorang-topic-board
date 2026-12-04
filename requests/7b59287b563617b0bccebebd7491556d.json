@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "requestId": "7b59287b563617b0bccebebd7491556d",
+  "action": "register",
+  "status": "complete",
+  "requestedAt": "2026-12-04T14:45:43.902Z",
+  "completedAt": "2026-12-04T14:45:45.029Z",
+  "issueUrl": "https://github.com/killbin13/hyorang-topic-board/issues/8",
+  "runUrl": "https://github.com/killbin13/hyorang-topic-board/actions/runs/47357332465",
+  "channels": [
+    {
+      "id": "yt-87a5e9b7aa60b48639dca1d7",
+      "name": "초마드 CHOMAD",
+      "handle": "@CHOMAD",
+      "youtubeChannelId": "UCvuwlY4fWkWMuzRkj5MAK9Q",
+      "rssUrl": "https://www.youtube.com/feeds/videos.xml?channel_id=UCvuwlY4fWkWMuzRkj5MAK9Q",
+      "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_kOvt9wOxgQkO09TqXc3oBx6r4alOrnL6sp1gknN-wmnoI=s900-c-k-c0x00ffffff-no-rj",
+      "subscribersDisplay": null,
+      "videoCount": 15,
+      "collectionStatus": "success"
+    }
+  ],
+  "candidates": [],
+  "message": "Public feed collection verified."
+}
