@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "requestId": "3e44fd2b01dbc67c4fb6027d7a9450bd",
+  "action": "register",
+  "status": "complete",
+  "requestedAt": "2026-12-04T14:49:06.776Z",
+  "completedAt": "2026-12-04T14:49:07.777Z",
+  "issueUrl": "https://github.com/killbin13/hyorang-topic-board/issues/12",
+  "runUrl": "https://github.com/killbin13/hyorang-topic-board/actions/runs/47357876775",
+  "channels": [
+    {
+      "id": "yt-836fa1a8d5a5f0ecb90fcc8f",
+      "name": "노마드션 No mad Shaun",
+      "handle": "@NomadShaun",
+      "youtubeChannelId": "UCfCOEG2kjX_x4KAdWX-YUcA",
+      "rssUrl": "https://www.youtube.com/feeds/videos.xml?channel_id=UCfCOEG2kjX_x4KAdWX-YUcA",
+      "avatar": "https://yt3.googleusercontent.com/5_5-hT3xiviYLrpiTdUvXAHNXq0rJDSlrQa6dAsJTILWBSkykh3Coc9wAQALTYxY0ehiVcr7cQ=s900-c-k-c0x00ffffff-no-rj",
+      "subscribersDisplay": null,
+      "videoCount": 15,
+      "collectionStatus": "success"
+    }
+  ],
+  "candidates": [],
+  "message": "Public feed collection verified."
+}
