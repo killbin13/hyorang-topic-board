@@ -137,3 +137,17 @@ test('thumbnail CSS caps cards, uses three wide columns, and centers a smaller z
   assert.match(css,/tai-workbench \.pw-evidence\{display:block;min-width:0;max-width:360px/);
   assert.match(css,/tai-preview-full\{max-width:900px;margin-left:auto;margin-right:auto}/);
 });
+
+
+test('same-scope queued long-form subset stays visibly pending after the current range grows', () => {
+  const extra = {id:'bBcDeFgHiJ2',title:'새 롱폼',format:'long'};
+  const previous = [{id:vid,title:'공개 제목',format:'long'}];
+  const current = [...previous,extra];
+  const subset = Panel.render({scope:'current',jobs:[{status:'queued',snapshot:{scope:'current',rows:previous}}],kind:'needs'}, {currentVideos:current}, wb);
+  assert.match(subset,/이전 범위 1편 분석 대기 중 · 현재 2편으로 범위 변경/);
+  assert.match(subset,/현재 전체 범위의 결과로 표시하거나 재계산하지 않습니다/);
+  const mixed = Panel.render({scope:'current',jobs:[{status:'queued',snapshot:{scope:'current',rows:[...previous,{...extra,format:'short'}]}}],kind:'needs'}, {currentVideos:current}, wb);
+  assert.doesNotMatch(mixed,/이전 범위 2편 분석 대기 중/);
+  const otherScope = Panel.render({scope:'current',jobs:[{status:'processing',snapshot:{scope:'folder',rows:previous}}],kind:'needs'}, {currentVideos:current}, wb);
+  assert.doesNotMatch(otherScope,/이전 범위 1편 분석 진행 중/);
+});
