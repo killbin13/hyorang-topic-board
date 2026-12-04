@@ -40,3 +40,18 @@ for(const [mode,label] of [['research','자체 배수'],['provider','원본 수�
 assert.match(html(),/<p class="pw-kicker">욕망 가설<\/p>/,'category labels are Korean');assert.ok(!html().includes('T00:00:00'),'ISO machine timestamps are not shown verbatim');
 
 const clarityRoot={innerHTML:'',handlers:{},addEventListener(name,fn){this.handlers[name]=fn;},removeEventListener(){},contains(){return true;},querySelector(){return null;}};let contentTransfers=0;const clarityController=workbench.create({root:clarityRoot,engine:{...engine,analyze(){return report();}},getContext:()=>({currentVideos:[],folderVideos:[],channels:[],folderName:'Fixture',scoreMode:'provider'}),onContentAI(){contentTransfers++;}});clarityController.open();assert.match(clarityRoot.innerHTML,/현재 화면: 제목 규칙 분석/);assert.match(clarityRoot.innerHTML,/자료·배수 해석 안내 1개/);assert.ok(!clarityRoot.innerHTML.includes('해석 주의: 제목 자동 규칙'));assert.ok(!clarityRoot.innerHTML.includes('범위·점수·형식 관련 주의'));assert.match(clarityRoot.innerHTML,/Aside AI 자막 분석으로 이동/);clarityRoot.handlers.click({target:{closest:()=>({dataset:{},hasAttribute:n=>n==='data-pw-content-ai'})}});assert.equal(contentTransfers,1);clarityController.destroy();
+
+
+// Thumbnail evidence is opt-in for verified stored combined reports, never for rules/legacy.
+const sourceVideo=evidence({title:'<제목>만',spans:[{start:0,end:4}],thumbnailText:'첫 줄\n<문구>&',thumbnailSpans:[{start:4,end:8}]});
+const sourceReport=report(pattern({evidence:[sourceVideo]}));
+const rangedEngine={segments:(t,spans)=>{
+  const s=spans[0]; return s?[{text:t.slice(0,s.start),matched:false},{text:t.slice(s.start,s.end),matched:true},{text:t.slice(s.end),matched:false}]:[{text:t,matched:false}];
+}};
+const sourceOpts={report:sourceReport,engine:rangedEngine};
+const paired=workbench.renderReport({...sourceOpts,thumbnailEvidence:true});
+assert.match(paired,/<strong class="pw-source-label">원제목<\/strong><mark>&lt;제목&gt;<\/mark>만<\/p>/);
+assert.match(paired,/<strong class="pw-source-label">썸네일 문구<\/strong>첫 줄\n<mark>&lt;문구&gt;<\/mark>&amp;<\/p>/);
+const rules=workbench.renderReport(sourceOpts);
+assert.match(rules,/<mark>&lt;제목&gt;<\/mark>만/);
+assert.doesNotMatch(rules,/원제목|썸네일 문구|&lt;문구&gt;/);

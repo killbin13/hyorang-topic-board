@@ -109,3 +109,152 @@ test('a queued immutable folder snapshot cannot be claimed after catalog-wide me
   assert.equal(api.claim('w'),null);assert.equal(api.jobs()[0].cancelReason,'format-policy');
   assert.deepEqual(api.jobs()[0].snapshot,j.snapshot);
 });
+
+const firstId = 'AAAaaaaaa11', secondId = 'BBBbbbbbb22';
+function pairedResult(secondStatus='unchecked') {
+  const analysis = { ...result(), ...canonicalTitleEngine('gpt-5','openai','openai'), sourceKind: 'youtube-title-thumbnails', summary: 'Exploratory grouping of titles and readable thumbnail phrases.' };
+  analysis.thumbnailReadings = [{videoId:firstId,status:'read',text:'Data:  A better workday!'}, {videoId:secondId,status:secondStatus}];
+  const evidence = analysis.categories.needs[0].evidence;
+  evidence[0].source = 'title';
+  evidence.push({videoId:firstId,source:'thumbnail',quote:'better workday',note:'Exact thumbnail phrase.'});
+  return analysis;
+}
+const titleFixture = () => TitleAI.create({storage:memoryStorage(),getContext:context}).snapshot('current');
+
+test('paired readings preserve exact text, normalize to snapshot order, and keep snapshots and legacy results title-only', () => {
+  const s = titleFixture(), incoming = pairedResult('no-text');
+  incoming.thumbnailReadings[1].text = '';
+  incoming.thumbnailReadings.reverse();
+  const analysis = TitleAI.validateResult(incoming,s);
+  assert.equal(s.sourceKind,'youtube-titles');
+  assert.equal(s.thumbnailReadings,undefined);
+  assert.equal(analysis.sourceKind,'youtube-title-thumbnails');
+  assert.deepEqual(analysis.execution,incoming.execution);
+  assert.deepEqual(analysis.thumbnailReadings,[{videoId:firstId,status:'read',text:'Data:  A better workday!'},{videoId:secondId,status:'no-text'}]);
+  assert.ok(Object.isFrozen(analysis.thumbnailReadings[0]));
+  const legacy = TitleAI.validateResult(result(),s);
+  assert.equal(legacy.sourceKind,'youtube-titles');
+  assert.equal(legacy.thumbnailReadings,undefined);
+  assert.equal(legacy.categories.needs[0].evidence[0].source,undefined);
+  const oldReport = TitleAI.buildReport(s,legacy);
+  assert.equal(oldReport.thumbnailCoverage,undefined);
+  assert.equal(oldReport.categories.needs[0].evidence[0].thumbnailText,undefined);
+});
+
+test('paired result requires one well-formed reading per eligible ID and rejects media and URLs', () => {
+  const s = titleFixture();
+  const rejected = [
+    x => { delete x.thumbnailReadings; },
+    x => { x.thumbnailReadings.pop(); },
+    x => { x.thumbnailReadings.push({videoId:'ZZZzzzzzz33',status:'unchecked'}); },
+    x => { x.thumbnailReadings[1].videoId = firstId; },
+    x => { x.thumbnailReadings[1].videoId = 'ZZZzzzzzz33'; },
+    x => { x.thumbnailReadings[1].status = 'viewed'; },
+    x => { x.thumbnailReadings[1].status = 'constructor'; },
+    x => { x.thumbnailReadings[1].text = 'not directly read'; },
+    x => { x.thumbnailReadings[1].text = null; },
+    x => { delete x.thumbnailReadings[0].text; },
+    x => { x.thumbnailReadings[0].text = ' '.repeat(2); },
+    x => { x.thumbnailReadings[0].text = 'better workday'+'.'.repeat(387); },
+    x => { x.thumbnailReadings[0].image = [42, 99]; },
+    x => { x.thumbnailReadings[0].text += ' https://example.com/image.png'; },
+    x => { x.thumbnailReadings[0].text += ' //example.com/image.png'; },
+    x => { x.thumbnailReadings[0].text += ' data:image/png;base64,AAAA'; },
+    x => { x.summary = 'I watched the video'; }
+  ];
+  for (const mutate of rejected) {
+    const x = pairedResult(); mutate(x);
+    assert.throws(() => TitleAI.validateResult(x,s),undefined,mutate.toString());
+  }
+  const max = pairedResult(); max.thumbnailReadings[0].text = 'better workday'+'.'.repeat(386);
+  assert.equal(TitleAI.validateResult(max,s).thumbnailReadings[0].text.length,400);
+});
+
+test('combined evidence source is explicit; exact quotes match only the appropriate readable material', () => {
+  const s = titleFixture();
+  const rejected = [
+    es => { delete es[0].source; },
+    es => { es[0].source = 'caption'; },
+    es => { es[0].source = 'thumbnail'; },
+    es => { es[1].quote = es[0].quote; },
+    es => { es[1].quote = ' better workday '; },
+    es => { es[1].quote = 'Better workday'; },
+    es => { es[1].videoId = secondId; },
+    es => { es.push({...es[0]}); },
+    es => { es.push({...es[1]}); }
+  ];
+  for (const mutate of rejected) {
+    const x = pairedResult(); mutate(x.categories.needs[0].evidence);
+    assert.throws(() => TitleAI.validateResult(x,s),undefined,mutate.toString());
+  }
+  const legacy = result();
+  legacy.categories.needs[0].evidence[0].source = 'title';
+  assert.doesNotThrow(() => TitleAI.validateResult(legacy,s));
+  legacy.categories.needs[0].evidence[0].source = 'thumbnail';
+  assert.throws(() => TitleAI.validateResult(legacy,s));
+});
+
+test('paired report renders separate spans, counts unique videos, and measures coverage over the full snapshot', () => {
+  const more = ['CCCcccccc33','DDDdddddd44','EEEeeeeee55'];
+  const seed = context();
+  seed.currentVideos.push(...more.map(id => ({id,title:'Extra title',format:'long',channelId:'channel-b'})));
+  const s = TitleAI.create({storage:memoryStorage(),getContext:()=>seed}).snapshot('current');
+  const x = pairedResult('no-text');
+  x.thumbnailReadings.push(...more.map((videoId,i)=>({videoId,status:['unreadable','unavailable','unchecked'][i]})));
+  const group = x.categories.needs[0];
+  x.categories.topics = [{...group,id:'thumbnail-only',evidence:[group.evidence[1]]}];
+  x.categories.titles = [{...group,id:'title-only',evidence:[{videoId:secondId,quote:'small workflow',source:'title'}]}];
+  const analysis = TitleAI.validateResult(x,s), report = TitleAI.buildReport(s,analysis), g = report.categories.needs[0], row = g.evidence[0];
+  assert.deepEqual(report.thumbnailCoverage,{read:1,noText:1,unreadable:1,unavailable:1,unchecked:1});
+  assert.ok(report.warnings.some(w=>w.code==='thumbnail-coverage-incomplete'));
+  assert.deepEqual([report.videoCount,report.channelCount,report.aboveCount,report.unscoredCount],[5,2,1,3]);
+  assert.deepEqual(report.unmatchedIds,more);
+  assert.deepEqual([g.matchedCount,g.channelCount,g.scoredCount,g.aboveCount,g.belowCount,g.unscoredCount,g.matchedMedian,g.otherMedian,g.maxChannelShare],[1,1,1,1,0,0,3,0,1]);
+  assert.equal(g.evidence.length,1);
+  assert.equal(row.title.slice(row.spans[0].start,row.spans[0].end),'better workflow');
+  assert.equal(row.thumbnailText.slice(row.thumbnailSpans[0].start,row.thumbnailSpans[0].end),'better workday');
+  assert.ok(row.note.includes('Exact title phrase.') && row.note.includes('Exact thumbnail phrase.'));
+  assert.ok(g.limitations.some(x=>x.includes('단일 사례')));
+  assert.ok(g.limitations.some(x=>x.includes('제목과 썸네일에서 직접 읽은 일부 문구')));
+  assert.ok(!g.limitations.some(x=>x.includes('제목만으로')));
+  assert.deepEqual(report.categories.topics[0].evidence[0].spans,[]);
+  assert.deepEqual(report.categories.topics[0].evidence[0].thumbnailSpans,row.thumbnailSpans);
+  assert.equal(report.categories.titles[0].evidence[0].thumbnailText,'');
+  assert.deepEqual(report.categories.titles[0].evidence[0].thumbnailSpans,[]);
+  assert.ok(!JSON.stringify(analysis).includes('https:'));
+  assert.ok(Object.isFrozen(report.thumbnailCoverage));
+});
+
+test('explicit same-key refresh respects active jobs, keeps historical output, and prefers the new completion', () => {
+  const storage = memoryStorage(), api = TitleAI.create({storage,getContext:context,now:()=>new Date('2026-01-01T00:00:00Z')});
+  const initial = api.enqueue('current');
+  api.claim('legacy');
+  const previous = api.complete(initial.id,result());
+  assert.equal(api.enqueue('current').id,initial.id);
+  assert.equal(api.enqueue('current',{refreshSources:1}).id,initial.id);
+  const upgrade = api.enqueue('current',{refreshSources:true});
+  assert.notEqual(upgrade.id,initial.id);
+  assert.deepEqual(upgrade.snapshot,initial.snapshot);
+  assert.deepEqual(api.get('current').report,previous.report);
+  assert.equal(api.enqueue('current',{refreshSources:true}).id,upgrade.id);
+  assert.equal(api.enqueue('current').id,upgrade.id);
+  assert.equal(api.claim('new').jobId,upgrade.id);
+  assert.equal(api.enqueue('current',{refreshSources:true}).status,'processing');
+  assert.deepEqual(api.get('current').analysis,previous.analysis);
+  const ready = api.complete(upgrade.id,pairedResult('no-text'));
+  assert.deepEqual(api.get('current').report,ready.report);
+  assert.equal(api.enqueue('current',{refreshSources:true}).id,upgrade.id);
+  assert.deepEqual(api.list(),[previous,ready]);
+});
+
+test('only unchecked and unavailable paired readings permit another deliberate refresh', () => {
+  for (const status of ['unchecked','unavailable','unreadable','no-text']) {
+    const api = TitleAI.create({storage:memoryStorage(),getContext:context});
+    const first = api.enqueue('current'); api.claim('worker');
+    const completed = api.complete(first.id,pairedResult(status));
+    assert.equal(api.enqueue('current').id,first.id);
+    const refresh = api.enqueue('current',{refreshSources:true});
+    assert.equal(refresh.status,['unchecked','unavailable'].includes(status) ? 'queued' : 'completed');
+    assert.deepEqual(api.get('current').report,completed.report);
+  }
+});

@@ -28,3 +28,10 @@
 .tai-panel .tai-preview-card button{margin:0 12px 12px}.tai-panel .tai-preview-full{max-width:900px;margin-left:auto;margin-right:auto}.tai-panel .tai-preview-full figure{margin:10px 0}.tai-panel .tai-preview-full img{display:block;width:100%;max-width:900px;height:auto;aspect-ratio:16/9;object-fit:contain;background:#191b1b}.tai-panel .tai-preview-full figcaption{margin:8px 0;font-weight:650}
 
 .tai-panel .tai-coverage{margin:12px 0;padding:10px 14px;border-left:4px solid #826320;background:#fff6db;color:#433910;overflow-wrap:anywhere}.tai-panel .tai-coverage p{margin:4px 0 0;font-size:13px}
+
+/* Keep stored thumbnail coverage easy to scan at every dialog width. */
+.tai-panel .tai-thumbnail-coverage{margin:12px 0;padding:11px 13px;border:1px solid #d3e1cf;border-left:4px solid #537b49;border-radius:8px;background:#f1f7ef;color:#284525}
+.tai-panel .tai-thumbnail-coverage p{margin:7px 0 0;color:#465345;font-size:12px;line-height:1.5}
+.tai-panel .tai-thumbnail-counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:6px;margin:8px 0 0}
+.tai-panel .tai-thumbnail-counts>div{min-width:0;padding:6px 8px;border:1px solid #dbe6d9;border-radius:5px;background:#fff}
+.tai-panel .tai-thumbnail-counts dt{font-size:12px}.tai-panel .tai-thumbnail-counts dd{margin:3px 0 0;font-weight:750}

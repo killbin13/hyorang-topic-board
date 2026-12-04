@@ -16,7 +16,7 @@ test('pure render escapes stored analysis and exposes actual title-report render
   const h = Panel.render({scope:'current',data:ready,jobs:[],kind:'needs',patternId:'need-safe',evidenceFilter:'all',sort:'score',visible:6}, {currentVideos:[{id:vid,title:'공개 제목',format:'long'}]}, wb);
   assert.match(h, /&lt;요약&gt;/);
   assert.match(h, /결과에 기록된 모델: [^<]*OpenAI/);
-  assert.match(h, /제목 분석 · Aside AI/);
+  assert.match(h, /제목·썸네일 분석 · Aside AI/);
   assert.doesNotMatch(h, /ChatGPT/);
   assert.match(h, /\[<실\]/);
   assert.doesNotMatch(h, /internal-only/);
@@ -36,22 +36,22 @@ test('visible UI hides internal ids while keeping them in data attributes', () =
   assert.match(h, /data-job="secret-job-id"/);
   assert.match(h, /일시중지/);
 });
-test('scope selection, queue snapshot/enqueue, and distinct callbacks work', async () => {
+test('scope selection, explicit combined enqueue, and distinct callbacks work', async () => {
   const root = new Root(), calls=[], seen=[];
-  const api = {get:async scope => scope==='folder'?{...ready,snapshot:{...ready.snapshot,scope:'folder'}}:ready,jobs:async()=>[],snapshot:async scope=>calls.push('snapshot:'+scope),enqueue:async scope=>calls.push('enqueue:'+scope)};
+  const api = {get:async scope => scope==='folder'?{...ready,snapshot:{...ready.snapshot,scope:'folder'}}:ready,jobs:async()=>[],snapshot:async scope=>calls.push('snapshot:'+scope),enqueue:async (scope,options)=>calls.push(['enqueue',scope,options])};
   const c = Panel.create({root,api,workbench:wb,getContext:()=>({currentVideos:[{id:vid,title:'공개 제목',format:'long'}],folderVideos:[{id:vid,title:'공개 제목',format:'long'},{id:'bBcDeFgHiJ2',title:'two',format:'long'}],folderName:'묶음'}),onRuleReference:()=>seen.push('rules'),onContentAI:()=>seen.push('content')});
   await wait();
   await root.handlers.click(target({'data-tai-scope':'folder'}));
   assert.match(root.innerHTML,/폴더 전체 2/);
   await root.handlers.click(target({'data-tai-enqueue':''}));
-  assert.deepEqual(calls,['snapshot:folder','enqueue:folder']);
+  assert.deepEqual(calls,[['enqueue','folder',{refreshSources:true}]]);
   await root.handlers.click(target({'data-tai-rules':''}));
   await root.handlers.click(target({'data-tai-content':''}));
   assert.deepEqual(seen,['rules','content']); c.destroy();
 });
-test('snapshot failure does not claim enqueue success', async () => {
+test('enqueue freeze failure does not claim enqueue success', async () => {
   const root = new Root();
-  const c = Panel.create({root,api:{get:async()=>null,jobs:async()=>[],snapshot:async()=>{throw new Error('too-many-titles');},enqueue:async()=>true},getContext:()=>({currentVideos:[{id:vid,title:'공개 제목',format:'long'}]})});
+  const c = Panel.create({root,api:{get:async()=>null,jobs:async()=>[],enqueue:async()=>{throw new Error('too-many-titles');}},getContext:()=>({currentVideos:[{id:vid,title:'공개 제목',format:'long'}]})});
   await wait(); await root.handlers.click(target({'data-tai-enqueue':''}));
   assert.match(root.innerHTML,/too-many-titles/);
   assert.doesNotMatch(root.innerHTML,/로컬 대기열에 등록했습니다/); c.destroy();
@@ -217,7 +217,7 @@ test('current 21 requests stay current while reading original 22-of-23 folder ev
   const currentVideos=[...videos23.slice(0,20),videos23[22]];let c={...folderContext,currentVideos};
   const scoped=(size)=>{const j=fixture(size);return {...j,snapshot:{...j.snapshot,scope:'current'}};};
   let exact=null,jobs=[sample];
-  const panel=Panel.create({root,workbench:Workbench,getContext:()=>c,api:{get:()=>exact,jobs:()=>jobs,snapshot:s=>writes.push('snapshot:'+s),enqueue:s=>writes.push('enqueue:'+s)}});
+  const panel=Panel.create({root,workbench:Workbench,getContext:()=>c,api:{get:()=>exact,jobs:()=>jobs,snapshot:s=>writes.push('snapshot:'+s),enqueue:(s,options)=>writes.push(['enqueue',s,options])}});
   panel.open();const state=await panel.refresh();
   assert.equal(state.scope,'current');assert.equal(state.data.report,sample.report);
   assert.match(root.innerHTML,/현재 조건 · 제목 21개/);assert.match(root.innerHTML,/표시 중: 저장된 폴더 분석 22편 · 현재 조건 21편과 다름 \/ 현재 폴더 23편 중 추가 1편 미분석/);
@@ -226,7 +226,7 @@ test('current 21 requests stay current while reading original 22-of-23 folder ev
     await root.handlers.click(target({'data-tai-kind':kind}));await root.handlers.click(target({'data-tai-pattern':kind+'-1'}));
     assert.match(root.innerHTML,new RegExp('<h3>'+kind+' synthetic 1</h3>'));assert.match(root.innerHTML,/범위 대비 1 \/ 22/);
   }
-  assert.deepEqual(writes,[]);await root.handlers.click(target({'data-tai-enqueue':''}));assert.deepEqual(writes,['snapshot:current','enqueue:current']);
+  assert.deepEqual(writes,[]);await root.handlers.click(target({'data-tai-enqueue':''}));assert.deepEqual(writes,[['enqueue','current',{refreshSources:true}]]);
   jobs=[sample,scoped(20)];await panel.refresh();assert.equal(state.data,jobs[1]);assert.doesNotMatch(root.innerHTML,/표시 중: 저장된 폴더/);
   c={...folderContext,currentVideos:videos23.slice(0,21)};exact=scoped(21);await panel.refresh();assert.equal(state.data,exact);assert.doesNotMatch(root.innerHTML,/tai-coverage/);
   exact=null;jobs=[sample];
@@ -234,4 +234,43 @@ test('current 21 requests stay current while reading original 22-of-23 folder ev
     c={...folderContext,currentVideos,...patch};await panel.refresh();assert.equal(state.data,null);assert.doesNotMatch(root.innerHTML,/tai-workbench|tai-coverage/);
   }
   panel.destroy();
+});
+
+
+test('the actual combined report renders coverage and marks only the correct source; opening stays read-only', async () => {
+  const title = '원본 <제목> & 설명';
+  const videos = [vid,'bBcDeFgHiJ2','cBcDeFgHiJ3','dBcDeFgHiJ4','eBcDeFgHiJ5'].map((id,i)=>({id,title:i?'다른 제목 '+i:title,format:'long',channelId:'channel'}));
+  const coverage = {read:1,noText:1,unreadable:1,unavailable:1,unchecked:1};
+  const evidence = [{...videos[0],score:2,spans:[{start:3,end:7}],thumbnailText:'사진 <문구> & <script>',thumbnailSpans:[{start:3,end:7},{start:9,end:100}]},{...videos[1],score:1,spans:[],thumbnailText:'',thumbnailSpans:[{start:0,end:3}]}];
+  const combinedReport = {...report,videoCount:5,thumbnailCoverage:coverage,categories:{...report.categories,needs:[{...report.categories.needs[0],matchedCount:2,evidence}]}};
+  const saved = {...ready,analysis:{...ready.analysis,sourceKind:'youtube-title-thumbnails',categories:combinedReport.categories,summary:'저장된 결합 요약'},snapshot:{...ready.snapshot,rows:videos},report:combinedReport};
+  const root=new Root(), writes=[], serialized=JSON.stringify(saved);
+  const panel = Panel.create({root,workbench:Workbench,getContext:()=>({currentVideos:videos,scoreMode:'provider',threshold:1.5}),api:{get:()=>saved,jobs:()=>[],snapshot:()=>writes.push('snapshot'),enqueue:()=>writes.push('enqueue')}});
+  panel.open(); await wait();
+  const h = root.innerHTML;
+  assert.match(h,/저장된 제목·썸네일 보고서/);
+  assert.match(h,/저장된 제목·썸네일 분석/);
+  assert.ok(h.indexOf('썸네일 문구 확인 범위') >= 0 && h.indexOf('썸네일 문구 확인 범위') < h.indexOf('저장된 결합 요약'));
+  for (const label of ['문구 읽음','문구 없음','판독 불가','이미지 확보 불가','미확인']) assert.ok(h.includes('<dt>'+label+'</dt><dd>1편</dd>'));
+  assert.match(h,/‘문구 없음’은 확인한 이미지에서 글자가 발견되지 않은 경우/);
+  assert.match(h,/판독 불가·이미지 확보 불가·미확인은 문구 유무를 판단할 수 없는 경우/);
+  assert.match(h,/<strong class="pw-source-label">원제목<\/strong>원본 <mark>&lt;제목&gt;<\/mark> &amp; 설명<\/p>/);
+  assert.match(h,/<strong class="pw-source-label">썸네일 문구<\/strong>사진 <mark>&lt;문구&gt;<\/mark> &amp; &lt;script&gt;<\/p>/);
+  assert.match(h,/<strong class="pw-source-label">썸네일 문구<\/strong><span class="pw-source-missing">저장된 문구 없음/);
+  assert.doesNotMatch(h,/<script>|<mark>&lt;script&gt;/);
+  assert.equal(JSON.stringify(saved),serialized); assert.deepEqual(writes,[]); panel.destroy();
+  // The report shape alone is not proof that a title-only run assessed thumbnails.
+  const legacy = Panel.render({data:{...saved,analysis:{...saved.analysis,sourceKind:'youtube-titles'}},jobs:[]},{currentVideos:videos},Workbench);
+  assert.match(legacy,/저장된 제목 보고서/);
+  assert.match(legacy,/공개 제목만 분석한 결과입니다. 썸네일 문구는 확인하지 않았습니다/);
+  assert.doesNotMatch(legacy,/tai-thumbnail-coverage|pw-source-label|&lt;문구&gt;|저장된 제목·썸네일 분석/);
+  assert.match(legacy,/원본 <mark>&lt;제목&gt;<\/mark>/);
+});
+
+test('combined coverage stays visible with no patterns and does not invent missing counts', () => {
+  const saved={...ready,analysis:{...ready.analysis,sourceKind:'youtube-title-thumbnails'},report:{...report,categories:{needs:[],topics:[],titles:[]}}};
+  const h=Panel.render({data:saved,jobs:[]},{currentVideos:ready.snapshot.rows},Workbench);
+  assert.match(h,/썸네일 문구 확인 범위/);
+  assert.match(h,/저장된 확인 범위 집계가 없어 문구 확인 여부를 판단할 수 없습니다/);
+  assert.doesNotMatch(h,/<dt>문구 없음<\/dt>|<dd>0편/);
 });
