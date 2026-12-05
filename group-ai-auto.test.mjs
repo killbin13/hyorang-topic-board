@@ -7,19 +7,26 @@ const video = i => ({id:id(i),title:'Public title '+i,channelId:'channel1',views
 const group = (gid,...members) => ({id:gid,name:'SECRET FOLDER',videos:members.map(video)});
 const enable = a => a.configure({enabled:true,routineId:'aside-10-minutes'});
 function fixture(groups=[]) {
-  const f={groups,raw:null,tj:[],cj:[],results:[],payloads:[],batches:[],cancelled:[]};
-  const storage={getItem:k=>{assert.equal(k,auto.KEY);return f.raw;},setItem:(k,v)=>{if(f.failSave)throw Error('quota');f.raw=v;}};
+  const f={groups,raw:null,tj:[],cj:[],results:[],payloads:[],deltaPayloads:[],batches:[],cancelled:[],writeCount:0};
+  const storage={getItem:k=>{assert.equal(k,auto.KEY);return f.raw;},setItem:(k,v)=>{f.writeCount++;if(f.failSave||f.failWriteAt===f.writeCount)throw Error('quota');f.raw=v;}};
   const title={jobs:()=>f.tj,enqueue:g=>{
     f.payloads.push(g);f.onTitleEnqueue?.();if(f.failTitle)throw Error('SECRET TITLE ERROR');
     const key=JSON.stringify(g.videos.map(v=>[v.id,v.title,v.channelId]));
     let j=f.tj.find(x=>x.key===key);if(!j){j={id:'t-'+f.tj.length,status:'queued',key};f.tj.push(j);}return j;
   },cancel:jid=>{f.cancelled.push(jid);f.tj.find(j=>j.id===jid).status='cancelled';}};
+  title.enqueueIncremental=g=>{
+    f.deltaPayloads.push(g);f.onTitleEnqueue?.();if(f.failDeltaAt===f.deltaPayloads.length)throw Error('SECRET DELTA ERROR');
+    assert.ok(g.videos.length>0 && g.videos.length<=60);
+    const job={id:'delta-'+f.tj.length,status:'queued',snapshot:{sourceKind:'youtube-titles',rows:g.videos}};
+    f.tj.push(job);return job;
+  };
   const content={list:()=>f.results,jobs:()=>f.cj,enqueue:ids=>{
     if(f.failContentAt===f.batches.length)throw Error('SECRET CONTENT ERROR');
     assert.ok(ids.length && ids.length<=3);f.batches.push([...ids]);const j={id:'c-'+f.cj.length,status:'queued',entries:ids.map(videoId=>({videoId,status:'queued'}))};f.cj.push(j);f.onContentEnqueue?.();return j;
   }};
   let serial=Promise.resolve(),tick=0;const withLock=fn=>{const x=serial.then(fn);serial=x.catch(()=>{});return x;};
-  f.client=isContentEnabled=>auto.create({storage,title,content,isContentEnabled,getGroups:()=>f.groups,now:()=>1700000000000+(++tick)*1000,withLock});
+  f.client=(isContentEnabled,incrementalTitle=false,adapter=title)=>auto.create({storage,title:adapter,content,isContentEnabled,incrementalTitle,getGroups:()=>f.groups,now:()=>1700000000000+(++tick)*1000,withLock});
+  f.incremental=(contentOn=()=>false)=>f.client(contentOn,true); f.title=title;
   f.a=f.client(); return f;
 }
 const members=f=>f.batches.flat();
@@ -185,4 +192,88 @@ test('invalid v1 and inconsistent v2 states stay read-only; malformed group inpu
   f.raw=good;f.groups[0].videos.push({id:'bad'});await assert.rejects(f.a.sync());assert.equal(f.raw,good);f.groups[0].videos.pop();await f.a.sync();
   const s=JSON.parse(f.raw);s.groups[0].pendingFormatIds=[id(1)];f.raw=JSON.stringify(s);const bad=f.raw;await assert.rejects(f.a.sync(),/read-only/);
   assert.equal(f.raw,bad);assert.equal(f.batches.length+f.payloads.length,0);
+});
+
+const many=(n,from=1)=>Array.from({length:n},(_,i)=>from+i);
+const deltaIds=f=>f.deltaPayloads.map(g=>g.videos.map(v=>v.id));
+function titleHistory(name,status,rows,resultType='youtube-title-thumbnails') {
+  const job={id:name,status,snapshot:{scope:'folder',sourceKind:'youtube-titles',rows}};
+  if (status==='completed') Object.assign(job,{completedAt:'2025-01-01T00:00:00.000Z',analysis:{schemaVersion:1,sourceKind:resultType,summary:'DO NOT COPY'},
+    report:{method:'aside-title-analysis',videoCount:rows.length}});
+  return job;
+}
+test('incremental: >60 historical videos, covered new IDs, and private/unknown/short exclusions',async()=>{
+  const f=fixture([group('big',...many(82))]), a=f.incremental(); enable(a); await a.sync();
+  assert.equal(a.view('big').titleStatus,'baseline'); assert.equal(a.status().errorCount,0);
+  f.tj.push(titleHistory('paired','completed',[as(90,'long')]),titleHistory('legacy','completed',[as(91,'short'),as(92,undefined)],'youtube-titles'),
+    titleHistory('queued','queued',[video(93)]),titleHistory('leased','processing',[video(94)]),titleHistory('held','paused',[video(95)]),
+    titleHistory('unverified','completed',[video(96)],'some-other-source'),titleHistory('private','completed',[{...video(97),private:true}]),
+    titleHistory('duplicate-private','completed',[video(98),{...video(98),visibility:'private'}]));
+  const history=JSON.stringify(f.tj);
+  f.groups[0].videos.push(...many(9,90).map(video),as(99,'short',{durationSeconds:777}),as(100,'unknown'),{...video(101),private:true});
+  await Promise.all([a.sync(),f.incremental().sync()]);
+  assert.deepEqual(deltaIds(f),[[96,97,98].map(id)]);
+  assert.equal(JSON.stringify(f.tj.slice(0,8)),history); assert.deepEqual(f.cancelled,[]); assert.deepEqual(f.batches,[]);
+  assert.equal(a.status().titleDeltaCount,0); assert.equal(a.view('big').memberCount,91); assert.ok(!f.raw.includes('DO NOT COPY'));
+  f.groups[0].videos.find(v=>v.id===id(100)).durationSeconds=181;
+  f.groups[0].videos[0].title='Historical title changed'; f.groups[0].videos.reverse();
+  await a.sync(); await a.sync(); assert.deepEqual(deltaIds(f).at(-1),[id(100)]); assert.equal(f.deltaPayloads.length,2);
+});
+test('incremental: v1 migration still baselines and later resolution of historical unknowns does not backfill',async()=>{
+  const f=fixture([group('a',1)]), a=f.incremental();
+  f.groups[0].videos.push(as(2,'unknown'),as(3,'short')); f.raw=legacyState(legacy([1,2,3]));
+  f.tj.push(titleHistory('old-a','completed',[video(1),as(3,'short')],'youtube-titles'));
+  const history=JSON.stringify(f.tj); await a.sync(); assert.equal(JSON.parse(f.raw).version,2);
+  f.groups[0].videos[1].durationSeconds=181; await a.sync(); assert.equal(JSON.parse(f.raw).version,3);
+  assert.deepEqual(deltaIds(f),[]); assert.equal(JSON.stringify(f.tj),history);
+  f.groups[0].videos.push(as(4,'unknown'));await a.sync();
+  f.groups[0].videos[3].durationSeconds=183;await a.sync(); assert.deepEqual(deltaIds(f),[[id(4)]]);
+});
+test('incremental: v2 adoption preserves a large baseline, and an OFF legacy retry does not replay a folder',async()=>{
+  const f=fixture([group('old',...many(70))]); enable(f.a);
+  assert.equal(f.a.view('old').titleStatus,'scope-too-large');
+  const a=f.incremental(); await a.sync(); assert.equal(a.view('old').titleStatus,'baseline'); assert.deepEqual(deltaIds(f),[]);
+  f.groups[0].videos.push(video(71));await a.sync();assert.deepEqual(deltaIds(f),[[id(71)]]);
+  assert.equal(a.view('old').error,null);assert.equal(f.payloads.length,0);
+  const retry=fixture([group('old',1,2)]), legacyOff=retry.client(()=>false);enable(legacyOff);
+  retry.groups[0].videos.push(video(3)); retry.failTitle=true;await legacyOff.sync();assert.equal(legacyOff.view('old').titleStatus,'retry');
+  const adopted=retry.incremental(); await adopted.sync();assert.deepEqual(deltaIds(retry),[]);assert.deepEqual(retry.batches,[]);
+  retry.groups[0].videos.push(video(4));await adopted.sync();assert.deepEqual(deltaIds(retry),[[id(4)]]);
+});
+test('incremental: split 125 first-channel IDs, resume partial failure, and dedupe other groups and reloads',async()=>{
+  const f=fixture([group('existing',...many(80,500))]), a=f.incremental();enable(a);
+  f.groups[0].videos.push(...many(125).map(video)); f.groups.push(group('other',1,65,125));
+  await a.sync(); assert.deepEqual(deltaIds(f),[many(60).map(id)]); assert.equal(a.status().titleDeltaCount,65);
+  const first=JSON.stringify(f.tj[0]); f.failDeltaAt=2; await f.incremental().sync();
+  assert.equal(a.view('existing').error,'title-queue-error'); assert.equal(a.status().titleDeltaCount,65);
+  f.failDeltaAt=0; await Promise.all([a.sync(),f.incremental().sync()]); await a.sync();
+  assert.deepEqual(deltaIds(f).map(v=>v.length),[60,60,60,5]);
+  assert.deepEqual(f.tj.flatMap(j=>j.snapshot.rows.map(v=>v.id)),many(125).map(id));
+  assert.equal(JSON.stringify(f.tj[0]),first); assert.equal(a.status().pendingTitleCount,3);
+  assert.equal(a.status().titleDeltaCount,0); assert.equal(a.view('existing').error,null); assert.deepEqual(f.cancelled,[]);
+});
+test('incremental: staging or acknowledgement quota errors do not lose remaining IDs or reenqueue success',async()=>{
+  const f=fixture(), a=f.incremental(); enable(a); f.groups.push(group('new',...many(65)));
+  f.failWriteAt=f.writeCount+1; await assert.rejects(a.sync(),/quota/); assert.equal(f.tj.length,0);
+  f.failWriteAt=f.writeCount+2; await assert.rejects(a.sync(),/quota/); assert.equal(f.tj.length,1); assert.equal(a.status().titleDeltaCount,65);
+  f.failWriteAt=0; await f.incremental().sync();
+  assert.deepEqual(deltaIds(f).map(v=>v.length),[60,5]); assert.equal(a.status().titleDeltaCount,0);
+  assert.deepEqual(f.tj.flatMap(j=>j.snapshot.rows.map(v=>v.id)),many(65).map(id));
+});
+test('incremental: missing or non-durable adapters leave explicit retries; legacy enqueue is never used',async()=>{
+  const f=fixture(), missing=f.client(()=>false,true,{jobs:f.title.jobs,enqueue:f.title.enqueue}); enable(missing);
+  f.groups.push(group('new',1,2));await missing.sync();assert.equal(missing.view('new').error,'title-queue-error');
+  assert.equal(missing.status().titleDeltaCount,2); assert.deepEqual(f.payloads,[]); assert.deepEqual(f.cancelled,[]);
+  const nonDurable=f.client(()=>false,true,{jobs:f.title.jobs,enqueueIncremental:()=>({id:'not-persisted',status:'queued'})});
+  await nonDurable.sync(); assert.equal(nonDurable.view('new').error,'title-queue-error'); assert.equal(nonDurable.status().titleDeltaCount,2);
+  await f.incremental().sync();assert.deepEqual(deltaIds(f),[[id(1),id(2)]]);
+});
+test('incremental: OFF is independent of title errors and does not backfill captions',async()=>{
+  let on=true; const f=fixture(), a=f.incremental(()=>on); enable(a);
+  f.cj.push({id:'old-paused',entries:[{videoId:id(999),status:'paused'}]});f.failDeltaAt=1;
+  f.groups.push(group('new',1,2,3,4)); f.onTitleEnqueue=()=>{on=false;};await a.sync();
+  assert.equal(a.status().titleDeltaCount,4); assert.deepEqual(f.batches,[]);
+  on=true;f.onTitleEnqueue=null;await a.sync();assert.deepEqual(deltaIds(f).at(-1),[1,2,3,4].map(id));
+  assert.deepEqual(f.batches,[]);assert.equal(f.cj[0].entries[0].status,'paused');
+  f.groups[0].videos.push(video(5));await a.sync();assert.deepEqual(members(f),[id(5)]);
 });
