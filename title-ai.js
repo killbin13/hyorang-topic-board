@@ -228,6 +228,14 @@
     }
     function enqueue(scope,options){
       var snap=current(scope), r=read(); if(r.corrupt) throw new Error('TitleAI storage is corrupt and is read-only.');
+      // Incremental detector already holds the GroupAI lock and excludes covered IDs.
+      // Append only a freshly validated snapshot: don't change existing jobs during registration.
+      if(options && options.appendIncremental===true){
+        var existingDelta=r.state.jobs.find(function(j){return sameScope(j,snap) && ['queued','processing','paused','completed'].includes(j.status);});
+        if(existingDelta) return freeze(clone(existingDelta));
+        var delta={id:'title-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),status:'queued',createdAt:iso(now),snapshot:snap};
+        r.state.jobs.push(delta);write(r.state);return freeze(clone(delta));
+      }
       var recovered=normalizeLeases(r.state); if(guardPending(r.state)) recovered=true;
       var found=r.state.jobs.find(function(j){return sameScope(j,snap) && (j.status==='queued'||j.status==='processing');});
       if(!found){
