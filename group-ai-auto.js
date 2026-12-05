@@ -20,18 +20,21 @@
   const legacyGroup = id => ({id, memberIds:[], fingerprint:null, attempt:null, lastChangedAt:null, lastAddedCount:0,
     titleJobId:null, titleOwned:false, titleFingerprint:null, titleStatus:'baseline', titleError:null, contentError:null});
   const blank = id => ({...legacyGroup(id), observedIds:[], pendingFormatIds:[]});
+  const deltaGroup = id => ({...blank(id), pendingTitleIds:[], pendingContentIds:[]});
+  const MAX_TITLE_CHUNK = 60;
   const sortedIds = a => Array.isArray(a) && a.length <= MAX_MEMBERS && a.every((v,i) => videoId(v) && (!i || v > a[i-1]));
   function valid(s) {
-    if (!exact(s, Object.keys(fresh())) || ![1,2].includes(s.version) || typeof s.enabled !== 'boolean' || typeof s.initialized !== 'boolean' ||
+    if (!exact(s, Object.keys(fresh())) || ![1,2,3].includes(s.version) || typeof s.enabled !== 'boolean' || typeof s.initialized !== 'boolean' ||
         !nullable(s.routineId, token) || (s.enabled && !(s.routineId && s.initialized)) || !nullable(s.lastSyncedAt, time) ||
         !Array.isArray(s.groups) || s.groups.length > MAX_GROUPS || (!s.initialized && s.groups.length)) return false;
     const ids = new Set(); let size = 0;
     return s.groups.every(r => {
-      if (!exact(r, Object.keys((s.version===1 ? legacyGroup : blank)(''))) || !token(r.id) || ids.has(r.id) || !sortedIds(r.memberIds)) return false;
-      if (s.version===2) {
+      if (!exact(r, Object.keys((s.version===1 ? legacyGroup : s.version===2 ? blank : deltaGroup)(''))) || !token(r.id) || ids.has(r.id) || !sortedIds(r.memberIds)) return false;
+      if (s.version>=2) {
         if (!sortedIds(r.observedIds) || !sortedIds(r.pendingFormatIds)) return false;
         const seen=new Set(r.observedIds), eligible=new Set(r.memberIds);
         if (!r.memberIds.every(id=>seen.has(id)) || !r.pendingFormatIds.every(id=>seen.has(id) && !eligible.has(id))) return false;
+        if (s.version===3 && (r.attempt!==null || ![r.pendingTitleIds,r.pendingContentIds].every(a=>sortedIds(a) && a.every(id=>seen.has(id))))) return false;
       }
       ids.add(r.id); size += s.version===1 ? r.memberIds.length : r.observedIds.length;
       return size <= MAX_MEMBERS &&
@@ -83,19 +86,33 @@
     return groups;
   }
   function titleMode(n) { return !n ? 'empty' : n>60 ? 'scope-too-large' : 'baseline'; }
-  function create({storage,getGroups,title,content,isContentEnabled=()=>true,now=Date.now,withLock=fn=>Promise.resolve().then(fn)}) {
+  function titleResultVerified(j) {
+    // The real TitleAI.complete() writes this result/report pair after evidence validation.
+    // Inspect structural metadata only: no result bodies, quotes or notes enter this detector.
+    return time(j.completedAt) && j.analysis?.schemaVersion===1 &&
+      ['youtube-titles','youtube-title-thumbnails'].includes(j.analysis.sourceKind) &&
+      ['aside-title-analysis','chatgpt-title-analysis'].includes(j.report?.method) &&
+      j.report.videoCount===j.snapshot.rows.length;
+  }
+  function publicTitleRow(v) {
+    return v && videoId(v.id) && typeof v.title==='string' && v.title.trim() &&
+      v.isPrivate!==true && v.private!==true && v.privacyStatus!=='private' && v.visibility!=='private' &&
+      (v.youtubeUrl==null || v.youtubeUrl==='https://www.youtube.com/watch?v='+v.id);
+  }
+  function create({storage,getGroups,title,content,isContentEnabled=()=>true,incrementalTitle=false,now=Date.now,withLock=fn=>Promise.resolve().then(fn)}) {
     const stamp=()=>new Date(now()).toISOString();
     function read() {
       try { const raw=storage.getItem(KEY); if (raw==null) return {raw,s:fresh()};
-        check(typeof raw==='string' && raw.length<=MAX_RAW); const s=JSON.parse(raw); check(valid(s)); return {raw,s};
+        check(typeof raw==='string' && raw.length<=MAX_RAW); const s=JSON.parse(raw); check(valid(s) && (s.version!==3 || incrementalTitle===true)); return {raw,s};
       } catch { throw new Error('Group automation storage is corrupt or unsafe and is read-only.'); }
     }
     function save({raw,s}) {
       check(valid(s)); const next=JSON.stringify(s); check(next.length<=MAX_RAW,'Group automation storage limit exceeded.');
-      check(storage.getItem(KEY)===raw,'Group settings changed during sync; retry.'); storage.setItem(KEY,next);
+      check(storage.getItem(KEY)===raw,'Group settings changed during sync; retry.'); storage.setItem(KEY,next); return next;
     }
     function baseline(id,g,old) {
       const r=blank(id); r.memberIds=g.ids; r.observedIds=g.observedIds; r.fingerprint=g.key; r.titleStatus=titleMode(g.ids.length);
+      if (incrementalTitle===true && r.titleStatus==='scope-too-large') r.titleStatus='baseline';
       if (r.titleStatus==='scope-too-large') r.titleError=r.titleStatus;
       // A prior mixed-format snapshot stays in TitleAI history, but cannot be labeled current.
       if (old && old.titleFingerprint===g.key && old.titleJobId && !old.attempt && !old.titleError && r.titleStatus==='baseline') {
@@ -127,12 +144,32 @@
       return out;
     }
     function titleIndex() { const jobs=title.jobs(); check(Array.isArray(jobs)); return new Map(jobs.map(j=>[j.id,knownStatus(j.status)?j.status:'error'])); }
+    function titleCoverage() {
+      const jobs=title.jobs(); check(Array.isArray(jobs));
+      const covered=new Set(), exactByJob=new Map(), active=new Map();
+      for(const j of jobs) {
+        const snap=j?.snapshot;
+        if (!token(j?.id) || snap?.sourceKind!=='youtube-titles' || !Array.isArray(snap.rows) || !snap.rows.length) continue;
+        const pending=['queued','processing','paused'].includes(j.status);
+        if (!pending && !(j.status==='completed' && titleResultVerified(j))) continue;
+        const ids=new Set(), rejected=new Set();
+        for (const v of snap.rows) {
+          if(publicTitleRow(v)) ids.add(v.id); else if(videoId(v?.id)) rejected.add(v.id);
+        }
+        for (const id of rejected) ids.delete(id);
+        for (const id of ids) covered.add(id);
+        if (pending) active.set(j.id,{status:j.status,ids});
+        if (ids.size===snap.rows.length) exactByJob.set(j.id,{status:j.status,ids});
+      }
+      return {covered,exactByJob,active};
+    }
     function viewOf(r,ids,ti,ci) {
       const t=r.titleStatus==='retry' ? 'retry' : ti.get(r.titleJobId)||r.titleStatus;
       let contentDone=0,contentPending=0,contentUnavailable=0,contentPaused=0;
       for (const id of ids) { const st=ci.get(id); if (st==='verified') contentDone++; else if (st==='unavailable') contentUnavailable++; else if (st==='paused') contentPaused++; else if (st==='queued'||st==='processing') contentPending++; }
       return Object.freeze({memberCount:ids.length,titleJobId:r.titleJobId,titleStatus:t,titleError:r.titleError,error:r.titleError||r.contentError,
-        lastAddedCount:r.lastAddedCount,lastChangedAt:r.lastChangedAt,contentDone,contentPending,contentUnavailable,contentPaused});
+        lastAddedCount:r.lastAddedCount,lastChangedAt:r.lastChangedAt,contentDone,contentPending,contentUnavailable,contentPaused,
+        ...(incrementalTitle===true?{titleDeltaCount:r.pendingTitleIds?.length||0}:{})});
     }
     function stats(s) { return {enabled:s.enabled,initialized:s.initialized,routineId:s.routineId,groupCount:s.groups.length,lastSyncedAt:s.lastSyncedAt,
       pendingTitleCount:0,pendingContentCount:0,pausedCount:0,unavailableCount:0,errorCount:0}; }
@@ -144,6 +181,10 @@
         // A retry intentionally keeps the older committed baseline. Count current pending members, not that baseline.
         const live=s.groups.some(r=>r.attempt) ? groupsFrom(getGroups()) : null;
         for (const r of s.groups) { if(r.titleJobId) jobs.add(r.titleJobId); if(r.titleError||r.contentError) out.errorCount++; for(const id of (r.attempt && live ? live.get(r.id)?.ids || [] : r.memberIds)) ids.add(id); }
+        if (s.version===3) {
+          const titleDelta=new Set(s.groups.flatMap(r=>r.pendingTitleIds)); out.titleDeltaCount=titleDelta.size;
+          for (const [id,j] of titleCoverage().active) if ([...j.ids].some(v=>ids.has(v))) jobs.add(id);
+        } else if(incrementalTitle===true) out.titleDeltaCount=0;
         for(const id of jobs){const t=ti.get(id); if(t==='queued'||t==='processing') out.pendingTitleCount++; else if(t==='paused') out.pausedCount++; else if(t==='error') out.errorCount++;}
         for(const id of ids){const c=ci.get(id); if(c==='queued'||c==='processing') out.pendingContentCount++; else if(c==='paused') out.pausedCount++; else if(c==='unavailable') out.unavailableCount++;}
       }} catch { out.errorCount++; } return Object.freeze(out);
@@ -156,6 +197,89 @@
         const ids=groupsFrom([g]).get(id).ids; return viewOf(r,ids,titleIndex(),contentIndex());
       } catch { return null; }
     }
+    function syncIncremental(tx,groups,canEnqueueContent) {
+      const s=tx.s, old=new Map(s.groups.map(r=>[r.id,r])), at=stamp();
+      const next=[];
+      for(const [id,g] of groups) {
+        const prior=old.get(id), r={...deltaGroup(id),...prior}; next.push(r);
+        const seen=new Set(r.observedIds), waiting=new Set(r.pendingFormatIds);
+        const available=new Set([...g.ids,...g.unknown]);
+        const added=g.ids.filter(v=>!seen.has(v)||waiting.has(v));
+        const merge=(prior,more,accept)=>[...new Set([...prior,...more])].filter(accept).sort();
+        // Dropped/private/Shorts rows are not eligible for replay. A still-public but
+        // temporarily unknown row remains staged until public long-form is reconfirmed.
+        r.pendingTitleIds=merge(r.pendingTitleIds,added,v=>available.has(v));
+        r.pendingContentIds=canEnqueueContent() ?
+          merge(r.pendingContentIds,added,v=>available.has(v)&&!g.excluded.has(v)) : [];
+        r.pendingFormatIds=g.unknown.filter(v=>!seen.has(v)||waiting.has(v));
+        r.memberIds=g.ids; r.observedIds=g.observedIds; r.fingerprint=g.key; r.attempt=null;
+        if (added.length) {r.lastChangedAt=at; r.lastAddedCount=added.length;}
+        if (s.version===2 || !prior) {
+          // Keep history references, but a legacy full-scope retry/block is not a delta.
+          if (['retry','scope-too-large'].includes(r.titleStatus) || !r.titleJobId) r.titleStatus=g.ids.length?'baseline':'empty';
+          r.titleError=null; r.contentError=null;
+        } else if (!r.titleJobId && !r.titleError) r.titleStatus=g.ids.length?'baseline':'empty';
+      }
+      s.groups=next; s.version=3; s.lastSyncedAt=at;
+      // Commit detection before side effects. A crash after enqueue can then reconcile
+      // against persisted queue rows; a failed staging write cannot create any jobs.
+      tx.raw=save(tx);
+      const stage=JSON.stringify(s);
+      const needTitle=next.filter(r=>r.pendingTitleIds.length);
+      if (needTitle.length) {
+        let target;
+        const clearCovered=index=>{
+          for (const r of needTitle) {
+            r.pendingTitleIds=r.pendingTitleIds.filter(v=>!index.covered.has(v));
+            if (!r.pendingTitleIds.length && r.titleError) {
+              r.titleError=null;
+              r.titleStatus=r.titleJobId ? index.exactByJob.get(r.titleJobId)?.status||'baseline' : r.memberIds.length?'baseline':'empty';
+            }
+          }
+        };
+        try {
+          clearCovered(titleCoverage());
+          // One new snapshot per sync bounds queue churn; the remainder is durable.
+          for (const r of needTitle) {
+            const g=groups.get(r.id), pending=new Set(r.pendingTitleIds);
+            const rows=g.payload.videos.filter(v=>pending.has(v.id)).slice(0,MAX_TITLE_CHUNK);
+            if (!rows.length) continue;
+            target=r;
+            check(typeof title.enqueueIncremental==='function','A non-superseding incremental title adapter is required.');
+            const job=title.enqueueIncremental(Object.freeze({id:r.id,videos:Object.freeze(rows)}));
+            const index=titleCoverage(), exact=index.exactByJob.get(job?.id);
+            check(exact && exact.ids.size===rows.length && rows.every(v=>exact.ids.has(v.id)), 'Title queue did not acknowledge exactly the public delta.');
+            r.titleJobId=job.id;r.titleOwned=false;r.titleFingerprint=digest(rows);r.titleStatus=exact.status;r.titleError=null;
+            clearCovered(index); break;
+          }
+        } catch {
+          for (const r of target?[target]:needTitle) if(r.pendingTitleIds.length) {r.titleStatus='retry';r.titleError='title-queue-error';}
+        }
+      }
+      let ci;
+      for(const r of next) {
+        r.contentError=null;
+        if(!canEnqueueContent()) {r.pendingContentIds=[];continue;}
+        if(!r.pendingContentIds.length) continue;
+        try {
+          ci=ci||contentIndex();
+          const current=new Set(r.memberIds);
+          r.pendingContentIds=r.pendingContentIds.filter(v=>!ci.has(v));
+          const pending=r.pendingContentIds.filter(v=>current.has(v));
+          for(let i=0;i<pending.length;i+=3) {
+            if(!canEnqueueContent()) break;
+            const batch=pending.slice(i,i+3), job=content.enqueue(batch);
+            if (job && Array.isArray(job.entries) && batch.every(v=>job.entries.some(e=>e.videoId===v))) {
+              for(const v of batch) ci.set(v,'queued');
+            } else {ci=contentIndex();check(batch.every(v=>ci.has(v)), 'Content queue did not acknowledge all IDs.');}
+          }
+          r.pendingContentIds=r.pendingContentIds.filter(v=>!ci.has(v));
+        } catch {r.contentError='content-queue-error';ci=null;}
+      }
+      if (!canEnqueueContent()) for (const r of next) {r.pendingContentIds=[];r.contentError=null;}
+      if(JSON.stringify(s)!==stage) save(tx);
+      return status();
+    }
     async function sync() { return withLock(()=>{
       const tx=read(),s=tx.s; if(!s.enabled) return status();
       // Observe the preference inside the lock, before sampling membership. Once OFF is seen,
@@ -165,6 +289,7 @@
       const groups=groupsFrom(getGroups());
       // Validate the entire old store and all current groups before the atomic replacement. No queue calls.
       if (s.version===1) {rebase(s,groups);s.lastSyncedAt=stamp();save(tx);return status();}
+      if (incrementalTitle===true) return syncIncremental(tx,groups,canEnqueueContent);
       const old=new Map(s.groups.map(r=>[r.id,r])), cancels=new Set(), refs=new Map();
       for(const r of s.groups) if(r.titleJobId) refs.set(r.titleJobId,(refs.get(r.titleJobId)||0)+1);
       const next=[],at=stamp(); let ci;
