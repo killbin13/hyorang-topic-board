@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "requestId": "4d1c4a261e9ffc58f70bd9c97ac1d039",
+  "action": "register",
+  "status": "complete",
+  "requestedAt": "2026-12-05T16:16:22.862Z",
+  "completedAt": "2026-12-05T16:16:24.092Z",
+  "issueUrl": "https://github.com/killbin13/hyorang-topic-board/issues/19",
+  "runUrl": "https://github.com/killbin13/hyorang-topic-board/actions/runs/47541012418",
+  "channels": [
+    {
+      "id": "yt-37828b99f4fede6affed27c1",
+      "name": "나강 NAkANG",
+      "handle": "@nakang",
+      "youtubeChannelId": "UCisYbbOKLN32oQ-lLJcBabA",
+      "rssUrl": "https://www.youtube.com/feeds/videos.xml?channel_id=UCisYbbOKLN32oQ-lLJcBabA",
+      "avatar": "https://yt3.googleusercontent.com/OWzcwKXkXOG-7ZQEje-1D0Lf4ppMb6qGA9anzF_gtUIkYPVGyJJW_vaPpC9OzHq8GL7xohg1vEU=s900-c-k-c0x00ffffff-no-rj",
+      "subscribersDisplay": null,
+      "videoCount": 15,
+      "collectionStatus": "success"
+    }
+  ],
+  "candidates": [],
+  "message": "Public feed collection verified."
+}
