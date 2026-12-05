@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "requestId": "d8f92c4220a99f82a48cc709a32dae9d",
+  "action": "register",
+  "status": "complete",
+  "requestedAt": "2026-12-05T16:25:41.913Z",
+  "completedAt": "2026-12-05T16:25:42.983Z",
+  "issueUrl": "https://github.com/killbin13/hyorang-topic-board/issues/20",
+  "runUrl": "https://github.com/killbin13/hyorang-topic-board/actions/runs/47541944053",
+  "channels": [
+    {
+      "id": "yt-b3db387c542fc06034dd3f29",
+      "name": "차차세계로",
+      "handle": "@chachaorsia",
+      "youtubeChannelId": "UCVRw_0KeFXFiQTLVJgaPeJg",
+      "rssUrl": "https://www.youtube.com/feeds/videos.xml?channel_id=UCVRw_0KeFXFiQTLVJgaPeJg",
+      "avatar": "https://yt3.googleusercontent.com/Axpa3d7uJkvZvWocUBH62e-S8ph8-YnEA2vE4Dk-_Lt3kLWoc5siHstHmJQBUVht_ks5mQLfe-E=s900-c-k-c0x00ffffff-no-rj",
+      "subscribersDisplay": null,
+      "videoCount": 15,
+      "collectionStatus": "success"
+    }
+  ],
+  "candidates": [],
+  "message": "Public feed collection verified."
+}
