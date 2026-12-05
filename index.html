@@ -312,7 +312,7 @@ const fastRun=s=>typeof s==='string'&&/^https:\/\/github\.com\/killbin13\/hyoran
 const fastTextUnsafe=/[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]|(?:https?|ftp):\/\/|www\./iu;
 const fastFold=s=>String(s||'').normalize('NFC').trim().toLowerCase();
 const fastFeedback=s=>{$('#fast-reg-feedback').textContent=s;};
-const fastReady=()=>Boolean(feedUrl&&navigator.locks?.request);
+const fastReady=()=>Boolean(feedUrl&&typeof navigator!=='undefined'&&navigator.locks?.request);
 let fastFeed=null;
 let fastOptions=[];
 const fastPolling=new Map(), fastLastCheck=new Map();
@@ -474,7 +474,7 @@ function renderFast(){
   $('#fast-reg-results').hidden=!fastOptions.length;
   const markup=fastOptions.map((x,i)=>'<label class="channel-option"><input type="radio" name="fast-channel" data-fast-option="'+i+'"><span>'+esc(x.name)+' <small>'+esc(x.handle||'')+' · '+(x.known?'수집됨':'공식 검색 결과')+'</small></span></label>').join('');
   if(list._markup!==markup){list.innerHTML=markup;list._markup=markup;}
-  list.querySelectorAll('input').forEach((r,i)=>{r.checked=fastOptions[i]===selected;});
+  list.querySelectorAll?.('input')?.forEach((r,i)=>{r.checked=fastOptions[i]===selected;});
   const add=$('#fast-reg-add'), notice=$('#fast-reg-public'), isNew=Boolean(selected?.official);
   add.disabled=!selected||(isNew&&!fastReady());
   add.textContent='이 폴더에 추가';
